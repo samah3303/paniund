@@ -49,6 +49,8 @@ model Profile {
   atsBreakdown    String?  @map("ats_breakdown") @db.Text
   recommendations String?  @db.Text
   preferences     String?  @db.Text
+  telegramChatId  String?  @map("telegram_chat_id")
+  radarEnabled    Boolean  @default(true) @map("radar_enabled")
   onboardingDone  Boolean  @default(false) @map("onboarding_done")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")

@@ -7,6 +7,7 @@ import ResumeSection from "@/components/profile/ResumeSection";
 import PersonalInfoSection from "@/components/profile/PersonalInfoSection";
 import PreferencesSection from "@/components/profile/PreferencesSection";
 import ApiTokenSection from "@/components/profile/ApiTokenSection";
+import TelegramRadarCard from "@/components/profile/TelegramRadarCard";
 import SkillsSection from "@/components/profile/SkillsSection";
 import ExperienceSection from "@/components/profile/ExperienceSection";
 import EducationSection from "@/components/profile/EducationSection";
@@ -169,6 +170,9 @@ export default function ProfilePage() {
             prefExpLevel={prefExpLevel}
             setPrefExpLevel={setPrefExpLevel}
           />
+
+          {/* Telegram Daily Job Radar Automation */}
+          <TelegramRadarCard />
 
           {/* 1-Click Job Clipper Extension & API Token */}
           <ApiTokenSection />

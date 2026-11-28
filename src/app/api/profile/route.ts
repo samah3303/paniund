@@ -74,6 +74,8 @@ export async function GET(request: Request) {
       preferences: safeParse(profile.preferences, null),
       onboardingDone: profile.onboardingDone,
       resumeFileName: profile.resumeFileName,
+      telegramChatId: profile.telegramChatId || null,
+      radarEnabled: profile.radarEnabled ?? true,
     });
   } catch (error) {
     return handleApiError(error, "Failed to fetch profile");

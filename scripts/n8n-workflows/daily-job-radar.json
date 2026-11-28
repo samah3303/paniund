@@ -1,5 +1,5 @@
 {
-  "name": "paniund - Personalized Daily Job Radar & Telegram Alerts",
+  "name": "paniund - Multi-User Daily Job Radar & Telegram Alerts",
   "nodes": [
     {
       "parameters": {},
@@ -7,7 +7,7 @@
       "name": "When clicking ‘Test workflow’",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [240, 300]
+      "position": [200, 300]
     },
     {
       "parameters": {
@@ -24,18 +24,22 @@
       "name": "Daily 8:00 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 480]
+      "position": [200, 480]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ ($env.PANIUND_API_URL || 'https://www.paniund.com') + '/api/jobs/radar' }}",
+        "url": "={{ ($env.PANIUND_API_URL || 'https://www.paniund.com') + '/api/internal/radar/users' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{ $env.PANIUND_API_TOKEN || 'pnd_e186ee6291bf4d686669d38747e10370398ff876f96ec150' }}"
+              "value": "=Bearer {{ $env.PANIUND_API_TOKEN }}"
+            },
+            {
+              "name": "x-webhook-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET || 'your_custom_webhook_secret_here' }}"
             },
             {
               "name": "Content-Type",
@@ -46,25 +50,93 @@
         "options": {}
       },
       "id": "3",
-      "name": "Fetch Personalized AI Jobs",
+      "name": "Get All Active Radar Users",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 380]
+      "position": [440, 380]
     },
     {
       "parameters": {
-        "jsCode": "// Format Telegram message using real candidate profile data and active unexpired jobs\nconst data = $input.item.json;\nconst jobs = data.jobs || [];\nconst role = data.role || 'Target Role';\nconst location = data.location || 'Preferred Location';\n\nlet message = \"🎯 *paniund Daily Job Radar* 🎯\\n\\n\";\nmessage += `👤 *Profile Role:* ${role}\\n`;\nmessage += `📍 *Target Location:* ${location}\\n`;\nmessage += \"⏱️ *Status:* Strictly Active & Unexpired (Last 7 Days)\\n\\n\";\n\nif (jobs.length === 0) {\n  message += \"_No new matching vacancies found today. We'll scan again tomorrow morning!_\";\n} else {\n  jobs.slice(0, 3).forEach((j, idx) => {\n    message += `*${idx + 1}. ${j.title}*\\n`;\n    message += `🏢 *${j.company}* | 📍 ${j.location}\\n`;\n    if (j.salary) message += `💰 *Salary:* ${j.salary}\\n`;\n    message += `📊 *Match Score:* \\`${j.matchScore}%\\`\\n`;\n    message += `🔗 [Apply on Careers Page](${j.sourceUrl})\\n\\n`;\n  });\n  message += `_All ${jobs.length} jobs automatically saved to your paniund Wishlist!_`;\n}\n\nreturn [{\n  json: {\n    telegramMessage: message,\n    jobsCount: jobs.length\n  }\n}];"
+        "jsCode": "// Extract all registered candidates who connected Telegram\nconst response = $input.item.json;\nconst users = response.users || [];\n\nif (users.length === 0) {\n  return [{\n    json: {\n      noUsers: true,\n      message: \"No users have connected Telegram yet\"\n    }\n  }];\n}\n\nreturn users.map(u => ({\n  json: {\n    ...u,\n    noUsers: false\n  }\n}));"
       },
       "id": "4",
-      "name": "Format Telegram Message",
+      "name": "Split Users for Processing",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [780, 380]
+      "position": [680, 380]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.noUsers }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5",
+      "name": "Has Subscribed Users?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 380]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.PANIUND_API_URL || 'https://www.paniund.com') + '/api/jobs/radar?userId=' + $json.userId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.apiToken || $env.PANIUND_API_TOKEN }}"
+            },
+            {
+              "name": "x-webhook-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET || 'your_custom_webhook_secret_here' }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6",
+      "name": "Fetch Personalized AI Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format custom Telegram message for each user using their target role & location\nconst radarResult = $input.item.json;\nconst user = $('Split Users for Processing').item.json;\nconst jobs = radarResult.jobs || [];\nconst role = radarResult.role || user.role || 'Career';\nconst location = radarResult.location || user.location || 'Your Region';\n\nlet message = \"🎯 *paniund Daily Job Radar* 🎯\\n\\n\";\nmessage += `👋 *Hello ${user.name}!*\\n`;\nmessage += `👤 *Target Role:* ${role}\\n`;\nmessage += `📍 *Location:* ${location}\\n`;\nmessage += \"⏱️ *Status:* Strictly Active & Unexpired (Last 7 Days)\\n\\n\";\n\nif (jobs.length === 0) {\n  message += \"_No new matching vacancies found today. We will scan again tomorrow morning!_\";\n} else {\n  jobs.slice(0, 3).forEach((j, idx) => {\n    message += `*${idx + 1}. ${j.title}*\\n`;\n    message += `🏢 *${j.company}* | 📍 ${j.location}\\n`;\n    if (j.salary) message += `💰 *Salary:* ${j.salary}\\n`;\n    message += `📊 *Match Score:* \\`${j.matchScore}%\\`\\n`;\n    message += `🔗 [Apply on Careers Page](${j.sourceUrl})\\n\\n`;\n  });\n  message += `_All ${jobs.length} jobs automatically saved to your paniund Wishlist!_`;\n}\n\nreturn [{\n  json: {\n    userId: user.userId,\n    telegramChatId: user.telegramChatId,\n    telegramMessage: message,\n    jobsCount: jobs.length\n  }\n}];"
+      },
+      "id": "7",
+      "name": "Format User Telegram Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1360, 300]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN || '9085168660:AAGJ-F27Uw4AQpwuVqP5n6p0GWsBDPv9OhI' }}/sendMessage",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -76,14 +148,14 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID || '5480485936', text: $json.telegramMessage, parse_mode: 'Markdown', disable_web_page_preview: false }) }}",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $json.telegramChatId }}\",\n  \"text\": {{ JSON.stringify($json.telegramMessage) }},\n  \"parse_mode\": \"Markdown\",\n  \"disable_web_page_preview\": false\n}",
         "options": {}
       },
-      "id": "5",
-      "name": "Send Telegram Alert",
+      "id": "8",
+      "name": "Send Alert to User Phone",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1040, 380]
+      "position": [1600, 300]
     }
   ],
   "connections": {
@@ -91,7 +163,7 @@
       "main": [
         [
           {
-            "node": "Fetch Personalized AI Jobs",
+            "node": "Get All Active Radar Users",
             "type": "main",
             "index": 0
           }
@@ -99,6 +171,39 @@
       ]
     },
     "Daily 8:00 AM Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get All Active Radar Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Active Radar Users": {
+      "main": [
+        [
+          {
+            "node": "Split Users for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Users for Processing": {
+      "main": [
+        [
+          {
+            "node": "Has Subscribed Users?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Subscribed Users?": {
       "main": [
         [
           {
@@ -113,18 +218,18 @@
       "main": [
         [
           {
-            "node": "Format Telegram Message",
+            "node": "Format User Telegram Message",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Telegram Message": {
+    "Format User Telegram Message": {
       "main": [
         [
           {
-            "node": "Send Telegram Alert",
+            "node": "Send Alert to User Phone",
             "type": "main",
             "index": 0
           }

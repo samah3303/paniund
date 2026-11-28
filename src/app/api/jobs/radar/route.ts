@@ -28,7 +28,18 @@ function safeJsonParse<T>(val: string | null | undefined, fallback: T): T {
  */
 export async function GET(request: Request) {
   try {
-    const userId = await getAuthenticatedUserId(request);
+    let userId = await getAuthenticatedUserId(request);
+
+    // Support internal runner with webhook secret
+    const { searchParams } = new URL(request.url);
+    const queryUserId = searchParams.get("userId");
+    const authSecret = request.headers.get("x-webhook-secret");
+    const configuredSecret = process.env.N8N_WEBHOOK_SECRET;
+
+    if (queryUserId && configuredSecret && authSecret === configuredSecret) {
+      userId = queryUserId;
+    }
+
     if (!userId) {
       return apiError("Unauthorized", 401);
     }
