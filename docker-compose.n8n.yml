@@ -1,6 +1,6 @@
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: n8nio/n8n:latest
     container_name: paniund_n8n
     restart: unless-stopped
     ports:
@@ -12,8 +12,17 @@ services:
       - NODE_ENV=production
       - N8N_SECURE_COOKIE=false
       - GENERIC_TIMEZONE=UTC
-      # Expose host machine so n8n can reach Next.js at http://host.docker.internal:3000
-      - PANIUND_API_URL=${PANIUND_API_URL:-http://host.docker.internal:3000}
+      - DB_TYPE=${DB_TYPE:-postgresdb}
+      - DB_POSTGRESDB_HOST=${DB_POSTGRESDB_HOST:-}
+      - DB_POSTGRESDB_PORT=${DB_POSTGRESDB_PORT:-5432}
+      - DB_POSTGRESDB_DATABASE=${DB_POSTGRESDB_DATABASE:-}
+      - DB_POSTGRESDB_USER=${DB_POSTGRESDB_USER:-}
+      - DB_POSTGRESDB_PASSWORD=${DB_POSTGRESDB_PASSWORD:-}
+      - DB_POSTGRESDB_SCHEMA=${DB_POSTGRESDB_SCHEMA:-n8n}
+      - DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED=${DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED:-false}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-pnd_n8n_master_key_9948291048}
+      - N8N_RUNNERS_MODE=${N8N_RUNNERS_MODE:-internal}
+      - PANIUND_API_URL=${PANIUND_API_URL:-https://www.paniund.com}
       - PANIUND_API_TOKEN=${PANIUND_API_TOKEN:-}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
