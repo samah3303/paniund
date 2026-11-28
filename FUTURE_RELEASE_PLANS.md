@@ -161,20 +161,22 @@ flowchart TD
 
 **Goal:** Establish sustainable, profitable monthly recurring revenue (MRR) through candidate-friendly pricing, international Purchasing Power Parity (PPP), and deep regional expansion.
 
-### Track 3.1: Candidate-Friendly Sprint Pricing Architecture
-Job seekers reject ongoing monthly recurring subscriptions because of unemployment anxiety. `paniund` introduces flexible Sprint Passes:
+### Track 3.1: Candidate-Friendly Sprint Pricing Architecture (INR & Global PPP)
+Job seekers reject ongoing monthly recurring subscriptions because of unemployment anxiety. `paniund` introduces flexible Sprint Passes optimized for Indian candidates via UPI and global users via card:
 
 ```mermaid
 flowchart LR
-    A[Free Explorer Tier] --> B{Choose Pass}
-    B --> C["⚡ 7-Day Interview Blitz Pass\n$7.00 (1-Time)"]
-    B --> D["🚀 28-Day Job Hunt Pass\n$19.00 (Monthly / Sprint)"]
-    B --> E["💎 Pro Quarterly\n$45.00 / 3 Months"]
+    A[Free Explorer Tier\n₹0 Forever] --> B{Choose Pass}
+    B --> C["⚡ 7-Day Blitz Pass\n₹199 INR / $7 USD\n(1-Time / Meal Price)"]
+    B --> D["🚀 28-Day Job Hunt Pass\n₹499 INR / $19 USD\n(Sprint / Monthly)"]
+    B --> E["💎 Pro Quarterly\n₹1,199 INR / $45 USD\n(3 Months / Pivot)"]
     C & D & E --> F["1-Click Auto-Pause\n(Pause billing during interview waiting periods)"]
 ```
 
-* **⚡ 7-Day Interview Blitz Pass (\$7 USD):** Non-renewing, 1-week pass for candidates with imminent interviews needing immediate resume tailoring, deep gap analysis, and cover letters.
-* **🚀 28-Day Job Hunt Pass (\$19 USD):** Core active search pass with full background n8n automation, unlimited AI rewrites, and daily job radar.
+* **⚡ 7-Day Interview Blitz Pass (₹199 INR / \$7 USD):** Non-renewing 1-week pass (price of a Swiggy meal) for candidates with imminent interviews needing immediate resume tailoring, deep gap analysis, and cover letters.
+* **🚀 28-Day Job Hunt Pass (₹499 INR / \$19 USD):** Core active search pass (cheaper than Netflix) with full background n8n automation, unlimited AI rewrites, and daily job radar.
+* **💎 Pro Quarterly (₹1,199 INR / \$45 USD):** High-volume career pivot pass (~₹399/mo effective rate).
+* **🌱 Alumni Career Capital Mode (₹99 INR / \$3.99/mo):** Passive tracking for hired candidates.
 * **1-Click Subscription Auto-Pause:** Candidates can freeze billing for up to 30 days while waiting for interview stages without canceling.
 
 ### Track 3.2: Purchasing Power Parity (PPP) via Stripe & Razorpay
