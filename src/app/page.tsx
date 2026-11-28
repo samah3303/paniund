@@ -2,7 +2,22 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import {
+  UploadCloud,
+  Sparkles,
+  Target,
+  Clock,
+  BarChart3,
+  XCircle,
+  Gauge,
+  FileText,
+  Kanban,
+  ArrowRight,
+  CheckCircle2,
+  Zap,
+} from "lucide-react";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 import DropzoneCard from "@/components/landing/DropzoneCard";
 import ProductPreviewSection from "@/components/landing/ProductPreviewSection";
 import TrustedBySection from "@/components/landing/TrustedBySection";
@@ -21,73 +36,94 @@ export default async function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-nordic-bg text-nordic-text font-sans antialiased selection:bg-nordic-secondary selection:text-nordic-text overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans antialiased overflow-x-hidden transition-colors duration-200">
       {/* ===================== NAVBAR ===================== */}
-      <header className="sticky top-0 z-50 bg-nordic-primary text-white shadow-xs pt-[env(safe-area-inset-top,0px)] select-none">
-        <div className="mx-auto flex h-14 sm:h-[60px] max-w-[1200px] items-center justify-between px-3.5 sm:px-6">
-          {/* Logo Left */}
-          <Logo theme="on-blue" size="sm" href="/" />
+      <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)] select-none transition-colors duration-200">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
+          <Logo theme="auto" size="sm" href="/" />
 
-          {/* Simple Navigation Links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-white/90">
-            <a href="#preview" className="hover:text-nordic-secondary transition-colors py-1">
+          {/* Navigation Links (Desktop) */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <a
+              href="#preview"
+              className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors py-1"
+            >
               Preview
             </a>
-            <a href="#why" className="hover:text-nordic-secondary transition-colors py-1">
+            <a
+              href="#why"
+              className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors py-1"
+            >
               Why paniund?
             </a>
-            <a href="#what" className="hover:text-nordic-secondary transition-colors py-1">
-              What is it?
+            <a
+              href="#what"
+              className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors py-1"
+            >
+              Features
             </a>
-            <a href="#how" className="hover:text-nordic-secondary transition-colors py-1">
+            <a
+              href="#how"
+              className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors py-1"
+            >
               How it works
             </a>
           </nav>
 
           {/* Action CTAs */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle size="sm" />
+
             <Link
               href="/login"
-              className="text-xs font-bold uppercase tracking-wider text-white hover:text-nordic-secondary transition-colors px-2 py-1.5 tap-active"
+              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors px-2.5 py-2 tap-active"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="hidden sm:inline-flex text-xs font-bold uppercase tracking-wider text-white hover:text-nordic-secondary transition-colors px-2 py-1.5 tap-active"
+              className="hidden sm:inline-flex text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors px-2.5 py-2 tap-active"
             >
               Create Profile
             </Link>
             <a
               href="#dropzone"
-              className="nordic-btn-yellow h-9 px-3.5 sm:px-4 rounded-lg sm:rounded-[4px] text-xs font-bold uppercase tracking-wide flex items-center justify-center cursor-pointer tap-active shadow-xs"
+              className="saas-btn-primary h-9 px-3.5 sm:px-4 text-xs font-semibold flex items-center gap-1.5 cursor-pointer tap-active"
             >
-              Upload
+              <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Upload</span>
             </a>
           </div>
         </div>
       </header>
 
       {/* ===================== HERO / INSTANT ACTION SECTION ===================== */}
-      <section className="py-6 sm:py-8 lg:py-10">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="text-center max-w-4xl mx-auto mb-6">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white border border-nordic-border rounded-full text-[11px] font-semibold text-nordic-primary mb-3 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-nordic-success" />
-              Smart Job Search & Application Workspace
+      <section className="relative py-10 sm:py-14 lg:py-16 overflow-hidden">
+        {/* Subtle ambient cyan radial glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-cyan-400/15 dark:bg-cyan-500/10 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="text-center max-w-4xl mx-auto mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-cyan-400/20 rounded-full text-xs font-medium text-cyan-700 dark:text-cyan-300 mb-4 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)]">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" aria-hidden="true" />
+              <span>Smart Job Search &amp; ATS Intelligence Workspace</span>
             </div>
 
-            <h1 className="text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-nordic-text leading-snug mb-2 whitespace-normal sm:whitespace-nowrap">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight mb-4">
               Stop rewriting resumes for every job.{" "}
-              <span className="text-nordic-primary">Land interviews faster.</span>
+              <span className="text-cyan-600 dark:text-cyan-400">
+                Land interviews faster.
+              </span>
             </h1>
 
-            <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
               paniund analyzes your experience, matches it against any job posting in seconds, generates tailored application materials, and keeps your entire search organized in one place.
             </p>
           </div>
 
-          {/* Extracted Interactive Dropzone Client Component */}
           <DropzoneCard />
         </div>
       </section>
@@ -96,53 +132,56 @@ export default async function Home() {
       <ProductPreviewSection />
 
       {/* ===================== SECTION 2: WHY PANIUND ===================== */}
-      <section id="why" className="py-16 sm:py-24 bg-white border-y border-nordic-border">
+      <section
+        id="why"
+        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200/80 dark:border-white/10"
+      >
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="max-w-3xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-nordic-primary block mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block mb-2">
               The Problem We Solve
             </span>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-nordic-text">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               The modern hiring process is broken for applicants
             </h2>
-            <p className="text-sm sm:text-base text-nordic-text-secondary mt-3 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
               Companies deploy automated Applicant Tracking Systems (ATS) that filter out up to 75% of qualified resumes before a human recruiter even sees them.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="nordic-card p-6 sm:p-8 bg-white border border-nordic-border rounded-[4px] shadow-xs">
-              <div className="w-10 h-10 rounded-full bg-nordic-error/10 text-nordic-error flex items-center justify-center font-bold text-lg mb-4">
-                ✕
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="saas-card p-6 sm:p-8">
+              <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-5 border border-rose-500/15">
+                <XCircle className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-nordic-text mb-2">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
                 The Keyword Black Hole
               </h3>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Even with 10 years of experience, missing a single required keyword in your resume can drop your match score below automated screening cutoffs.
               </p>
             </div>
 
-            <div className="nordic-card p-6 sm:p-8 bg-white border border-nordic-border rounded-[4px] shadow-xs">
-              <div className="w-10 h-10 rounded-full bg-nordic-warning/10 text-nordic-warning flex items-center justify-center font-bold text-lg mb-4">
-                ⏳
+            <div className="saas-card p-6 sm:p-8">
+              <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 border border-amber-500/15">
+                <Clock className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-nordic-text mb-2">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
                 Hours Wasted Per Application
               </h3>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Manually tailoring bullet points, researching keywords, drafting cover letters, and writing recruiter outreach takes 2-3 hours per single job opening.
               </p>
             </div>
 
-            <div className="nordic-card p-6 sm:p-8 bg-white border border-nordic-border rounded-[4px] shadow-xs">
-              <div className="w-10 h-10 rounded-full bg-nordic-primary/10 text-nordic-primary flex items-center justify-center font-bold text-lg mb-4">
-                📊
+            <div className="saas-card p-6 sm:p-8">
+              <div className="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-5 border border-cyan-500/15">
+                <BarChart3 className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-bold text-nordic-text mb-2">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
                 Messy Spreadsheet Chaos
               </h3>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Tracking dozens of applications across job boards with disconnected spreadsheets leads to missed interviews, forgotten follow-ups, and lost momentum.
               </p>
             </div>
@@ -151,73 +190,73 @@ export default async function Home() {
       </section>
 
       {/* ===================== SECTION 3: WHAT IS IT ===================== */}
-      <section id="what" className="py-16 sm:py-24 bg-nordic-bg">
+      <section id="what" className="py-16 sm:py-24 bg-slate-50 dark:bg-[#090D16]">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="max-w-2xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-nordic-primary block mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block mb-2">
               All-In-One Application System
             </span>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-nordic-text">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Everything you need to land interviews
             </h2>
-            <p className="text-sm sm:text-base text-nordic-text-secondary mt-2">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
               Four core tools working together so you can apply to twice as many roles in half the time.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="nordic-card p-6 sm:p-8 bg-white rounded-[4px] shadow-xs">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-8 rounded-[4px] bg-nordic-primary text-white flex items-center justify-center font-bold text-sm">
-                  1
-                </span>
-                <h3 className="text-lg font-bold text-nordic-text">
+            <div className="saas-card p-6 sm:p-8">
+              <div className="flex items-center gap-3.5 mb-3">
+                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                  <Gauge className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                   Instant ATS Resume Evaluation
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Upload your resume once. Get a comprehensive ATS score breaking down formatting, keyword density, quantified achievements, and actionable recommendations.
               </p>
             </div>
 
-            <div className="nordic-card p-6 sm:p-8 bg-white rounded-[4px] shadow-xs">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-8 rounded-[4px] bg-nordic-secondary text-nordic-text flex items-center justify-center font-bold text-sm">
-                  2
-                </span>
-                <h3 className="text-lg font-bold text-nordic-text">
-                  1-Click Job Match & Optimization Plan
+            <div className="saas-card p-6 sm:p-8">
+              <div className="flex items-center gap-3.5 mb-3">
+                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                  <Target className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                  1-Click Job Match &amp; Optimization Plan
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Paste any job posting URL or text. See your exact match percentage, uncover missing target keywords, and get before-and-after bullet rewrites.
               </p>
             </div>
 
-            <div className="nordic-card p-6 sm:p-8 bg-white rounded-[4px] shadow-xs">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-8 rounded-[4px] bg-nordic-primary text-white flex items-center justify-center font-bold text-sm">
-                  3
-                </span>
-                <h3 className="text-lg font-bold text-nordic-text">
-                  Tailored AI Cover Letters & Outreach
+            <div className="saas-card p-6 sm:p-8">
+              <div className="flex items-center gap-3.5 mb-3">
+                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                  <FileText className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                  Tailored AI Cover Letters &amp; Outreach
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Generate high-converting cover letters, post-interview follow-up emails, and recruiter connection requests with configurable tone controls.
               </p>
             </div>
 
-            <div className="nordic-card p-6 sm:p-8 bg-white rounded-[4px] shadow-xs">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-8 rounded-[4px] bg-nordic-secondary text-nordic-text flex items-center justify-center font-bold text-sm">
-                  4
-                </span>
-                <h3 className="text-lg font-bold text-nordic-text">
+            <div className="saas-card p-6 sm:p-8">
+              <div className="flex items-center gap-3.5 mb-3">
+                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                  <Kanban className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
                   Native Drag-and-Drop Application Board
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Move applications smoothly across stages: Wishlist, Applied, Screening, Interview, Offer, and Archived with optimistic real-time synchronization.
               </p>
             </div>
@@ -226,53 +265,56 @@ export default async function Home() {
       </section>
 
       {/* ===================== SECTION 4: HOW IT WORKS ===================== */}
-      <section id="how" className="py-16 sm:py-24 bg-white border-y border-nordic-border">
+      <section
+        id="how"
+        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200/80 dark:border-white/10"
+      >
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="max-w-2xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-nordic-primary block mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block mb-2">
               Three Simple Steps
             </span>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-nordic-text">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               How it works
             </h2>
-            <p className="text-sm sm:text-base text-nordic-text-secondary mt-2">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
               From raw resume to organized interview pipeline in under 3 minutes.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="flex flex-col items-start text-left">
-              <div className="w-12 h-12 rounded-[4px] bg-nordic-primary text-white flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
+            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left">
+              <div className="w-11 h-11 rounded-xl bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] flex items-center justify-center font-bold text-base mb-5 shadow-[0_2px_8px_rgba(6,182,212,0.35)]">
                 1
               </div>
-              <h3 className="text-xl font-bold text-nordic-text mb-2">
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
                 Upload your resume
               </h3>
-              <p className="text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Drop your existing PDF or Word resume. Our parser automatically extracts your career history, skills, and measures your baseline ATS compatibility.
               </p>
             </div>
 
-            <div className="flex flex-col items-start text-left">
-              <div className="w-12 h-12 rounded-[4px] bg-nordic-secondary text-nordic-text flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
+            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left">
+              <div className="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 flex items-center justify-center font-bold text-base mb-5">
                 2
               </div>
-              <h3 className="text-xl font-bold text-nordic-text mb-2">
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
                 Match target jobs
               </h3>
-              <p className="text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Paste any job posting link. In seconds, see your compatibility match score and uncover the exact requirements and keywords needed to stand out.
               </p>
             </div>
 
-            <div className="flex flex-col items-start text-left">
-              <div className="w-12 h-12 rounded-[4px] bg-nordic-success text-white flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
-                3
+            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left">
+              <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center mb-5">
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
               </div>
-              <h3 className="text-xl font-bold text-nordic-text mb-2">
-                Apply & track
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
+                Apply &amp; track
               </h3>
-              <p className="text-sm text-nordic-text-secondary leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Generate tailored bullet points, cover letters, and outreach notes. Move your application from Wishlist to Interview and Offer on your board.
               </p>
             </div>
@@ -284,14 +326,22 @@ export default async function Home() {
       <TrustedBySection />
 
       {/* ===================== FINAL CALL TO ACTION ===================== */}
-      <section className="py-16 sm:py-20 bg-nordic-primary text-white">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <section className="py-16 sm:py-20 bg-slate-900 dark:bg-slate-950 text-white relative overflow-hidden border-t border-slate-800 dark:border-white/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,0.18),transparent_60%)]"
+        />
+        <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
             <div className="max-w-xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Get Started in Seconds</span>
+              </div>
               <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
                 Ready to simplify your job search?
               </h2>
-              <p className="text-sm sm:text-base text-white/80 mt-2">
+              <p className="text-sm sm:text-base text-slate-300 mt-2">
                 Upload your resume to see your initial score, or sign in to open your workspace.
               </p>
             </div>
@@ -299,15 +349,17 @@ export default async function Home() {
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <a
                 href="#dropzone"
-                className="nordic-btn-yellow text-sm h-11 px-8 cursor-pointer font-bold flex items-center justify-center"
+                className="saas-btn-primary text-sm h-11 px-7 cursor-pointer font-semibold flex items-center justify-center gap-2"
               >
-                Upload Resume
+                <UploadCloud className="w-4 h-4" aria-hidden="true" />
+                <span>Upload Resume</span>
               </a>
               <Link
                 href="/register"
-                className="nordic-btn-secondary text-sm h-11 px-8 text-center font-bold flex items-center justify-center"
+                className="h-11 px-7 rounded-[10px] border border-white/15 bg-white/5 hover:bg-white/10 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all"
               >
-                Create Profile
+                <span>Create Profile</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -315,43 +367,46 @@ export default async function Home() {
       </section>
 
       {/* ===================== FOOTER ===================== */}
-      <footer className="bg-white border-t border-nordic-border py-10 text-nordic-text-secondary">
+      <footer className="bg-white dark:bg-[#090D16] border-t border-slate-200/80 dark:border-white/10 py-10 text-slate-600 dark:text-slate-400 transition-colors duration-200">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-nordic-border">
-            <Logo theme="on-light" size="md" href="/" />
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-200/80 dark:border-white/10">
+            <Logo theme="auto" size="md" href="/" />
 
-            <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-nordic-text-secondary">
-              <a href="#why" className="hover:text-nordic-primary transition-colors">
+            <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">
+              <a href="#why" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 Why paniund?
               </a>
-              <a href="#what" className="hover:text-nordic-primary transition-colors">
-                What is it?
+              <a href="#what" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                Features
               </a>
-              <a href="#how" className="hover:text-nordic-primary transition-colors">
+              <a href="#how" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 How it works
               </a>
-              <Link href="/privacy" className="hover:text-nordic-primary transition-colors">
+              <Link href="/privacy" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 Privacy
               </Link>
-              <Link href="/terms" className="hover:text-nordic-primary transition-colors">
+              <Link href="/terms" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 Terms
               </Link>
-              <a href="mailto:support@paniund.com" className="hover:text-nordic-primary transition-colors">
+              <a
+                href="mailto:support@paniund.com"
+                className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              >
                 Contact
               </a>
-              <Link href="/register" className="hover:text-nordic-primary transition-colors">
+              <Link href="/register" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 Create Profile
               </Link>
-              <Link href="/login" className="hover:text-nordic-primary transition-colors">
+              <Link href="/login" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 Sign In
               </Link>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-nordic-neutral">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-500">
             <div>&copy; {new Date().getFullYear()} paniund. All rights reserved.</div>
             <div className="text-center sm:text-right">
-              Intelligent career & application workspace.
+              Intelligent career &amp; application workspace.
             </div>
           </div>
         </div>

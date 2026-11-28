@@ -1,5 +1,6 @@
 "use client";
 
+import { Gauge, RefreshCw } from "lucide-react";
 import { AtsBreakdown } from "@/types";
 
 interface AtsScoreTileProps {
@@ -18,35 +19,55 @@ export default function AtsScoreTile({
   const displayScore = score ?? 0;
 
   const getScoreBadge = (val: number) => {
-    if (val >= 80) return { bg: "bg-nordic-success", text: "text-white", label: "GREAT" };
-    if (val >= 60) return { bg: "bg-nordic-warning", text: "text-white", label: "GOOD" };
-    return { bg: "bg-nordic-error", text: "text-white", label: "NEEDS WORK" };
+    if (val >= 80)
+      return {
+        bg: "bg-emerald-500 dark:bg-emerald-400",
+        text: "text-white dark:text-[#090D16]",
+        label: "GREAT",
+      };
+    if (val >= 60)
+      return {
+        bg: "bg-amber-500 dark:bg-amber-400",
+        text: "text-white dark:text-[#090D16]",
+        label: "GOOD",
+      };
+    return {
+      bg: "bg-rose-500 dark:bg-rose-400",
+      text: "text-white dark:text-[#090D16]",
+      label: "NEEDS WORK",
+    };
   };
 
   const badge = getScoreBadge(displayScore);
 
   return (
-    <div className="nordic-card p-6 flex flex-col justify-between">
+    <div className="saas-card p-6 flex flex-col justify-between">
       <div>
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-nordic-border mb-4">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-nordic-primary rounded-[2px]" />
-            <h3 className="text-sm font-bold text-nordic-text uppercase tracking-wide">
+        <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+              <Gauge className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
               Resume Score
             </h3>
           </div>
-          <span className="text-xs font-mono text-nordic-neutral">OUT OF 100</span>
+          <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+            OUT OF 100
+          </span>
         </div>
 
         {/* Primary Score Readout */}
-        <div className="flex items-center justify-between my-4 p-4 bg-nordic-bg rounded-[4px] border border-nordic-border">
+        <div className="flex items-center justify-between my-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200/80 dark:border-white/10">
           <div>
-            <div className="text-4xl font-bold tracking-tight text-nordic-text leading-none font-mono">
+            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none font-mono">
               {displayScore}
-              <span className="text-lg font-normal text-nordic-neutral">/100</span>
+              <span className="text-lg font-normal text-slate-400 dark:text-slate-500">
+                /100
+              </span>
             </div>
-            <div className="text-xs font-medium text-nordic-text-secondary mt-2">
+            <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-2">
               {displayScore >= 80
                 ? "Your resume is strong and ready to send."
                 : displayScore >= 60
@@ -56,10 +77,12 @@ export default function AtsScoreTile({
           </div>
 
           <div
-            className={`w-14 h-14 rounded-[4px] flex flex-col items-center justify-center font-bold text-xs ${badge.bg} ${badge.text} shadow-xs shrink-0`}
+            className={`w-16 h-14 rounded-xl flex flex-col items-center justify-center font-bold text-xs ${badge.bg} ${badge.text} shadow-xs shrink-0`}
           >
-            <span className="text-base leading-none font-black">{displayScore}%</span>
-            <span className="text-[10px] uppercase font-mono mt-0.5 tracking-wider">{badge.label}</span>
+            <span className="text-base leading-none font-bold">{displayScore}%</span>
+            <span className="text-[9px] uppercase font-mono mt-1 tracking-wider">
+              {badge.label}
+            </span>
           </div>
         </div>
 
@@ -67,39 +90,45 @@ export default function AtsScoreTile({
         {breakdown && (
           <div className="space-y-3 text-xs my-4">
             <div>
-              <div className="flex justify-between mb-1 text-nordic-text-secondary font-medium">
+              <div className="flex justify-between mb-1.5 text-slate-600 dark:text-slate-300 font-medium">
                 <span>Keyword Match</span>
-                <span className="font-mono font-bold text-nordic-text">{breakdown.keywordScore}%</span>
+                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  {breakdown.keywordScore}%
+                </span>
               </div>
-              <div className="h-2 w-full bg-[#EAEAEA] rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-nordic-primary rounded-full transition-all duration-300"
+                  className="h-full bg-cyan-500 dark:bg-cyan-400 rounded-full transition-all duration-300"
                   style={{ width: `${breakdown.keywordScore}%` }}
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex justify-between mb-1 text-nordic-text-secondary font-medium">
-                <span>Layout & Formatting</span>
-                <span className="font-mono font-bold text-nordic-text">{breakdown.formatScore}%</span>
+              <div className="flex justify-between mb-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                <span>Layout &amp; Formatting</span>
+                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  {breakdown.formatScore}%
+                </span>
               </div>
-              <div className="h-2 w-full bg-[#EAEAEA] rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-nordic-secondary rounded-full transition-all duration-300"
+                  className="h-full bg-sky-500 dark:bg-sky-400 rounded-full transition-all duration-300"
                   style={{ width: `${breakdown.formatScore}%` }}
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex justify-between mb-1 text-nordic-text-secondary font-medium">
-                <span>Action Words & Results</span>
-                <span className="font-mono font-bold text-nordic-text">{breakdown.impactScore}%</span>
+              <div className="flex justify-between mb-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                <span>Action Words &amp; Results</span>
+                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  {breakdown.impactScore}%
+                </span>
               </div>
-              <div className="h-2 w-full bg-[#EAEAEA] rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-nordic-success rounded-full transition-all duration-300"
+                  className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-300"
                   style={{ width: `${breakdown.impactScore}%` }}
                 />
               </div>
@@ -108,13 +137,17 @@ export default function AtsScoreTile({
         )}
       </div>
 
-      <div className="pt-4 border-t border-nordic-border mt-2">
+      <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 mt-2">
         <button
           onClick={onReanalyze}
           disabled={analyzing}
-          className="nordic-btn-primary w-full text-xs h-10 font-bold uppercase tracking-wide cursor-pointer disabled:opacity-50"
+          className="saas-btn-primary w-full text-xs h-10 font-semibold uppercase tracking-wide cursor-pointer disabled:opacity-50"
         >
-          {analyzing ? "Scanning..." : "Scan Resume Again"}
+          <RefreshCw
+            className={`w-3.5 h-3.5 ${analyzing ? "animate-spin" : ""}`}
+            aria-hidden="true"
+          />
+          <span>{analyzing ? "Scanning..." : "Scan Resume Again"}</span>
         </button>
       </div>
     </div>

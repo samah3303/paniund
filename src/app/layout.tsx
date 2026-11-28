@@ -4,9 +4,13 @@ import "./globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const viewport: Viewport = {
-  themeColor: "#003399",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -19,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | paniund",
   },
   description:
-    "paniund is an advanced ATS resume optimization and candidate intelligence platform. Functional, democratic, and clear career telemetry engineered to maximize ATS match rates.",
+    "paniund is an advanced ATS resume optimization and candidate intelligence platform. Engineered to maximize ATS match rates with precision telemetry.",
   keywords: [
     "paniund",
     "ATS resume optimizer",
@@ -42,10 +46,25 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "paniund — ATS Resume Optimizer",
-    description: "Analyze ATS gaps, optimize resumes with AI, and track applications with functional clarity.",
+    description:
+      "Analyze ATS gaps, optimize resumes with AI, and track applications with precision.",
     type: "website",
   },
 };
+
+const themeInitScript = `
+  (function() {
+    try {
+      var saved = localStorage.getItem('paniund_theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) {}
+  })();
+`;
 
 export default function RootLayout({
   children,
@@ -53,20 +72,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
-  const umamiScriptUrl = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
+  const umamiScriptUrl =
+    process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js";
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link rel="preconnect" href="https://fonts.cdnfonts.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.cdnfonts.com/css/proxima-nova-2"
+          rel="stylesheet"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-[100dvh] bg-nordic-bg text-nordic-text antialiased">
+      <body className="min-h-[100dvh] bg-canvas-secondary text-ink antialiased transition-colors duration-200">
         {umamiWebsiteId && (
           <Script
             src={umamiScriptUrl}
@@ -74,10 +107,12 @@ export default function RootLayout({
             strategy="afterInteractive"
           />
         )}
-        <ErrorBoundary>
-          {children}
-          <PwaInstallPrompt />
-        </ErrorBoundary>
+        <ThemeProvider>
+          <ErrorBoundary>
+            {children}
+            <PwaInstallPrompt />
+          </ErrorBoundary>
+        </ThemeProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

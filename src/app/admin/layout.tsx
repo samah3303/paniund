@@ -3,8 +3,18 @@
 import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import {
+  BarChart3,
+  Users,
+  Activity,
+  LineChart,
+  ArrowLeft,
+  LogOut,
+  XCircle,
+} from "lucide-react";
 import SessionProvider from "@/components/SessionProvider";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
@@ -13,9 +23,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-nordic-bg font-sans text-sm text-nordic-text-secondary">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090D16] font-sans text-sm text-slate-600 dark:text-slate-300">
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 border-2 border-nordic-primary border-t-transparent rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
           <span className="font-semibold">Checking admin credentials...</span>
         </div>
       </div>
@@ -28,29 +38,32 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   const role = (session?.user as { role?: string })?.role;
-  const isAdmin = role === "admin" || session?.user?.email === "demo@paniund.com";
+  const isAdmin =
+    role === "admin" || session?.user?.email === "demo@paniund.com";
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-nordic-bg p-4 font-sans">
-        <div className="nordic-card max-w-md w-full p-8 text-center space-y-4 rounded-2xl sm:rounded-[4px]">
-          <div className="w-12 h-12 rounded-full bg-nordic-error/10 text-nordic-error mx-auto flex items-center justify-center font-bold text-xl">
-            ✕
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090D16] p-4 font-sans">
+        <div className="saas-card max-w-md w-full p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 mx-auto flex items-center justify-center">
+            <XCircle className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-bold text-nordic-text">Admin Access Required</h2>
-          <p className="text-sm text-nordic-text-secondary">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+            Admin Access Required
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Your current account (<strong>{session?.user?.email}</strong>) does not have administrator privileges.
           </p>
           <div className="pt-2 flex flex-col gap-2">
             <Link
               href="/dashboard"
-              className="nordic-btn-primary h-11 text-xs font-bold uppercase tracking-wide flex items-center justify-center"
+              className="saas-btn-primary h-11 text-xs font-semibold uppercase tracking-wide flex items-center justify-center"
             >
               Go to Candidate Dashboard
             </Link>
             <button
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="nordic-btn-outline h-11 text-xs font-semibold cursor-pointer"
+              className="saas-btn-outline h-11 text-xs font-semibold cursor-pointer"
             >
               Sign In as Admin
             </button>
@@ -65,70 +78,53 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       name: "Overview",
       shortName: "Overview",
       href: "/admin",
-      icon: (
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      ),
+      icon: <BarChart3 className="w-5 h-5" aria-hidden="true" />,
     },
     {
       name: "Candidates",
       shortName: "Candidates",
       href: "/admin/users",
-      icon: (
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-      ),
+      icon: <Users className="w-5 h-5" aria-hidden="true" />,
     },
     {
       name: "AI Telemetry & Logs",
       shortName: "Telemetry",
       href: "/admin/logs",
-      icon: (
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      ),
+      icon: <Activity className="w-5 h-5" aria-hidden="true" />,
     },
     {
       name: "Web Analytics",
       shortName: "Analytics",
       href: "/admin/analytics",
-      icon: (
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      ),
+      icon: <LineChart className="w-5 h-5" aria-hidden="true" />,
     },
   ];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] overflow-hidden overscroll-none flex flex-col md:h-auto md:min-h-screen md:overflow-visible md:overscroll-auto bg-nordic-bg text-nordic-text font-sans selection:bg-nordic-secondary selection:text-nordic-text">
-      {/* Skip to Main Content Link (WCAG 2.1 AA 2.4.1 Bypass Blocks) */}
+    <div className="h-[100dvh] max-h-[100dvh] overflow-hidden overscroll-none flex flex-col md:h-auto md:min-h-screen md:overflow-visible md:overscroll-auto bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans transition-colors duration-200">
       <a href="#admin-main-content" className="skip-link">
         Skip to main content
       </a>
 
       {/* ==================== ADMIN TOP BAR ==================== */}
-      <header className="sticky top-0 z-40 bg-nordic-text text-white shadow-sm border-b border-white/10 shrink-0 pt-[env(safe-area-inset-top,0px)] select-none" role="banner">
-        <div className="flex h-14 sm:h-[60px] items-center justify-between px-3.5 sm:px-8 max-w-[1400px] mx-auto w-full">
-          {/* Logo & Admin Badge */}
-          <div className="flex items-center gap-2.5 sm:gap-4">
-            <Logo theme="on-blue" size="sm" href="/admin" />
-            <span className="px-2 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wider">
-              Admin
-            </span>
+      <header
+        className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] shrink-0 pt-[env(safe-area-inset-top,0px)] select-none transition-colors duration-200"
+        role="banner"
+      >
+        <div className="flex h-16 items-center justify-between px-4 sm:px-8 max-w-[1400px] mx-auto w-full">
+          <div className="flex items-center gap-3">
+            <Logo theme="auto" size="sm" href="/admin" tagText="Admin" />
           </div>
 
-          {/* Right Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle size="sm" />
+
             <Link
               href="/dashboard"
               aria-label="Return to candidate dashboard"
-              className="text-xs font-bold text-white/90 hover:text-nordic-secondary px-2.5 py-1.5 rounded-[4px] border border-white/20 transition-colors flex items-center gap-1.5 tap-active"
+              className="h-9 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 px-3 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 transition-colors flex items-center gap-1.5 tap-active"
             >
-              <span aria-hidden="true">←</span>
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Candidate View</span>
               <span className="sm:hidden text-[11px]">App</span>
             </Link>
@@ -136,16 +132,20 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
               aria-label="Sign out of admin portal"
-              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-[4px] bg-nordic-error hover:bg-nordic-error/85 text-white text-xs font-bold transition-colors cursor-pointer tap-active flex items-center justify-center"
+              className="h-9 px-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors cursor-pointer tap-active flex items-center gap-1.5"
             >
-              Exit
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Exit</span>
             </button>
           </div>
         </div>
 
         {/* Secondary Nav Bar (Desktop Only) */}
-        <nav aria-label="Admin desktop navigation" className="hidden md:block bg-white border-b border-nordic-border shadow-xs">
-          <div className="flex h-[44px] items-center px-4 sm:px-8 max-w-[1400px] mx-auto w-full overflow-x-auto gap-8">
+        <nav
+          aria-label="Admin desktop navigation"
+          className="hidden md:block bg-slate-50/70 dark:bg-slate-950/60 border-t border-slate-200/70 dark:border-white/5"
+        >
+          <div className="flex h-11 items-center px-4 sm:px-8 max-w-[1400px] mx-auto w-full overflow-x-auto gap-6">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -153,13 +153,25 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`h-full flex items-center text-sm font-semibold whitespace-nowrap transition-colors relative ${
+                  className={`h-full flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors relative px-1 ${
                     isActive
-                      ? "text-nordic-primary font-bold border-b-[3px] border-nordic-primary"
-                      : "text-nordic-text-secondary hover:text-nordic-text"
+                      ? "text-cyan-600 dark:text-cyan-400 font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                   }`}
                 >
-                  {item.name}
+                  <span
+                    className={
+                      isActive
+                        ? "text-cyan-500 dark:text-cyan-400"
+                        : "text-slate-400 dark:text-slate-500"
+                    }
+                  >
+                    {item.icon}
+                  </span>
+                  <span>{item.name}</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-cyan-500 dark:bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.5)]" />
+                  )}
                 </Link>
               );
             })}
@@ -167,11 +179,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
 
-      {/* Main Content Area (Smooth native touch scrolling) */}
+      {/* Main Content Area */}
       <main
         id="admin-main-content"
         tabIndex={-1}
-        className="flex-1 w-full mx-auto px-4 py-3.5 pb-24 md:max-w-[1400px] md:p-8 md:pb-8 outline-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-y-contain [-webkit-overflow-scrolling:touch]"
+        className="flex-1 w-full mx-auto px-4 py-4 pb-24 md:max-w-[1400px] md:p-8 md:pb-8 outline-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-y-contain [-webkit-overflow-scrolling:touch]"
       >
         {children}
       </main>
@@ -179,7 +191,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       {/* Mobile App Bottom Navigation Bar for Admin */}
       <nav
         aria-label="Admin mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-nordic-border/80 shadow-[0_-4px_24px_rgba(0,0,0,0.08)] select-none pb-[max(8px,env(safe-area-inset-bottom,8px))]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 shadow-[0_-4px_24px_rgba(15,23,42,0.08)] select-none pb-[max(8px,env(safe-area-inset-bottom,8px))]"
       >
         <div className="grid grid-cols-4 h-14 max-w-md mx-auto px-2">
           {navItems.map((item) => {
@@ -190,16 +202,28 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center justify-center relative py-1 transition-all tap-active touch-target ${
-                  isActive ? "text-nordic-primary font-bold" : "text-nordic-text-secondary hover:text-nordic-text"
+                  isActive
+                    ? "text-cyan-600 dark:text-cyan-400 font-semibold"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
                 }`}
               >
                 {isActive && (
-                  <span className="absolute top-1 w-9 h-[3px] bg-nordic-primary rounded-full shadow-xs" />
+                  <span className="absolute top-1 w-8 h-[3px] bg-cyan-500 dark:bg-cyan-400 rounded-full" />
                 )}
-                <div className={`transition-transform duration-150 ${isActive ? "scale-105" : "opacity-80"}`}>
+                <div
+                  className={`transition-transform duration-150 ${
+                    isActive ? "scale-105" : "opacity-80"
+                  }`}
+                >
                   {item.icon}
                 </div>
-                <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? "font-bold text-nordic-primary" : "font-medium text-nordic-neutral"}`}>
+                <span
+                  className={`text-[10px] mt-0.5 tracking-tight ${
+                    isActive
+                      ? "font-semibold text-cyan-600 dark:text-cyan-400"
+                      : "font-medium text-slate-500 dark:text-slate-400"
+                  }`}
+                >
                   {item.shortName}
                 </span>
               </Link>
@@ -211,7 +235,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <SessionProvider>
       <AdminLayoutContent>{children}</AdminLayoutContent>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { RefreshCw, Sparkles, CheckCircle2, LayoutDashboard } from "lucide-react";
 import { UserProfile, DashboardStats } from "@/types";
 import AtsScoreTile from "@/components/dashboard/AtsScoreTile";
 import ProfileSummaryTile from "@/components/dashboard/ProfileSummaryTile";
@@ -199,16 +200,16 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Overview Header Banner */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="saas-card p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
-            <span className="w-2 h-2 rounded-full bg-nordic-primary" />
-            Dashboard
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-[11px] font-semibold rounded-full uppercase tracking-wider mb-2.5">
+            <LayoutDashboard className="w-3 h-3 text-cyan-500 dark:text-cyan-400" aria-hidden="true" />
+            <span>Dashboard</span>
           </div>
-          <h1 className="text-xl sm:text-3xl font-bold text-nordic-text tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             {getGreeting()}, {profile?.name?.split(" ")[0] || "there"}
           </h1>
-          <p className="text-xs sm:text-sm text-nordic-text-secondary mt-0.5 sm:mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
             Check your resume score, find matching jobs, and track applications.
           </p>
         </div>
@@ -217,25 +218,20 @@ export default function DashboardPage() {
           <button
             onClick={handleAnalyzeResume}
             disabled={analyzing}
-            className="nordic-btn-primary text-xs sm:text-sm h-11 px-3 sm:px-5 cursor-pointer disabled:opacity-50 tap-active font-bold justify-center"
+            className="saas-btn-primary text-xs sm:text-sm h-11 px-4 sm:px-5 cursor-pointer disabled:opacity-50 tap-active font-semibold justify-center"
           >
-            <svg
+            <RefreshCw
               className={`w-4 h-4 ${analyzing ? "animate-spin" : ""}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-            </svg>
-            {analyzing ? "Scanning..." : "Scan Resume"}
+              aria-hidden="true"
+            />
+            <span>{analyzing ? "Scanning..." : "Scan Resume"}</span>
           </button>
 
           <Link
             href="/dashboard/jobs"
-            className="nordic-btn-yellow text-xs sm:text-sm h-11 px-3 sm:px-5 flex items-center justify-center gap-2 text-center tap-active font-bold"
+            className="saas-btn-secondary text-xs sm:text-sm h-11 px-4 sm:px-5 flex items-center justify-center gap-2 text-center tap-active font-semibold"
           >
-            <span className="text-base">✨</span>
+            <Sparkles className="w-4 h-4 text-cyan-500 dark:text-cyan-400" aria-hidden="true" />
             <span>Find Jobs</span>
           </Link>
         </div>
@@ -243,20 +239,20 @@ export default function DashboardPage() {
 
       {/* 3-Step Guided Mission Bar */}
       {(!hasResume || !hasPreferences || !hasApplied) && (
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-6 bg-gradient-to-r from-white via-white to-[#F9FAFB] border border-nordic-border shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-nordic-border pb-3 mb-4">
+        <div className="saas-card p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-3.5 mb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-nordic-primary" />
-                <h3 className="font-bold text-sm sm:text-base text-nordic-text">
+                <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400" />
+                <h3 className="font-semibold text-sm sm:text-base text-slate-900 dark:text-slate-50">
                   Your Job Search Setup Checklist
                 </h3>
               </div>
-              <p className="text-xs text-nordic-neutral mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Complete these 3 simple steps to start receiving high-matching job openings.
               </p>
             </div>
-            <span className="text-xs font-mono font-bold px-2.5 py-1 bg-nordic-primary/10 text-nordic-primary rounded-[3px] self-start sm:self-auto">
+            <span className="text-xs font-mono font-semibold px-3 py-1 bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 rounded-full self-start sm:self-auto">
               {[hasResume, hasPreferences, hasApplied].filter(Boolean).length} / 3 Completed
             </span>
           </div>
@@ -264,24 +260,26 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Link
               href="/dashboard/profile"
-              className={`p-3.5 rounded-xl sm:rounded-[4px] border transition-all tap-active flex items-start gap-3 ${
+              className={`p-3.5 rounded-xl border transition-all tap-active flex items-start gap-3 ${
                 hasResume
-                  ? "bg-nordic-success/5 border-nordic-success/30"
-                  : "bg-white border-nordic-primary shadow-xs ring-1 ring-nordic-primary/20"
+                  ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-500/30"
+                  : "bg-white dark:bg-slate-800/60 border-cyan-500/50 dark:border-cyan-400/40 shadow-xs"
               }`}
             >
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                  hasResume ? "bg-nordic-success text-white" : "bg-nordic-primary text-white"
+                  hasResume
+                    ? "bg-emerald-500 text-white"
+                    : "bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16]"
                 }`}
               >
-                {hasResume ? "✓" : "1"}
+                {hasResume ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : "1"}
               </span>
               <div>
-                <span className="text-xs font-bold text-nordic-text block">
+                <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 block">
                   1. Upload Resume
                 </span>
-                <span className="text-[11px] text-nordic-neutral">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   {hasResume ? "Scanned & ready" : "Extract skills & score"}
                 </span>
               </div>
@@ -289,24 +287,26 @@ export default function DashboardPage() {
 
             <Link
               href="/dashboard/profile"
-              className={`p-3.5 rounded-xl sm:rounded-[4px] border transition-all tap-active flex items-start gap-3 ${
+              className={`p-3.5 rounded-xl border transition-all tap-active flex items-start gap-3 ${
                 hasPreferences
-                  ? "bg-nordic-success/5 border-nordic-success/30"
-                  : "bg-white border-nordic-border hover:border-nordic-primary"
+                  ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-500/30"
+                  : "bg-white dark:bg-slate-800/60 border-slate-200 dark:border-white/10 hover:border-cyan-500/50"
               }`}
             >
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                  hasPreferences ? "bg-nordic-success text-white" : "bg-nordic-secondary text-nordic-text"
+                  hasPreferences
+                    ? "bg-emerald-500 text-white"
+                    : "bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20"
                 }`}
               >
-                {hasPreferences ? "✓" : "2"}
+                {hasPreferences ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : "2"}
               </span>
               <div>
-                <span className="text-xs font-bold text-nordic-text block">
+                <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 block">
                   2. Set Job Preferences
                 </span>
-                <span className="text-[11px] text-nordic-neutral">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   {hasPreferences ? "Platforms & locations set" : "Gulf, Indeed, LinkedIn"}
                 </span>
               </div>
@@ -314,24 +314,26 @@ export default function DashboardPage() {
 
             <Link
               href="/dashboard/jobs"
-              className={`p-3.5 rounded-xl sm:rounded-[4px] border transition-all tap-active flex items-start gap-3 ${
+              className={`p-3.5 rounded-xl border transition-all tap-active flex items-start gap-3 ${
                 hasApplied
-                  ? "bg-nordic-success/5 border-nordic-success/30"
-                  : "bg-white border-nordic-border hover:border-nordic-primary"
+                  ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-500/30"
+                  : "bg-white dark:bg-slate-800/60 border-slate-200 dark:border-white/10 hover:border-cyan-500/50"
               }`}
             >
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                  hasApplied ? "bg-nordic-success text-white" : "bg-nordic-text text-white"
+                  hasApplied
+                    ? "bg-emerald-500 text-white"
+                    : "bg-slate-900 dark:bg-slate-700 text-white"
                 }`}
               >
-                {hasApplied ? "✓" : "3"}
+                {hasApplied ? <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> : "3"}
               </span>
               <div>
-                <span className="text-xs font-bold text-nordic-text block">
-                  3. Find & Apply to Jobs
+                <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 block">
+                  3. Find &amp; Apply to Jobs
                 </span>
-                <span className="text-[11px] text-nordic-neutral">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   {hasApplied ? `${stats?.totalApplications} applications tracked` : "Run AI Job Finder"}
                 </span>
               </div>

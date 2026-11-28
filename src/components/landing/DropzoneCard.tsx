@@ -3,6 +3,16 @@
 import { useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  UploadCloud,
+  Mail,
+  AlertCircle,
+  CheckCircle2,
+  Lock,
+  Trash2,
+  Sparkles,
+  ArrowRight,
+} from "lucide-react";
 
 export default function DropzoneCard() {
   const router = useRouter();
@@ -13,7 +23,9 @@ export default function DropzoneCard() {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
-  const [loginRequiredEmail, setLoginRequiredEmail] = useState<string | null>(null);
+  const [loginRequiredEmail, setLoginRequiredEmail] = useState<string | null>(
+    null
+  );
   const [needsEmail, setNeedsEmail] = useState(false);
   const [manualEmail, setManualEmail] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -49,7 +61,8 @@ export default function DropzoneCard() {
           const errMsg = data.error || "Resume processing failed";
           const errCode = data.code || (data.details && data.details.code);
           const errEmail =
-            data.details?.email || (typeof data.email === "string" ? data.email : null);
+            data.details?.email ||
+            (typeof data.email === "string" ? data.email : null);
 
           if (errCode === "EMAIL_REQUIRED") {
             setPendingFile(selectedFile);
@@ -115,7 +128,7 @@ export default function DropzoneCard() {
 
   return (
     <div id="dropzone" className="max-w-2xl mx-auto scroll-mt-24">
-      <div className="nordic-card p-4 sm:p-6 bg-white shadow-sm">
+      <div className="saas-card p-5 sm:p-7">
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -124,10 +137,10 @@ export default function DropzoneCard() {
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-[4px] transition-all p-5 sm:p-7 text-center cursor-pointer ${
+          className={`border-2 border-dashed rounded-xl transition-all p-6 sm:p-8 text-center cursor-pointer ${
             dragging
-              ? "border-nordic-primary bg-nordic-primary/5"
-              : "border-nordic-border bg-nordic-bg hover:border-nordic-primary hover:bg-white"
+              ? "border-cyan-500 bg-cyan-50/70 dark:border-cyan-400 dark:bg-cyan-950/30"
+              : "border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-slate-800/40 hover:border-cyan-500/60 dark:hover:border-cyan-400/50 hover:bg-cyan-50/30 dark:hover:bg-cyan-950/20"
           }`}
         >
           <input
@@ -138,41 +151,29 @@ export default function DropzoneCard() {
             className="hidden"
           />
 
-          <div className="flex flex-col items-center justify-center gap-2.5">
-            <div className="w-11 h-11 rounded-full bg-nordic-secondary text-nordic-primary flex items-center justify-center shadow-xs">
-              <svg
-                className="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <path
-                  d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+          <div className="flex flex-col items-center justify-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 dark:border-cyan-400/25 flex items-center justify-center shadow-xs">
+              <UploadCloud className="w-6 h-6" aria-hidden="true" />
             </div>
 
             <div>
-              <p className="text-sm sm:text-base font-bold text-nordic-text">
+              <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50">
                 {file ? file.name : "Drop your resume here or click to browse"}
               </p>
-              <p className="text-[11px] sm:text-xs text-nordic-neutral mt-0.5 font-medium">
-                Supports PDF & DOCX • Instant analysis • No credit card required
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                Supports PDF &amp; DOCX • Instant analysis • No credit card required
               </p>
             </div>
 
             {uploading && (
               <div className="w-full max-w-xs mt-3">
-                <div className="h-2 w-full bg-nordic-border rounded-full overflow-hidden">
+                <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-nordic-primary rounded-full transition-all duration-200"
+                    className="h-full bg-cyan-500 dark:bg-cyan-400 rounded-full transition-all duration-200"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <span className="text-xs font-semibold text-nordic-primary mt-1.5 block">
+                <span className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 mt-1.5 block">
                   Analyzing resume... {progress}%
                 </span>
               </div>
@@ -181,10 +182,10 @@ export default function DropzoneCard() {
             {needsEmail && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="mt-3 p-4 bg-nordic-bg border-2 border-nordic-primary rounded-[4px] text-left w-full max-w-md mx-auto"
+                className="mt-3 p-4 bg-white dark:bg-slate-900 border border-cyan-500/40 dark:border-cyan-400/40 rounded-xl text-left w-full max-w-md mx-auto shadow-xs"
               >
-                <div className="flex items-center gap-2 mb-2 text-nordic-text font-bold text-xs">
-                  <span className="text-sm">📧</span>
+                <div className="flex items-center gap-2 mb-2.5 text-slate-900 dark:text-slate-100 font-semibold text-xs">
+                  <Mail className="w-4 h-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
                   <span>Almost done! Enter your email to view your score:</span>
                 </div>
                 <form
@@ -202,14 +203,15 @@ export default function DropzoneCard() {
                     value={manualEmail}
                     onChange={(e) => setManualEmail(e.target.value)}
                     placeholder="your.email@example.com"
-                    className="w-full h-12 sm:h-10 px-3.5 bg-white border border-nordic-border rounded-xl sm:rounded-[4px] text-base sm:text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                    className="saas-input w-full"
                   />
                   <button
                     type="submit"
                     disabled={uploading}
-                    className="nordic-btn-yellow w-full h-12 sm:h-10 rounded-xl sm:rounded-[4px] text-xs font-bold uppercase tracking-wider cursor-pointer tap-active shadow-xs"
+                    className="saas-btn-primary w-full text-xs uppercase tracking-wider"
                   >
-                    {uploading ? "Analyzing..." : "Continue & View ATS Score →"}
+                    <span>{uploading ? "Analyzing..." : "Continue & View ATS Score"}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </form>
               </div>
@@ -218,26 +220,16 @@ export default function DropzoneCard() {
             {error && !needsEmail && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="mt-2.5 p-3 bg-nordic-error/10 text-nordic-error border border-nordic-error rounded-[4px] text-xs font-semibold flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-left"
+                className="mt-2.5 p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-xl text-xs font-medium flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-left"
               >
                 <div className="flex items-center gap-2">
-                  <svg
-                    className="w-4 h-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                  </svg>
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
                 {loginRequiredEmail !== null && (
                   <Link
                     href={`/login${loginRequiredEmail ? `?email=${encodeURIComponent(loginRequiredEmail)}` : ""}`}
-                    className="nordic-btn-blue text-xs py-1 px-3 whitespace-nowrap self-end sm:self-auto shrink-0"
+                    className="saas-btn-primary text-xs h-8 px-3 whitespace-nowrap self-end sm:self-auto shrink-0"
                   >
                     Sign In Now &rarr;
                   </Link>
@@ -248,59 +240,64 @@ export default function DropzoneCard() {
         </div>
 
         {/* Value Signals Below Dropzone */}
-        <div className="mt-4 pt-3.5 border-t border-nordic-border flex flex-wrap items-center justify-between gap-2.5 text-xs text-nordic-text-secondary">
+        <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs text-slate-600 dark:text-slate-300">
           <div className="flex items-center gap-1.5 font-medium">
-            <span className="text-nordic-success font-bold">✓</span> Free resume evaluation
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+            <span>Free resume evaluation</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium">
-            <span className="text-nordic-success font-bold">✓</span> 1-click job match score
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+            <span>1-click job match score</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium">
-            <span className="text-nordic-success font-bold">✓</span> Visual application pipeline
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+            <span>Visual application pipeline</span>
           </div>
         </div>
 
         {/* Trust & Privacy Signals */}
-        <div className="mt-2.5 pt-2.5 border-t border-nordic-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-nordic-neutral">
+        <div className="mt-3 pt-3 border-t border-slate-200/60 dark:border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5 font-medium">
-            <span>🔒</span> Your data is encrypted and never shared
+            <Lock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <span>Your data is encrypted and never shared</span>
           </div>
           <div className="flex items-center gap-1.5 font-medium">
-            <span>🗑️</span> Delete your account anytime
+            <Trash2 className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <span>Delete your account anytime</span>
           </div>
           <div>
             <Link
               href="/privacy"
-              className="text-nordic-primary font-bold hover:underline"
+              className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
             >
               Read our privacy policy &rarr;
             </Link>
           </div>
         </div>
 
-        {/* Option A Pricing Statement Banner */}
-        <div className="mt-3 p-3 bg-nordic-primary/5 border border-nordic-primary/20 rounded-[4px] flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+        {/* Pricing Statement Banner */}
+        <div className="mt-3.5 p-3 bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-500/20 dark:border-cyan-400/20 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <span className="text-sm">✨</span>
-            <span className="text-xs font-bold text-nordic-primary">
+            <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" aria-hidden="true" />
+            <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">
               Completely free — no hidden costs, no premium tier
             </span>
           </div>
-          <span className="text-[11px] text-nordic-text-secondary">
-            Powered by open-source AI models to keep costs sustainable.
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            Powered by open-source AI models.
           </span>
         </div>
 
         {/* Alternative: Create Profile directly without resume */}
-        <div className="mt-3 pt-3 border-t border-nordic-border/70 text-center">
-          <p className="text-xs text-nordic-text-secondary">
+        <div className="mt-3.5 pt-3 border-t border-slate-200/60 dark:border-white/5 text-center">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Don&apos;t have your resume file right now?{" "}
             <Link
               href="/register"
-              className="text-nordic-primary font-bold hover:underline inline-flex items-center gap-1"
+              className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline inline-flex items-center gap-1"
             >
-              <span>Create profile & explore workspace</span>
-              <span>&rarr;</span>
+              <span>Create profile &amp; explore workspace</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </p>
         </div>
