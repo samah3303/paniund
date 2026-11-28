@@ -54,7 +54,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"deepseek-chat\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are an AI assistant specialized in analyzing recruiter and job application emails. Extract structured details in pure JSON (no markdown formatting, no code fences):\\n{\\n  \\\"isJobEmail\\\": boolean,\\n  \\\"company\\\": string,\\n  \\\"jobTitle\\\": string | null,\\n  \\\"status\\\": \\\"applied\\\" | \\\"interview\\\" | \\\"rejected\\\" | \\\"offer\\\",\\n  \\\"interviewDate\\\": string | null (ISO 8601 if mentioned, otherwise null),\\n  \\\"summary\\\": string (1-2 sentences)\\n}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"From: {{ $json.from }}\\nSubject: {{ $json.subject }}\\nBody: {{ $json.body }}\"\n    }\n  ],\n  \"temperature\": 0.1\n}",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'deepseek-chat',\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an AI assistant specialized in analyzing recruiter and job application emails. Extract structured details in pure JSON (no markdown formatting, no code fences):\\n{\\n  \"isJobEmail\": boolean,\\n  \"company\": string,\\n  \"jobTitle\": string | null,\\n  \"status\": \"applied\" | \"interview\" | \"rejected\" | \"offer\",\\n  \"interviewDate\": string | null (ISO 8601 if mentioned, otherwise null),\\n  \"summary\": string (1-2 sentences)\\n}'\n    },\n    {\n      role: 'user',\n      content: 'From: ' + $json.from + '\\nSubject: ' + $json.subject + '\\nBody: ' + $json.body\n    }\n  ],\n  temperature: 0.1\n}) }}",
         "options": {}
       },
       "id": "3",
@@ -114,13 +114,17 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.PANIUND_API_URL }}/api/webhooks/n8n",
+        "url": "={{ ($env.PANIUND_API_URL || 'http://localhost:3000') + '/api/webhooks/n8n' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
               "value": "=Bearer {{ $env.PANIUND_API_TOKEN }}"
+            },
+            {
+              "name": "x-webhook-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET || 'your_custom_webhook_secret_here' }}"
             },
             {
               "name": "Content-Type",
@@ -130,7 +134,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"event\": \"application.status_update\",\n  \"company\": \"{{ $json.company }}\",\n  \"jobTitle\": \"{{ $json.jobTitle || '' }}\",\n  \"status\": \"{{ $json.status }}\",\n  \"interviewDate\": {{ $json.interviewDate ? '\"' + $json.interviewDate + '\"' : 'null' }},\n  \"notes\": \"{{ $json.summary }}\"\n}",
+        "jsonBody": "={{ JSON.stringify({\n  event: 'application.status_update',\n  company: $json.company,\n  jobTitle: $json.jobTitle || '',\n  status: $json.status,\n  interviewDate: $json.interviewDate || null,\n  notes: $json.summary\n}) }}",
         "options": {}
       },
       "id": "6",
