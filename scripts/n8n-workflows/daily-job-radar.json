@@ -1,5 +1,5 @@
 {
-  "name": "paniund - Daily Job Radar & Telegram Alerts",
+  "name": "paniund - Personalized Daily Job Radar & Telegram Alerts",
   "nodes": [
     {
       "parameters": {},
@@ -7,7 +7,7 @@
       "name": "When clicking ‘Test workflow’",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 300]
+      "position": [240, 300]
     },
     {
       "parameters": {
@@ -24,39 +24,18 @@
       "name": "Daily 8:00 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [200, 480]
+      "position": [240, 480]
     },
     {
       "parameters": {
-        "url": "https://remotive.com/api/remote-jobs?category=software-dev&limit=10",
-        "options": {}
-      },
-      "id": "3",
-      "name": "Fetch Open Tech Jobs",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [440, 380]
-    },
-    {
-      "parameters": {
-        "jsCode": "// Prepare compact job summaries and construct complete DeepSeek payload\nconst jobs = $input.item.json.jobs || [];\nconst summarizedJobs = jobs.slice(0, 10).map((j, i) => ({\n  id: i + 1,\n  title: j.title,\n  company_name: j.company_name,\n  candidate_required_location: j.candidate_required_location || 'Remote',\n  salary: j.salary || 'Not specified',\n  url: j.url,\n  tags: (j.tags || []).slice(0, 5).join(', ')\n}));\n\nconst deepseekPayload = {\n  model: \"deepseek-chat\",\n  messages: [\n    {\n      role: \"system\",\n      content: \"You are an elite talent matcher. Compare these tech job openings against the candidate's target profile: Fullstack / Software Engineer (React, Next.js, Node.js, TypeScript, PostgreSQL, AI integration).\\nSelect the top 3 best matching jobs with matchScore >= 75.\\nReturn pure JSON with no markdown formatting:\\n{\\n  \\\"topMatches\\\": [\\n    {\\n      \\\"title\\\": string,\\n      \\\"company\\\": string,\\n      \\\"location\\\": string,\\n      \\\"url\\\": string,\\n      \\\"matchScore\\\": number (75-100),\\n      \\\"reason\\\": string (1 punchy line explaining why it fits)\\n    }\\n  ]\\n}\"\n    },\n    {\n      role: \"user\",\n      content: \"Jobs list: \" + JSON.stringify(summarizedJobs)\n    }\n  ],\n  temperature: 0.2\n};\n\nreturn [{\n  json: {\n    jobs: summarizedJobs,\n    deepseekPayload: deepseekPayload\n  }\n}];"
-      },
-      "id": "4",
-      "name": "Summarize Jobs for AI",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [660, 380]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.deepseek.com/chat/completions",
+        "method": "GET",
+        "url": "={{ ($env.PANIUND_API_URL || 'https://www.paniund.com') + '/api/jobs/radar' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{ $env.DEEPSEEK_API_KEY || 'sk-722c4e22493246d8a409d75558949671' }}"
+              "value": "=Bearer {{ $env.PANIUND_API_TOKEN || 'pnd_e186ee6291bf4d686669d38747e10370398ff876f96ec150' }}"
             },
             {
               "name": "Content-Type",
@@ -64,26 +43,23 @@
             }
           ]
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.deepseekPayload) }}",
         "options": {}
       },
-      "id": "5",
-      "name": "DeepSeek Match Scorer",
+      "id": "3",
+      "name": "Fetch Personalized AI Jobs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [880, 380]
+      "position": [520, 380]
     },
     {
       "parameters": {
-        "jsCode": "// Parse DeepSeek output and build Telegram message\nconst content = $input.item.json.choices[0].message.content;\nlet clean = content.trim();\nconst fence = clean.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\nif (fence) clean = fence[1].trim();\n\nconst parsed = JSON.parse(clean);\nconst topMatches = parsed.topMatches || [];\n\nlet message = \"🎯 *paniund Daily Job Radar* 🎯\\n\\nHere are your top tailored job matches for today:\\n\\n\";\n\ntopMatches.forEach((m, idx) => {\n  message += '*' + (idx + 1) + '. ' + m.title + '* @ *' + m.company + '*\\n';\n  message += '📊 Match: `' + m.matchScore + '%` | 📍 ' + m.location + '\\n';\n  message += '💡 _' + m.reason + '_\\n';\n  message += '🔗 [Apply / View Details](' + m.url + ')\\n\\n';\n});\n\nmessage += \"_All jobs synced to your paniund Wishlist board._\";\n\nreturn topMatches.map(m => ({\n  json: {\n    ...m,\n    telegramMessage: message\n  }\n}));"
+        "jsCode": "// Format Telegram message using real candidate profile data and active unexpired jobs\nconst data = $input.item.json;\nconst jobs = data.jobs || [];\nconst role = data.role || 'Target Role';\nconst location = data.location || 'Preferred Location';\n\nlet message = \"🎯 *paniund Daily Job Radar* 🎯\\n\\n\";\nmessage += `👤 *Profile Role:* ${role}\\n`;\nmessage += `📍 *Target Location:* ${location}\\n`;\nmessage += \"⏱️ *Status:* Strictly Active & Unexpired (Last 7 Days)\\n\\n\";\n\nif (jobs.length === 0) {\n  message += \"_No new matching vacancies found today. We'll scan again tomorrow morning!_\";\n} else {\n  jobs.slice(0, 3).forEach((j, idx) => {\n    message += `*${idx + 1}. ${j.title}*\\n`;\n    message += `🏢 *${j.company}* | 📍 ${j.location}\\n`;\n    if (j.salary) message += `💰 *Salary:* ${j.salary}\\n`;\n    message += `📊 *Match Score:* \\`${j.matchScore}%\\`\\n`;\n    message += `🔗 [Apply on Careers Page](${j.sourceUrl})\\n\\n`;\n  });\n  message += `_All ${jobs.length} jobs automatically saved to your paniund Wishlist!_`;\n}\n\nreturn [{\n  json: {\n    telegramMessage: message,\n    jobsCount: jobs.length\n  }\n}];"
       },
-      "id": "6",
-      "name": "Format Alerts & Jobs",
+      "id": "4",
+      "name": "Format Telegram Message",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1100, 380]
+      "position": [780, 380]
     },
     {
       "parameters": {
@@ -103,39 +79,11 @@
         "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID || '5480485936', text: $json.telegramMessage, parse_mode: 'Markdown', disable_web_page_preview: false }) }}",
         "options": {}
       },
-      "id": "7",
+      "id": "5",
       "name": "Send Telegram Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1340, 260]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ ($env.PANIUND_API_URL || 'https://www.paniund.com') + '/api/webhooks/n8n' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.PANIUND_API_TOKEN || 'pnd_e186ee6291bf4d686669d38747e10370398ff876f96ec150' }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ event: 'job.ingest', title: $json.title, company: $json.company, location: $json.location, sourceUrl: $json.url, source: 'n8n_radar', matchScore: $json.matchScore, createApplication: true }) }}",
-        "options": {}
-      },
-      "id": "8",
-      "name": "Sync to paniund Wishlist",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1340, 480]
+      "position": [1040, 380]
     }
   ],
   "connections": {
@@ -143,7 +91,7 @@
       "main": [
         [
           {
-            "node": "Fetch Open Tech Jobs",
+            "node": "Fetch Personalized AI Jobs",
             "type": "main",
             "index": 0
           }
@@ -154,56 +102,29 @@
       "main": [
         [
           {
-            "node": "Fetch Open Tech Jobs",
+            "node": "Fetch Personalized AI Jobs",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch Open Tech Jobs": {
+    "Fetch Personalized AI Jobs": {
       "main": [
         [
           {
-            "node": "Summarize Jobs for AI",
+            "node": "Format Telegram Message",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Summarize Jobs for AI": {
-      "main": [
-        [
-          {
-            "node": "DeepSeek Match Scorer",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "DeepSeek Match Scorer": {
-      "main": [
-        [
-          {
-            "node": "Format Alerts & Jobs",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Format Alerts & Jobs": {
+    "Format Telegram Message": {
       "main": [
         [
           {
             "node": "Send Telegram Alert",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Sync to paniund Wishlist",
             "type": "main",
             "index": 0
           }
