@@ -71,7 +71,7 @@ export default function ResumeUpdatesTab({
               id="tone-select-resume"
               value={selectedTone}
               onChange={(e) => handleToneChange(e.target.value as GenerationTone)}
-              className="h-10 px-2.5 text-xs bg-white border border-nordic-border rounded-[4px] text-nordic-text font-medium focus:outline-none focus:border-nordic-primary"
+              className="h-10 px-2.5 text-xs bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-nordic-text font-medium focus:outline-none focus:border-nordic-primary"
               title="Tone for AI suggestions"
             >
               <option value="professional">Professional (Default)</option>
@@ -124,7 +124,7 @@ export default function ResumeUpdatesTab({
         <div className="space-y-8">
           {/* 1. MISSING KEYWORDS & SKILLS */}
           {(resumeUpdates.missingSkills?.length ?? 0) > 0 && (
-            <div className="border border-nordic-error bg-nordic-error/5 p-4 sm:p-5 rounded-[4px] space-y-3">
+            <div className="border border-nordic-error bg-nordic-error/5 p-4 sm:p-5 rounded-xl space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-nordic-error" />
@@ -147,7 +147,7 @@ export default function ResumeUpdatesTab({
                   return (
                     <div
                       key={sk}
-                      className="px-3 py-1.5 bg-white border border-nordic-border text-xs font-semibold rounded-[4px] text-nordic-text flex items-center gap-2 shadow-2xs hover:border-nordic-error transition-colors"
+                      className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-nordic-border text-xs font-semibold rounded-xl text-nordic-text flex items-center gap-2 shadow-2xs hover:border-nordic-error transition-colors"
                     >
                       <span>{sk}</span>
                       <button
@@ -172,7 +172,7 @@ export default function ResumeUpdatesTab({
 
           {/* 2. TAILORED PROFESSIONAL SUMMARY */}
           {resumeUpdates.summaryUpgrade && (
-            <div className="border border-nordic-primary bg-nordic-primary/5 p-4 sm:p-5 rounded-[4px] space-y-3">
+            <div className="border border-nordic-primary bg-nordic-primary/5 p-4 sm:p-5 rounded-xl space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-nordic-primary" />
@@ -214,7 +214,7 @@ export default function ResumeUpdatesTab({
                 }}
                 rows={3}
                 aria-label="Editable tailored professional summary"
-                className="w-full p-3.5 bg-white border border-nordic-border rounded-[4px] text-xs sm:text-sm text-nordic-text leading-relaxed font-sans border-l-4 border-l-nordic-primary focus:outline-none focus:border-nordic-primary resize-y"
+                className="w-full p-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs sm:text-sm text-nordic-text leading-relaxed font-sans border-l-4 border-l-nordic-primary focus:outline-none focus:border-nordic-primary resize-y"
               />
 
               <p className="text-[11px] text-nordic-text-secondary">
@@ -248,7 +248,7 @@ export default function ResumeUpdatesTab({
                 {resumeUpdates.bulletUpgrades.map((item, idx) => (
                   <div
                     key={idx}
-                    className="border border-nordic-border rounded-[4px] p-4 sm:p-5 bg-white space-y-3.5 hover:border-nordic-primary transition-all shadow-xs"
+                    className="border border-nordic-border rounded-xl p-4 sm:p-5 bg-white dark:bg-slate-900 space-y-3.5 hover:border-nordic-primary transition-all shadow-xs"
                   >
                     {/* Header row */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-2.5">
@@ -277,7 +277,7 @@ export default function ResumeUpdatesTab({
                       <span className="text-[10px] font-bold uppercase text-nordic-neutral tracking-wider block">
                         Old Point (Generic / Lower Impact)
                       </span>
-                      <div className="p-3 bg-nordic-bg border border-nordic-border rounded-[4px] text-xs font-mono text-[#555555] line-through leading-relaxed">
+                      <div className="p-3 bg-nordic-bg border border-nordic-border rounded-xl text-xs font-mono text-[#555555] line-through leading-relaxed">
                         {item.original}
                       </div>
                     </div>
@@ -320,12 +320,12 @@ export default function ResumeUpdatesTab({
                         }}
                         rows={2}
                         aria-label={`Editable bullet for ${item.section}`}
-                        className="w-full p-3 bg-white border-2 border-nordic-success/40 rounded-[4px] text-xs font-mono font-bold text-nordic-text leading-relaxed shadow-2xs focus:outline-none focus:border-nordic-success resize-y"
+                        className="w-full p-3 bg-white dark:bg-slate-900 border-2 border-nordic-success/40 rounded-xl text-xs font-mono font-bold text-nordic-text leading-relaxed shadow-2xs focus:outline-none focus:border-nordic-success resize-y"
                       />
                     </div>
 
                     {/* Explanation */}
-                    <div className="pt-1 text-[11px] text-nordic-text-secondary flex items-start gap-1.5 bg-[#F9F9F9] p-2.5 rounded-[4px]">
+                    <div className="pt-1 text-[11px] text-nordic-text-secondary flex items-start gap-1.5 bg-[#F9F9F9] p-2.5 rounded-xl">
                       <span className="text-nordic-primary font-bold shrink-0">
                         Why this helps:
                       </span>
@@ -335,7 +335,7 @@ export default function ResumeUpdatesTab({
                 ))}
               </div>
             ) : (
-              <div className="p-4 border border-nordic-border rounded-[4px] text-xs text-nordic-text-secondary bg-[#FAFAFA]">
+              <div className="p-4 border border-nordic-border rounded-xl text-xs text-nordic-text-secondary bg-[#FAFAFA]">
                 No existing bullet rewrites needed. Check the missing skills and new points below.
               </div>
             )}
@@ -360,7 +360,7 @@ export default function ResumeUpdatesTab({
                 {resumeUpdates.newPointsToAdd.map((pt, idx) => (
                   <div
                     key={idx}
-                    className="border border-nordic-border rounded-[4px] p-4 sm:p-5 bg-white space-y-3.5 hover:border-nordic-success transition-all shadow-xs"
+                    className="border border-nordic-border rounded-xl p-4 sm:p-5 bg-white dark:bg-slate-900 space-y-3.5 hover:border-nordic-success transition-all shadow-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-2">
                       <div className="flex items-center gap-2">
@@ -391,12 +391,12 @@ export default function ResumeUpdatesTab({
                           <span>Copy New Bullet</span>
                         </button>
                       </div>
-                      <div className="p-3.5 bg-white border border-nordic-border rounded-[4px] text-xs font-mono font-bold text-nordic-text leading-relaxed shadow-2xs border-l-4 border-l-nordic-success">
+                      <div className="p-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs font-mono font-bold text-nordic-text leading-relaxed shadow-2xs border-l-4 border-l-nordic-success">
                         • {pt.suggestedBullet}
                       </div>
                     </div>
 
-                    <div className="pt-1 text-[11px] text-nordic-text-secondary bg-[#F9F9F9] p-2.5 rounded-[4px]">
+                    <div className="pt-1 text-[11px] text-nordic-text-secondary bg-[#F9F9F9] p-2.5 rounded-xl">
                       <span className="font-bold text-nordic-text">Strategy:</span>{" "}
                       {pt.reason}
                     </div>

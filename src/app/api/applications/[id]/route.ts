@@ -1,7 +1,25 @@
+import { Prisma } from "@prisma/client";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { updateApplicationSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+
+type StatusHistoryEntry = {
+  from: string;
+  to: string;
+  date: string;
+  note?: string;
+};
+
+function safeParseHistory(val: string | null | undefined): StatusHistoryEntry[] {
+  if (!val) return [];
+  try {
+    const parsed = JSON.parse(val);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export async function GET(
   request: Request,
@@ -26,12 +44,12 @@ export async function GET(
 
     return apiSuccess({
       ...application,
-      statusHistory: application.statusHistory
-        ? JSON.parse(application.statusHistory)
-        : [],
+      statusHistory: safeParseHistory(application.statusHistory),
     });
   } catch (error) {
-    return handleApiError(error, "Failed to fetch application");
+    return handleApiError(error, "Failed to fetch application", {
+      route: "/api/applications/[id]",
+    });
   }
 }
 
@@ -48,27 +66,30 @@ export async function PUT(
 
     const existing = await prisma.application.findUnique({
       where: { id },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        statusHistory: true,
+        appliedAt: true,
+      },
     });
 
     if (!existing || existing.userId !== userId) {
       return apiError("Application not found", 404);
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body) {
+      return apiError("Invalid JSON body", 400);
+    }
     const validatedData = updateApplicationSchema.parse(body);
 
-    const updateData: Record<string, unknown> = {};
+    const updateData: Prisma.ApplicationUpdateInput = {};
 
     // Track status transitions in statusHistory
     if (validatedData.status !== undefined && validatedData.status !== existing.status) {
-      const history = existing.statusHistory
-        ? (JSON.parse(existing.statusHistory) as {
-            from: string;
-            to: string;
-            date: string;
-            note?: string;
-          }[])
-        : [];
+      const history = safeParseHistory(existing.statusHistory);
       history.push({
         from: existing.status,
         to: validatedData.status,
@@ -111,12 +132,12 @@ export async function PUT(
 
     return apiSuccess({
       ...application,
-      statusHistory: application.statusHistory
-        ? JSON.parse(application.statusHistory)
-        : [],
+      statusHistory: safeParseHistory(application.statusHistory),
     });
   } catch (error) {
-    return handleApiError(error, "Failed to update application");
+    return handleApiError(error, "Failed to update application", {
+      route: "/api/applications/[id]",
+    });
   }
 }
 
@@ -133,7 +154,10 @@ export async function DELETE(
     }
     const { id } = await params;
 
-    const existing = await prisma.application.findUnique({ where: { id } });
+    const existing = await prisma.application.findUnique({
+      where: { id },
+      select: { id: true, userId: true },
+    });
     if (!existing || existing.userId !== userId) {
       return apiError("Application not found", 404);
     }
@@ -142,6 +166,8 @@ export async function DELETE(
 
     return apiSuccess({ success: true });
   } catch (error) {
-    return handleApiError(error, "Failed to delete application");
+    return handleApiError(error, "Failed to delete application", {
+      route: "/api/applications/[id]",
+    });
   }
 }

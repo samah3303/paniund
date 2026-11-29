@@ -10,27 +10,31 @@ export default function TrustedBySection() {
   const [isPreview, setIsPreview] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("preview_stats") === "true") {
-        setIsPreview(true);
-      }
-    }
+    let active = true;
 
     async function loadStats() {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("preview_stats") === "true" && active) {
+          setIsPreview(true);
+        }
+      }
       try {
         const res = await fetch("/api/public/stats");
-        if (res.ok) {
+        if (res.ok && active) {
           const data: PublicStatsResponse = await res.json();
           setStats(data);
         }
       } catch (err) {
         console.error("Failed to load public stats", err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
-    loadStats();
+    void loadStats();
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) return null;

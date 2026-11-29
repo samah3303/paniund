@@ -5,6 +5,8 @@ import { signJwt } from "@/lib/jwt";
 import { loginSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
 import { CORS_HEADERS } from "@/lib/api-auth";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 
 export async function OPTIONS() {
   return new NextResponse(null, {
@@ -15,9 +17,20 @@ export async function OPTIONS() {
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit(request, { preset: "auth", keyPrefix: "mobile-login" });
+    if (!rl.success) {
+      return apiError(
+        "Too many login attempts. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { headers: { ...CORS_HEADERS, ...rateLimitHeaders(rl) } }
+      );
+    }
+
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {
-      return apiError("Invalid JSON body", 400);
+      return apiError("Invalid JSON body", 400, undefined, undefined, { headers: CORS_HEADERS });
     }
 
     const { email, password } = loginSchema.parse(rawBody);
@@ -34,12 +47,12 @@ export async function POST(request: Request) {
     });
 
     if (!user || !user.passwordHash) {
-      return apiError("Invalid email or password", 401);
+      return apiError("Invalid email or password", 401, undefined, undefined, { headers: CORS_HEADERS });
     }
 
     const isValid = await bcrypt.compare(password, user.passwordHash);
     if (!isValid) {
-      return apiError("Invalid email or password", 401);
+      return apiError("Invalid email or password", 401, undefined, undefined, { headers: CORS_HEADERS });
     }
 
     const token = signJwt({
@@ -57,7 +70,11 @@ export async function POST(request: Request) {
         },
       });
     } catch (logErr) {
-      console.warn("Failed to create activity log for mobile login:", logErr);
+      logger.warn("Failed to create activity log for mobile login", {
+        route: "/api/auth/mobile/login",
+        userId: user.id,
+        error: logErr instanceof Error ? logErr.message : String(logErr),
+      });
     }
 
     return apiSuccess(
@@ -74,6 +91,8 @@ export async function POST(request: Request) {
       { headers: CORS_HEADERS }
     );
   } catch (error) {
-    return handleApiError(error, "Failed to authenticate");
+    return handleApiError(error, "Failed to authenticate", {
+      route: "/api/auth/mobile/login",
+    });
   }
 }

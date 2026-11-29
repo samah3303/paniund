@@ -2,9 +2,21 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { resetPasswordSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit(request, { preset: "auth", keyPrefix: "reset-password" });
+    if (!rl.success) {
+      return apiError(
+        "Too many password reset attempts. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { headers: rateLimitHeaders(rl) }
+      );
+    }
+
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {
       return apiError("Invalid request body", 400);
@@ -36,6 +48,7 @@ export async function POST(request: Request) {
     // 3. Find the user associated with this token
     const user = await prisma.user.findUnique({
       where: { email: resetRecord.email },
+      select: { id: true },
     });
 
     if (!user) {
@@ -59,7 +72,7 @@ export async function POST(request: Request) {
         data: {
           userId: user.id,
           action: "password_reset_completed",
-          details: `Password was successfully reset using secure token`,
+          details: "Password was successfully reset using secure token",
         },
       }),
     ]);
@@ -68,6 +81,8 @@ export async function POST(request: Request) {
       message: "Your password has been successfully reset. You may now sign in.",
     });
   } catch (error) {
-    return handleApiError(error, "Failed to reset password");
+    return handleApiError(error, "Failed to reset password", {
+      route: "/api/auth/reset-password",
+    });
   }
 }

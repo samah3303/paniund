@@ -1,12 +1,25 @@
+import type { Session } from "next-auth";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export async function getAdminSession() {
+export interface AdminUserRecord {
+  id: string;
+  email: string | null;
+  name: string | null;
+  role: string;
+}
+
+export interface AdminSession {
+  session: Session;
+  user: AdminUserRecord;
+}
+
+export async function getAdminSession(): Promise<AdminSession | null> {
   const session = await getServerSession(authOptions);
   if (!session?.user) return null;
 
-  const userId = (session.user as { id?: string }).id;
+  const userId = session.user.id;
   const userEmail = session.user.email;
   if (!userId && !userEmail) return null;
 

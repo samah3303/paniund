@@ -1,32 +1,61 @@
-import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { getJobSearchRecommendations } from "@/lib/ai-tools";
+import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
+
+function parseStringArray(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => String(item).trim()).filter(Boolean);
+    }
+    return [raw.trim()].filter(Boolean);
+  } catch {
+    return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+}
 
 export async function GET(request: Request) {
+  let userId: string | null = null;
   try {
-    const userId = await getAuthenticatedUserId(request);
+    userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("Unauthorized", 401);
+    }
+
+    const rl = await checkRateLimit(request, {
+      userId,
+      preset: "ai",
+      keyPrefix: "ai:jobs-match",
+    });
+    if (!rl.success) {
+      return apiError(
+        "Rate limit exceeded. Please try again shortly.",
+        429,
+        "RATE_LIMITED",
+        { retryAfter: rl.retryAfterSeconds },
+        { headers: rateLimitHeaders(rl) },
+      );
     }
 
     const profile = await prisma.profile.findUnique({
       where: { userId },
+      select: {
+        resumeText: true,
+        targetRoles: true,
+        skills: true,
+      },
     });
 
     if (!profile?.resumeText) {
-      return NextResponse.json(
-        { error: "No resume found. Please upload your resume first." },
-        { status: 404 },
-      );
+      return apiError("No resume found. Please upload your resume first.", 404);
     }
 
-    const targetRoles = profile.targetRoles
-      ? (JSON.parse(profile.targetRoles) as string[])
-      : [];
-    const skills = profile.skills
-      ? (JSON.parse(profile.skills) as string[])
-      : [];
+    const targetRoles = parseStringArray(profile.targetRoles);
+    const skills = parseStringArray(profile.skills);
 
     const recommendations = await getJobSearchRecommendations(
       profile.resumeText,
@@ -34,7 +63,6 @@ export async function GET(request: Request) {
       skills,
     );
 
-    // Log activity
     await prisma.activityLog.create({
       data: {
         userId,
@@ -43,12 +71,16 @@ export async function GET(request: Request) {
       },
     });
 
-    return NextResponse.json(recommendations);
+    logger.info("Generated job match recommendations", {
+      route: "/api/jobs/match",
+      userId,
+    });
+
+    return apiSuccess(recommendations, 200, { headers: rateLimitHeaders(rl) });
   } catch (error) {
-    console.error("Job match error:", error);
-    return NextResponse.json(
-      { error: "Failed to get job recommendations" },
-      { status: 500 },
-    );
+    return handleApiError(error, "Failed to get job recommendations", {
+      route: "/api/jobs/match",
+      userId: userId ?? undefined,
+    });
   }
 }

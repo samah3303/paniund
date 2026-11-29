@@ -1,8 +1,18 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId, CORS_HEADERS } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { n8nWebhookPayloadSchema } from "@/lib/validations/webhook";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+
+function secretsMatch(provided: string | null, configured: string | undefined): boolean {
+  if (!provided || !configured) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(configured);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
@@ -17,7 +27,7 @@ export async function POST(request: Request) {
       const webhookSecret = request.headers.get("x-webhook-secret");
       const configuredSecret = process.env.N8N_WEBHOOK_SECRET;
 
-      if (configuredSecret && webhookSecret === configuredSecret) {
+      if (secretsMatch(webhookSecret, configuredSecret)) {
         const { searchParams } = new URL(request.url);
         userId = searchParams.get("userId");
       }
@@ -30,17 +40,31 @@ export async function POST(request: Request) {
       );
     }
 
+    const rl = await checkRateLimit(request, { userId, preset: "api", keyPrefix: "webhook-n8n" });
+    if (!rl.success) {
+      return apiError(
+        "Rate limit exceeded for webhook ingestion.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { headers: rateLimitHeaders(rl) }
+      );
+    }
+
     // Verify user exists in database
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true },
+      select: { id: true },
     });
 
     if (!user) {
       return apiError("User not found", 404);
     }
 
-    const rawBody = await request.json();
+    const rawBody = await request.json().catch(() => null);
+    if (!rawBody) {
+      return apiError("Invalid JSON body", 400);
+    }
     const payload = n8nWebhookPayloadSchema.parse(rawBody);
 
     // ==========================================
@@ -208,6 +232,8 @@ export async function POST(request: Request) {
 
     return apiError("Unsupported event type", 400);
   } catch (error) {
-    return handleApiError(error, "Failed to process n8n webhook");
+    return handleApiError(error, "Failed to process n8n webhook", {
+      route: "/api/webhooks/n8n",
+    });
   }
 }

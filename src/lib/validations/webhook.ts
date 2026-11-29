@@ -31,7 +31,11 @@ export const n8nStatusUpdatePayloadSchema = z.object({
     .string()
     .optional()
     .nullable()
-    .transform((v) => (v ? new Date(v).toISOString() : null)),
+    .transform((v) => {
+      if (!v || !v.trim()) return null;
+      const d = new Date(v.trim());
+      return isNaN(d.getTime()) ? null : d.toISOString();
+    }),
 });
 
 export const n8nJobIngestPayloadSchema = z.object({

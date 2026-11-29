@@ -147,7 +147,13 @@ export function useProfile() {
   }, []);
 
   useEffect(() => {
-    loadProfile();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadProfile();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadProfile]);
 
   const handleSave = async (e?: React.FormEvent) => {

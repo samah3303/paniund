@@ -1,21 +1,34 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
+import { Plus, Sparkles, AlertTriangle, RefreshCw } from "lucide-react";
 import { JobListing, JobPreferences } from "@/types";
+import { useDebounce } from "@/hooks/useDebounce";
 import { JobCardSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import Toast from "@/components/ui/Toast";
 import { JobFilterBar, FilterKey, SortKey } from "@/components/jobs/JobFilterBar";
 import { JobCard } from "@/components/jobs/JobCard";
-import { AddJobModal } from "@/components/jobs/AddJobModal";
-import { AiJobSearchModal } from "@/components/jobs/AiJobSearchModal";
+
+const AddJobModal = dynamic(
+  () => import("@/components/jobs/AddJobModal").then((mod) => mod.AddJobModal),
+  { ssr: false }
+);
+
+const AiJobSearchModal = dynamic(
+  () => import("@/components/jobs/AiJobSearchModal").then((mod) => mod.AiJobSearchModal),
+  { ssr: false }
+);
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState<JobListing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [sortBy, setSortBy] = useState<SortKey>("match");
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 200);
   const [toastMessage, setToastMessage] = useState<{
     text: string;
     type: "success" | "error" | "info";
@@ -41,15 +54,18 @@ export default function JobsPage() {
   const loadJobs = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const url =
         filter === "bookmarked" ? "/api/jobs?bookmarked=true" : "/api/jobs";
       const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        setJobs(Array.isArray(data) ? data : []);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch jobs (${res.status})`);
       }
+      const data = await res.json();
+      setJobs(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to load jobs", err);
+      setLoadError("Unable to load your saved jobs right now. Please try again.");
       showToast("Unable to fetch job listings.", "error");
     } finally {
       setLoading(false);
@@ -57,7 +73,13 @@ export default function JobsPage() {
   }, [filter, showToast]);
 
   useEffect(() => {
-    loadJobs();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadJobs();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadJobs]);
 
   const loadProfileContext = useCallback(async () => {
@@ -219,11 +241,11 @@ export default function JobsPage() {
     [jobs]
   );
 
-  // Performance Optimization: Memoized filtered & sorted list
+  // Performance Optimization: Memoized filtered & sorted list with debounced search
   const filteredJobs = useMemo(() => {
+    const q = debouncedSearchQuery.trim().toLowerCase();
     return jobs
       .filter((job) => {
-        const q = searchQuery.toLowerCase();
         const textMatch =
           !q ||
           job.title.toLowerCase().includes(q) ||
@@ -251,7 +273,7 @@ export default function JobsPage() {
         }
         return (b.matchScore || 0) - (a.matchScore || 0);
       });
-  }, [jobs, searchQuery, filter, sortBy]);
+  }, [jobs, debouncedSearchQuery, filter, sortBy]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -273,20 +295,18 @@ export default function JobsPage() {
         <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:w-auto shrink-0">
           <button
             onClick={openAiSearchModal}
-            className="nordic-btn-yellow text-xs sm:text-sm h-11 px-3 sm:px-5 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 shadow-xs tap-active font-bold"
+            className="saas-btn-secondary text-xs sm:text-sm h-11 px-3 sm:px-5 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 tap-active font-semibold"
           >
-            <span className="text-base">✨</span>
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
             <span>AI Job Finder</span>
           </button>
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="nordic-btn-primary text-xs sm:text-sm h-11 px-3 sm:px-5 cursor-pointer flex items-center justify-center gap-1.5 tap-active font-bold"
+            className="saas-btn-primary text-xs sm:text-sm h-11 px-3 sm:px-5 cursor-pointer flex items-center justify-center gap-1.5 tap-active font-semibold"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
-            </svg>
-            Add a Job
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Add a Job</span>
           </button>
         </div>
       </div>
@@ -301,6 +321,27 @@ export default function JobsPage() {
         onSortChange={setSortBy}
         counts={counts}
       />
+
+      {/* Error Banner */}
+      {loadError && !loading && (
+        <div
+          role="alert"
+          className="saas-card border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 text-sm text-rose-700 dark:text-rose-300">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadJobs}
+            className="saas-btn-outline h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
 
       {/* Jobs Grid */}
       {loading ? (
@@ -348,22 +389,26 @@ export default function JobsPage() {
         </div>
       )}
 
-      {/* Modular Add Job Modal */}
-      <AddJobModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onJobCreated={handleJobCreated}
-        onShowToast={showToast}
-      />
+      {/* Modular Add Job Modal (lazy-loaded on open) */}
+      {showAddModal && (
+        <AddJobModal
+          isOpen={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          onJobCreated={handleJobCreated}
+          onShowToast={showToast}
+        />
+      )}
 
-      {/* Modular AI Job Search Modal */}
-      <AiJobSearchModal
-        isOpen={showAiSearchModal}
-        onClose={() => setShowAiSearchModal(false)}
-        profileSummary={profileSummary}
-        onJobSaved={handleJobCreated}
-        onShowToast={showToast}
-      />
+      {/* Modular AI Job Search Modal (lazy-loaded on open) */}
+      {showAiSearchModal && (
+        <AiJobSearchModal
+          isOpen={showAiSearchModal}
+          onClose={() => setShowAiSearchModal(false)}
+          profileSummary={profileSummary}
+          onJobSaved={handleJobCreated}
+          onShowToast={showToast}
+        />
+      )}
 
       {/* Accessible Toast Notification System */}
       <Toast

@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { RefreshCw, Sparkles, CheckCircle2, LayoutDashboard } from "lucide-react";
+import { RefreshCw, Sparkles, CheckCircle2, LayoutDashboard, AlertTriangle } from "lucide-react";
 import { UserProfile, DashboardStats } from "@/types";
+import { unwrapApiData } from "@/hooks/apiClient";
 import AtsScoreTile from "@/components/dashboard/AtsScoreTile";
 import ProfileSummaryTile from "@/components/dashboard/ProfileSummaryTile";
 import JobsAppliedTile from "@/components/dashboard/JobsAppliedTile";
@@ -40,6 +41,7 @@ export default function DashboardPage() {
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const [profRes, statsRes, matchRes] = await Promise.all([
         fetch("/api/profile"),
         fetch("/api/dashboard/stats"),
@@ -63,7 +65,16 @@ export default function DashboardPage() {
       }> = [];
 
       if (matchRes && matchRes.ok) {
-        const mData = await matchRes.json();
+        const rawMatch = await matchRes.json();
+        const mData = unwrapApiData<{
+          jobs?: Array<{
+            id: string;
+            title: string;
+            company: string | null;
+            matchScore: number | null;
+          }>;
+          industryTips?: string[];
+        }>(rawMatch);
         if (Array.isArray(mData.jobs) && mData.jobs.length > 0) {
           matchedJobList = mData.jobs;
         }
@@ -97,6 +108,7 @@ export default function DashboardPage() {
       setRecommendedJobs(matchedJobList);
     } catch (err) {
       console.error("Failed to load dashboard data:", err);
+      setError("Failed to fetch dashboard updates. Please try again.");
       setToastMessage({
         text: "Failed to fetch dashboard updates. Please try again.",
         type: "error",
@@ -107,7 +119,13 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadData();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadData]);
 
   const handleAnalyzeResume = async () => {
@@ -199,6 +217,26 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      {error && (
+        <div
+          role="alert"
+          className="saas-card border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 text-sm text-rose-700 dark:text-rose-300">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadData}
+            className="saas-btn-outline h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       {/* Overview Header Banner */}
       <div className="saas-card p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>

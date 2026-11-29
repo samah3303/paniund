@@ -1,12 +1,28 @@
+import { z } from "zod";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
-import { prisma } from "@/lib/prisma";
-import { parseResumeFile, extractProfileFromResume } from "@/lib/resume-parser";
+import {
+  MAX_RESUME_FILE_SIZE_BYTES,
+  parseResumeFile,
+  extractProfileFromResume,
+} from "@/lib/resume-parser";
 import { autoPopulateJobsForUser } from "@/lib/job-matcher";
 import { analyzeAtsScore } from "@/lib/ai-tools";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { logger } from "@/lib/logger";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { sanitizeEmail, sanitizePromptInput, sanitizeText } from "@/lib/sanitize";
+import {
+  createOnboardingUser,
+  findUserByEmailForUpload,
+  getProfileForPreferenceMerge,
+  getUserSummary,
+  logResumeActivity,
+  updateUserNameIfPresent,
+  upsertResumeProfile,
+} from "@/lib/db/resume";
 
-const ALLOWED_EXTENSIONS = ["pdf", "docx", "doc", "txt"];
-const ALLOWED_MIME_TYPES = [
+const ALLOWED_EXTENSIONS = new Set(["pdf", "docx", "doc", "txt"]);
+const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
   "application/x-pdf",
   "application/acrobat",
@@ -18,64 +34,125 @@ const ALLOWED_MIME_TYPES = [
   "text/plain",
   "application/octet-stream",
   "",
-];
+]);
+
+const emailSchema = z.string().email("Invalid email address format");
+
+interface ParsedPreferences {
+  locations?: string[];
+  platforms?: string[];
+  keywords?: string[];
+  [key: string]: unknown;
+}
+
+function safeParsePreferences(raw: string | null | undefined): ParsedPreferences {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+      return parsed as ParsedPreferences;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+function safeParseJsonArray<T>(raw: string | null | undefined): T[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 export async function POST(request: Request) {
+  const routeLogger = logger.child({ route: "/api/resume/upload" });
+
   try {
-    const formData = await request.formData();
-    const file = formData.get("file") as File | null;
+    const authUserId = await getAuthenticatedUserId(request);
 
-    if (!file) {
-      return apiError("No resume file provided.", 400);
-    }
-
-    const maxSize = 10 * 1024 * 1024; // 10MB
-    if (file.size > maxSize) {
-      return apiError("File size must be under 10MB.", 400);
-    }
-
-    // Whitelist file extension & mime type to prevent arbitrary file upload attacks
-    const extension = file.name.split(".").pop()?.toLowerCase();
-    if (!extension || !ALLOWED_EXTENSIONS.includes(extension)) {
+    const rateLimitResult = await checkRateLimit(request, {
+      userId: authUserId,
+      preset: "upload",
+      keyPrefix: "resume-upload",
+    });
+    if (!rateLimitResult.success) {
       return apiError(
-        "Invalid file type. Only PDF, DOCX, DOC, and TXT resumes are supported.",
-        400
+        "Too many resume upload requests. Please try again later.",
+        429,
+        "RATE_LIMIT_EXCEEDED",
+        undefined,
+        { headers: rateLimitHeaders(rateLimitResult) }
       );
     }
 
-    const normalizedMime = (file.type || "").toLowerCase().trim();
-    const isMimePermitted =
-      !normalizedMime ||
-      ALLOWED_MIME_TYPES.includes(normalizedMime) ||
-      (extension === "pdf" && normalizedMime.includes("pdf")) ||
-      normalizedMime === "application/octet-stream";
+    const formData = await request.formData();
+    const fileEntry = formData.get("file");
 
-    if (!isMimePermitted) {
-      return apiError("Unsupported MIME type detected.", 400);
+    if (!(fileEntry instanceof File)) {
+      return apiError("No resume file provided.", 400, "MISSING_FILE");
     }
 
-    // Parse the resume file
-    const arrayBuffer = await file.arrayBuffer();
+    if (fileEntry.size <= 0) {
+      return apiError("Uploaded resume file is empty.", 400, "EMPTY_FILE");
+    }
+
+    if (fileEntry.size > MAX_RESUME_FILE_SIZE_BYTES) {
+      return apiError("File size must be under 10MB.", 400, "FILE_TOO_LARGE");
+    }
+
+    const safeFileName = sanitizeText(fileEntry.name) || "resume";
+    const extension = safeFileName.split(".").pop()?.toLowerCase();
+    if (!extension || !ALLOWED_EXTENSIONS.has(extension)) {
+      return apiError(
+        "Invalid file type. Only PDF, DOCX, DOC, and TXT resumes are supported.",
+        400,
+        "INVALID_FILE_TYPE"
+      );
+    }
+
+    const normalizedMime = (fileEntry.type || "").toLowerCase().trim();
+    const isMimePermitted =
+      ALLOWED_MIME_TYPES.has(normalizedMime) ||
+      (extension === "pdf" && normalizedMime.includes("pdf"));
+
+    if (!isMimePermitted) {
+      return apiError("Unsupported MIME type detected.", 400, "UNSUPPORTED_MIME_TYPE");
+    }
+
+    const arrayBuffer = await fileEntry.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    if (buffer.byteLength > MAX_RESUME_FILE_SIZE_BYTES) {
+      return apiError("File size must be under 10MB.", 400, "FILE_TOO_LARGE");
+    }
+
     let resumeText = "";
     try {
-      resumeText = await parseResumeFile(buffer, file.type, file.name);
+      resumeText = await parseResumeFile(buffer, normalizedMime, safeFileName);
     } catch (parseErr) {
       const msg =
         parseErr instanceof Error
           ? parseErr.message
           : "Could not extract readable text from this file.";
-      return apiError(msg, 422);
+      routeLogger.warn("Resume file parsing failed", {
+        userId: authUserId ?? undefined,
+        extension,
+        reason: msg,
+      });
+      return apiError(msg, 422, "RESUME_PARSE_FAILED");
     }
 
     if (!resumeText || resumeText.trim().length < 30) {
       return apiError(
         "Could not extract readable text from the resume. If this is a scanned document or image-only PDF, please upload a text-based PDF or DOCX file.",
-        422
+        422,
+        "INSUFFICIENT_TEXT"
       );
     }
 
-    // Extract structured data from resume
     const extracted = await extractProfileFromResume(resumeText);
 
     // Automatically analyze and calculate ATS score on initial upload
@@ -84,7 +161,8 @@ export async function POST(request: Request) {
     let recommendations: string | null = null;
 
     try {
-      const analysis = await analyzeAtsScore(resumeText);
+      const sanitizedForAts = sanitizePromptInput(resumeText, 8000);
+      const analysis = await analyzeAtsScore(sanitizedForAts);
       atsScore = analysis.overallScore;
       atsBreakdown = JSON.stringify({
         keywordScore: analysis.keywordScore,
@@ -95,70 +173,68 @@ export async function POST(request: Request) {
       });
       recommendations = JSON.stringify(analysis.recommendations);
     } catch (analysisErr) {
-      console.warn("Auto ATS score analysis warning on resume upload:", analysisErr);
+      routeLogger.warn("Auto ATS score analysis failed during upload", {
+        userId: authUserId ?? undefined,
+        error: analysisErr instanceof Error ? analysisErr.message : "unknown",
+      });
     }
 
-    // Determine user — authenticated or new
-    const authUserId = await getAuthenticatedUserId(request);
+    // Determine user — authenticated or onboarding by email
     let userId: string;
     let isNewUser = false;
 
     if (authUserId) {
       userId = authUserId;
     } else {
-      // Unauthenticated upload — look up or create user by email
-      const userProvidedEmail = (formData.get("email") as string | null)?.toLowerCase().trim();
-      const extractedEmail = extracted.email?.toLowerCase().trim();
+      const rawEmailEntry = formData.get("email");
+      const userProvidedEmail =
+        typeof rawEmailEntry === "string" && rawEmailEntry.trim()
+          ? sanitizeEmail(rawEmailEntry)
+          : null;
+
+      if (userProvidedEmail) {
+        const emailValidation = emailSchema.safeParse(userProvidedEmail);
+        if (!emailValidation.success) {
+          return apiError("Invalid email address provided.", 400, "INVALID_EMAIL");
+        }
+      }
+
+      const extractedEmail = extracted.email ? sanitizeEmail(extracted.email) : null;
       const candidateEmail = userProvidedEmail || extractedEmail;
 
-      if (!candidateEmail) {
+      if (!candidateEmail || !emailSchema.safeParse(candidateEmail).success) {
         return apiError(
           "We analyzed your resume, but could not detect an email address. Please enter your email to view your ATS score.",
           422,
-          { code: "EMAIL_REQUIRED", detectedName: extracted.name || null }
+          "EMAIL_REQUIRED",
+          { detectedName: extracted.name || null }
         );
       }
 
-      const existingUser = await prisma.user.findUnique({
-        where: { email: candidateEmail },
-      });
+      const existingUser = await findUserByEmailForUpload(candidateEmail);
 
       if (existingUser) {
-        userId = existingUser.id;
-        // If they already have a password set, they are an existing user
         if (existingUser.passwordHash) {
-          isNewUser = false;
-        } else {
-          // If passwordHash is null, they started onboarding before but didn't finish setting a password
-          isNewUser = true;
+          // Prevent unauthenticated callers from overwriting an existing registered user's profile
+          return apiError(
+            "An account with this email already exists. Please sign in to update your resume.",
+            401,
+            "AUTH_REQUIRED"
+          );
         }
+        userId = existingUser.id;
+        isNewUser = true;
       } else {
-        // Create user without password — they'll set one up on /setup-password
-        const newUser = await prisma.user.create({
-          data: {
-            email: candidateEmail,
-            name: extracted.name || null,
-            passwordHash: null,
-          },
-        });
+        const newUser = await createOnboardingUser(candidateEmail, extracted.name || null);
         userId = newUser.id;
         isNewUser = true;
       }
     }
 
-    // Load existing profile to preserve any user custom settings
-    const existingProfile = await prisma.profile.findUnique({
-      where: { userId },
-    });
+    const existingProfile = await getProfileForPreferenceMerge(userId);
+    const currentPrefs = safeParsePreferences(existingProfile?.preferences);
+    const existingTargetRoles = safeParseJsonArray<string>(existingProfile?.targetRoles);
 
-    let currentPrefs: any = {};
-    if (existingProfile?.preferences) {
-      try {
-        currentPrefs = JSON.parse(existingProfile.preferences);
-      } catch {}
-    }
-
-    // Determine candidate location & target role from extracted resume
     const candidateLocation =
       extracted.location ||
       extracted.country ||
@@ -169,37 +245,36 @@ export async function POST(request: Request) {
     const candidateRole =
       extracted.targetRole ||
       extracted.experience?.[0]?.title ||
-      (existingProfile?.targetRoles ? JSON.parse(existingProfile.targetRoles)[0] : null) ||
+      existingTargetRoles[0] ||
       "Professional";
 
-    // Initialize or merge job preferences with extracted location & keywords
     const prefLocations =
-      currentPrefs.locations && currentPrefs.locations.length > 0
+      Array.isArray(currentPrefs.locations) && currentPrefs.locations.length > 0
         ? currentPrefs.locations
         : [candidateLocation];
 
-    const isGulfRegion = /dubai|uae|emirates|qatar|saudi|riyadh|kuwait|bahrain|oman/i.test(candidateLocation);
+    const isGulfRegion =
+      /dubai|uae|emirates|qatar|saudi|riyadh|kuwait|bahrain|oman/i.test(candidateLocation);
 
     const mergedPreferences = {
       ...currentPrefs,
       locations: prefLocations,
       platforms:
-        currentPrefs.platforms ||
-        (isGulfRegion
-          ? ["naukrigulf", "indeed", "linkedin"]
-          : ["linkedin", "indeed", "greenhouse_lever"]),
+        Array.isArray(currentPrefs.platforms) && currentPrefs.platforms.length > 0
+          ? currentPrefs.platforms
+          : isGulfRegion
+            ? ["naukrigulf", "indeed", "linkedin"]
+            : ["linkedin", "indeed", "greenhouse_lever"],
       keywords:
-        currentPrefs.keywords && currentPrefs.keywords.length > 0
+        Array.isArray(currentPrefs.keywords) && currentPrefs.keywords.length > 0
           ? currentPrefs.keywords
           : extracted.skills.slice(0, 5),
     };
 
-    // Create or update profile
-    const profileData = {
+    const profile = await upsertResumeProfile(userId, {
       resumeText,
-      resumeFileName: file.name,
-      resumeMimeType: file.type,
-      resumeData: resumeText,
+      resumeFileName: safeFileName,
+      resumeMimeType: normalizedMime || "application/octet-stream",
       phone: extracted.phone || undefined,
       location: candidateLocation,
       targetRoles: JSON.stringify([candidateRole]),
@@ -209,9 +284,7 @@ export async function POST(request: Request) {
       atsBreakdown: atsBreakdown ?? undefined,
       recommendations: recommendations ?? undefined,
       skills:
-        extracted.skills.length > 0
-          ? JSON.stringify(extracted.skills)
-          : undefined,
+        extracted.skills.length > 0 ? JSON.stringify(extracted.skills) : undefined,
       experience:
         extracted.experience.length > 0
           ? JSON.stringify(extracted.experience)
@@ -220,66 +293,59 @@ export async function POST(request: Request) {
         extracted.education.length > 0
           ? JSON.stringify(extracted.education)
           : undefined,
-    };
-
-    const profile = await prisma.profile.upsert({
-      where: { userId },
-      create: {
-        userId,
-        ...profileData,
-      },
-      update: profileData,
     });
 
-    // Update user name if not set
     if (extracted.name) {
-      await prisma.user.update({
-        where: { id: userId },
-        data: { name: extracted.name },
-      });
+      await updateUserNameIfPresent(userId, extracted.name);
     }
 
-    // Automatically fetch and populate matching jobs for this candidate's country/location & role
     try {
       await autoPopulateJobsForUser(userId, { maxJobs: 5 });
     } catch (jobErr) {
-      console.warn("Auto job search during resume upload warning:", jobErr);
+      routeLogger.warn("Auto job search during resume upload failed", {
+        userId,
+        error: jobErr instanceof Error ? jobErr.message : "unknown",
+      });
     }
 
-    // Log activity
-    await prisma.activityLog.create({
-      data: {
-        userId,
-        action: "resume_uploaded",
-        details: `Uploaded resume: ${file.name}${atsScore ? ` • Initial ATS Score: ${atsScore}/100` : ""}`,
-      },
-    });
-
-    // Fetch the user for the response
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, email: true, name: true },
-    });
-
-    return apiSuccess({
+    await logResumeActivity(
       userId,
-      email: user?.email,
-      profile: {
-        id: profile.id,
-        phone: profile.phone,
-        location: profile.location,
-        summary: profile.summary,
-        skills: profile.skills ? JSON.parse(profile.skills) : [],
-        experience: profile.experience ? JSON.parse(profile.experience) : [],
-        education: profile.education ? JSON.parse(profile.education) : [],
-        resumeFileName: profile.resumeFileName,
-        atsScore: profile.atsScore,
-      },
+      "resume_uploaded",
+      `Uploaded resume: ${safeFileName}${atsScore ? ` • Initial ATS Score: ${atsScore}/100` : ""}`
+    );
+
+    const user = await getUserSummary(userId);
+    routeLogger.info("Resume uploaded and parsed", {
+      userId,
       isNewUser,
-      requiresLogin: !isNewUser && !authUserId,
-      name: extracted.name,
+      hasAtsScore: atsScore !== null,
     });
+
+    return apiSuccess(
+      {
+        userId,
+        email: user?.email ?? null,
+        profile: {
+          id: profile.id,
+          phone: profile.phone,
+          location: profile.location,
+          summary: profile.summary,
+          skills: safeParseJsonArray<string>(profile.skills),
+          experience: safeParseJsonArray<Record<string, unknown>>(profile.experience),
+          education: safeParseJsonArray<Record<string, unknown>>(profile.education),
+          resumeFileName: profile.resumeFileName,
+          atsScore: profile.atsScore,
+        },
+        isNewUser,
+        requiresLogin: !isNewUser && !authUserId,
+        name: extracted.name,
+      },
+      200,
+      { headers: rateLimitHeaders(rateLimitResult) }
+    );
   } catch (error) {
-    return handleApiError(error, "Failed to process resume");
+    return handleApiError(error, "Failed to process resume", {
+      route: "/api/resume/upload",
+    });
   }
 }

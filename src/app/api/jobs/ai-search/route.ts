@@ -1,67 +1,102 @@
-import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { fetchAiJobs } from "@/lib/job-matcher";
+import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
+import { sanitizePromptInput } from "@/lib/sanitize";
 import { JobPreferences } from "@/types";
 
-export async function POST(request: Request) {
+const aiSearchBodySchema = z
+  .object({
+    prompt: z.string().max(200).optional(),
+    location: z.string().max(120).optional(),
+  })
+  .optional()
+  .default({});
+
+function parseStringArray(raw: string | null): string[] {
+  if (!raw) return [];
   try {
-    const userId = await getAuthenticatedUserId(request);
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => String(item).trim()).filter(Boolean);
+    }
+    return [raw.trim()].filter(Boolean);
+  } catch {
+    return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+}
+
+export async function POST(request: Request) {
+  let userId: string | null = null;
+  try {
+    userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("Unauthorized", 401);
     }
 
-    // Fetch user profile
+    const rl = await checkRateLimit(request, {
+      userId,
+      preset: "ai",
+      keyPrefix: "ai:jobs-search",
+    });
+    if (!rl.success) {
+      return apiError(
+        "Rate limit exceeded. Please try again shortly.",
+        429,
+        "RATE_LIMITED",
+        { retryAfter: rl.retryAfterSeconds },
+        { headers: rateLimitHeaders(rl) },
+      );
+    }
+
+    const rawBody: unknown = await request.json().catch(() => ({}));
+    const parsedBody = aiSearchBodySchema.parse(rawBody);
+    const customPrompt = parsedBody.prompt
+      ? sanitizePromptInput(parsedBody.prompt, 200)
+      : undefined;
+    const customLocation = parsedBody.location
+      ? sanitizePromptInput(parsedBody.location, 120)
+      : undefined;
+
     const profile = await prisma.profile.findUnique({
       where: { userId },
+      select: {
+        targetRoles: true,
+        skills: true,
+        experience: true,
+        preferences: true,
+        location: true,
+        summary: true,
+      },
     });
 
-    let targetRoles: string[] = [];
-    let skills: string[] = [];
+    const targetRoles = parseStringArray(profile?.targetRoles ?? null);
+    const skills = parseStringArray(profile?.skills ?? null);
+
     let experience: Array<{ title?: string; location?: string }> = [];
-
-    if (profile?.targetRoles) {
-      try {
-        const parsed = JSON.parse(profile.targetRoles);
-        targetRoles = Array.isArray(parsed) ? parsed : [profile.targetRoles];
-      } catch {
-        targetRoles = profile.targetRoles.split(",").map((s) => s.trim()).filter(Boolean);
-      }
-    }
-
-    if (profile?.skills) {
-      try {
-        const parsed = JSON.parse(profile.skills);
-        skills = Array.isArray(parsed) ? parsed : [];
-      } catch {
-        skills = profile.skills.split(",").map((s) => s.trim()).filter(Boolean);
-      }
-    }
-
     if (profile?.experience) {
       try {
-        const parsed = JSON.parse(profile.experience);
-        experience = Array.isArray(parsed) ? parsed : [];
+        const parsed: unknown = JSON.parse(profile.experience);
+        experience = Array.isArray(parsed)
+          ? (parsed as Array<{ title?: string; location?: string }>)
+          : [];
       } catch {
         experience = [];
       }
     }
 
-    // Load saved job search preferences
     let prefs: JobPreferences = {};
     if (profile?.preferences) {
       try {
-        prefs = JSON.parse(profile.preferences);
+        prefs = JSON.parse(profile.preferences) as JobPreferences;
       } catch {
         prefs = {};
       }
     }
 
-    const body = await request.json().catch(() => ({}));
-    const customPrompt: string | undefined = body.prompt?.trim();
-    const customLocation: string | undefined = body.location?.trim();
-
-    // Location priority: Request override -> Saved Preferences -> Profile Location (from resume) -> Experience -> Remote
     const preferredLoc =
       customLocation ||
       (prefs.locations && prefs.locations.length > 0 ? prefs.locations[0] : null) ||
@@ -69,7 +104,6 @@ export async function POST(request: Request) {
       experience[0]?.location ||
       "Remote";
 
-    // Role priority: Request override -> Target Roles -> Latest Resume Experience Title -> Professional
     const candidateRole =
       customPrompt ||
       targetRoles[0] ||
@@ -84,7 +118,6 @@ export async function POST(request: Request) {
       summary: profile?.summary,
     });
 
-    // Log the AI search activity
     await prisma.activityLog.create({
       data: {
         userId,
@@ -93,16 +126,25 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({
-      query: `${candidateRole} in ${preferredLoc}`,
-      totalFound: formattedJobs.length,
-      jobs: formattedJobs,
+    logger.info("Completed AI job search", {
+      route: "/api/jobs/ai-search",
+      userId,
+      resultCount: formattedJobs.length,
     });
-  } catch (error) {
-    console.error("AI job search error:", error);
-    return NextResponse.json(
-      { error: "Failed to search for jobs" },
-      { status: 500 }
+
+    return apiSuccess(
+      {
+        query: `${candidateRole} in ${preferredLoc}`,
+        totalFound: formattedJobs.length,
+        jobs: formattedJobs,
+      },
+      200,
+      { headers: rateLimitHeaders(rl) },
     );
+  } catch (error) {
+    return handleApiError(error, "Failed to search for jobs", {
+      route: "/api/jobs/ai-search",
+      userId: userId ?? undefined,
+    });
   }
 }

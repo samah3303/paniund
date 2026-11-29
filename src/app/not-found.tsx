@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata = {
   title: "404 — Page Not Found | paniund",
@@ -8,32 +10,39 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-nordic-bg text-nordic-text flex flex-col font-sans selection:bg-nordic-secondary selection:text-nordic-text">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 flex flex-col font-sans transition-colors duration-200">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-nordic-primary text-white shadow-xs">
-        <div className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-4 sm:px-6">
-          <Logo theme="on-blue" size="md" href="/" />
-          <Link
-            href="/dashboard"
-            className="text-xs font-bold uppercase tracking-wider text-white hover:text-nordic-secondary transition-colors"
-          >
-            Go to Dashboard &rarr;
-          </Link>
+      <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04)]">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
+          <Logo theme="auto" size="md" href="/" />
+          <div className="flex items-center gap-3">
+            <ThemeToggle size="sm" />
+            <Link
+              href="/dashboard"
+              className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors inline-flex items-center gap-1"
+            >
+              <span>Go to Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </header>
 
       {/* Main 404 Container */}
       <main className="flex-1 flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md bg-white border border-nordic-border rounded-[4px] shadow-sm p-8 text-center space-y-5">
-          <div className="w-14 h-14 rounded-full bg-nordic-secondary text-nordic-text mx-auto flex items-center justify-center font-bold text-2xl shadow-xs">
-            404
+        <div className="w-full max-w-md saas-card p-8 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mx-auto flex items-center justify-center">
+            <Compass className="w-7 h-7" aria-hidden="true" />
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight text-nordic-text">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-xs font-semibold tracking-wide uppercase">
+              Error 404
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Page Not Found
             </h1>
-            <p className="text-xs sm:text-sm text-nordic-text-secondary leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               We couldn&apos;t locate the resource you were looking for. It may have been relocated or deleted.
             </p>
           </div>
@@ -41,22 +50,24 @@ export default function NotFound() {
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <Link
               href="/"
-              className="nordic-btn-outline flex-1 h-11 text-xs font-bold uppercase tracking-wider flex items-center justify-center"
+              className="saas-btn-outline flex-1 h-11 text-xs font-semibold uppercase tracking-wider flex items-center justify-center"
             >
-              &larr; Home
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Home</span>
             </Link>
             <Link
               href="/dashboard"
-              className="nordic-btn-primary flex-1 h-11 text-xs font-bold uppercase tracking-wider flex items-center justify-center"
+              className="saas-btn-primary flex-1 h-11 text-xs font-semibold uppercase tracking-wider flex items-center justify-center"
             >
-              Dashboard &rarr;
+              <span>Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-nordic-border bg-white py-6 text-center text-xs text-nordic-neutral">
+      <footer className="border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900/60 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
         &copy; {new Date().getFullYear()} paniund. Democratic ATS Career Operating System.
       </footer>
     </div>

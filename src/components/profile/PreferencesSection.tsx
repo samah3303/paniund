@@ -91,9 +91,9 @@ export default function PreferencesSection({
                 key={plat.id}
                 type="button"
                 onClick={() => togglePlatform(plat.id)}
-                className={`p-3 rounded-[4px] border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                   active
-                    ? "bg-white border-nordic-primary shadow-xs ring-1 ring-nordic-primary"
+                    ? "bg-white dark:bg-slate-900 border-nordic-primary shadow-xs ring-1 ring-nordic-primary"
                     : "bg-nordic-bg border-nordic-border opacity-60 hover:opacity-85"
                 }`}
               >
@@ -157,7 +157,7 @@ export default function PreferencesSection({
                 className={`text-[11px] px-2.5 py-1 rounded-[3px] border font-medium transition-colors shrink-0 whitespace-nowrap tap-active ${
                   already
                     ? "bg-nordic-border/40 border-transparent text-[#999] cursor-default"
-                    : "bg-white border-nordic-border text-nordic-text hover:border-nordic-primary hover:text-nordic-primary cursor-pointer"
+                    : "bg-white dark:bg-slate-900 border-nordic-border text-nordic-text hover:border-nordic-primary hover:text-nordic-primary cursor-pointer"
                 }`}
               >
                 {already ? "✓ " : "+ "}
@@ -180,7 +180,7 @@ export default function PreferencesSection({
               }
             }}
             placeholder="Add custom location (e.g. Berlin, Germany or Worldwide)"
-            className="flex-1 h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+            className="flex-1 h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
           />
           <button
             type="button"
@@ -192,11 +192,11 @@ export default function PreferencesSection({
         </div>
 
         {/* Active Location Chips */}
-        <div className="flex flex-wrap gap-2 min-h-12 border border-nordic-border p-3 bg-white rounded-[4px]">
+        <div className="flex flex-wrap gap-2 min-h-12 border border-nordic-border p-3 bg-white dark:bg-slate-900 rounded-xl">
           {prefLocations.map((loc) => (
             <span
               key={loc}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-nordic-primary/5 border border-nordic-primary/30 text-xs font-bold text-nordic-primary rounded-[4px]"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-nordic-primary/5 border border-nordic-primary/30 text-xs font-bold text-nordic-primary rounded-xl"
             >
               📍 {loc}
               {prefLocations.length > 1 && (
@@ -227,10 +227,10 @@ export default function PreferencesSection({
                   key={mode}
                   type="button"
                   onClick={() => toggleWorkMode(mode)}
-                  className={`text-xs px-3 py-2 rounded-[4px] border font-bold cursor-pointer transition-colors ${
+                  className={`text-xs px-3 py-2 rounded-xl border font-bold cursor-pointer transition-colors ${
                     active
                       ? "bg-nordic-primary text-white border-nordic-primary"
-                      : "bg-white text-nordic-text-secondary border-nordic-border hover:border-nordic-text"
+                      : "bg-white dark:bg-slate-900 text-nordic-text-secondary border-nordic-border hover:border-nordic-text"
                   }`}
                 >
                   {mode}
@@ -249,7 +249,7 @@ export default function PreferencesSection({
             value={prefMinSalary}
             onChange={(e) => setPrefMinSalary(e.target.value)}
             placeholder="e.g. AED 25,000 / month or $120k"
-            className="w-full h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+            className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
           />
         </div>
 
@@ -260,7 +260,7 @@ export default function PreferencesSection({
           <select
             value={prefExpLevel}
             onChange={(e) => setPrefExpLevel(e.target.value)}
-            className="w-full h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+            className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
           >
             <option value="Entry Level (0-2 yrs)">Entry Level (0-2 yrs)</option>
             <option value="Mid Level (3-5 yrs)">Mid Level (3-5 yrs)</option>

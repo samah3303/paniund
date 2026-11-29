@@ -52,16 +52,22 @@ export default function AdminOverviewPage() {
   };
 
   useEffect(() => {
-    loadStats();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadStats();
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) {
     return (
       <div className="space-y-4 sm:space-y-6">
-        <div className="h-28 border border-nordic-border bg-white rounded-2xl sm:rounded-[4px] animate-pulse" />
+        <div className="h-28 border border-nordic-border bg-white dark:bg-slate-900 rounded-2xl sm:rounded-xl animate-pulse" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 border border-nordic-border bg-white rounded-2xl sm:rounded-[4px] animate-pulse" />
+            <div key={i} className="h-28 border border-nordic-border bg-white dark:bg-slate-900 rounded-2xl sm:rounded-xl animate-pulse" />
           ))}
         </div>
       </div>
@@ -70,7 +76,7 @@ export default function AdminOverviewPage() {
 
   if (error || !data) {
     return (
-      <div className="nordic-card p-8 rounded-2xl sm:rounded-[4px] text-center space-y-3">
+      <div className="nordic-card p-8 rounded-2xl sm:rounded-xl text-center space-y-3">
         <div className="text-xl font-bold text-nordic-error">Failed to load admin stats</div>
         <p className="text-sm text-nordic-neutral">{error}</p>
         <button onClick={loadStats} className="nordic-btn-primary text-xs h-10 px-5">
@@ -85,7 +91,7 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="nordic-card rounded-2xl sm:rounded-xl p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
             <span className="w-2 h-2 rounded-full bg-nordic-primary" />
@@ -117,7 +123,7 @@ export default function AdminOverviewPage() {
 
       {/* Top 4 KPI Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4 sm:p-6 flex flex-col justify-between">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-nordic-neutral">
             Total Candidates
           </span>
@@ -129,7 +135,7 @@ export default function AdminOverviewPage() {
           </span>
         </div>
 
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4 sm:p-6 flex flex-col justify-between">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-nordic-neutral">
             Average ATS Score
           </span>
@@ -141,7 +147,7 @@ export default function AdminOverviewPage() {
           </span>
         </div>
 
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4 sm:p-6 flex flex-col justify-between">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-nordic-neutral">
             Jobs Tracked
           </span>
@@ -153,7 +159,7 @@ export default function AdminOverviewPage() {
           </span>
         </div>
 
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4 sm:p-6 flex flex-col justify-between">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-nordic-neutral">
             AI Searches
           </span>
@@ -169,7 +175,7 @@ export default function AdminOverviewPage() {
       {/* Platform & Pipeline Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Scraped Job Source Platforms */}
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-5 sm:p-6 space-y-4">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-nordic-border pb-3">
             <h2 className="text-base font-bold text-nordic-text flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-nordic-primary" />
@@ -235,7 +241,7 @@ export default function AdminOverviewPage() {
         </div>
 
         {/* Application Stages Distribution */}
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-5 sm:p-6 space-y-4">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-nordic-border pb-3">
             <h2 className="text-base font-bold text-nordic-text flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-nordic-secondary" />
@@ -255,7 +261,7 @@ export default function AdminOverviewPage() {
             ].map((st) => (
               <div
                 key={st.label}
-                className={`p-3 bg-[#F9FAFB] border-l-4 ${st.border} border border-nordic-border rounded-[4px] flex flex-col justify-between`}
+                className={`p-3 bg-[#F9FAFB] border-l-4 ${st.border} border border-nordic-border rounded-xl flex flex-col justify-between`}
               >
                 <span className="text-[11px] font-bold text-nordic-neutral uppercase tracking-wide">
                   {st.label}
@@ -270,7 +276,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Recent Candidates Activity Table */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-5 sm:p-6 space-y-4">
+      <div className="nordic-card rounded-2xl sm:rounded-xl p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-nordic-border pb-3">
           <div>
             <h2 className="text-base font-bold text-nordic-text">
@@ -293,7 +299,7 @@ export default function AdminOverviewPage() {
           {recentUsers.map((u) => (
             <div
               key={u.id}
-              className="p-4 border border-nordic-border rounded-xl bg-white space-y-2 shadow-2xs"
+              className="p-4 border border-nordic-border rounded-xl bg-white dark:bg-slate-900 space-y-2 shadow-2xs"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>

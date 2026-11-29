@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { updateProfileSchema } from "@/lib/validations";
@@ -27,6 +27,27 @@ export async function GET(request: Request) {
       }),
       prisma.profile.findUnique({
         where: { userId },
+        select: {
+          phone: true,
+          location: true,
+          targetRoles: true,
+          jobType: true,
+          linkedinUrl: true,
+          portfolioUrl: true,
+          githubUrl: true,
+          skills: true,
+          experience: true,
+          education: true,
+          summary: true,
+          atsScore: true,
+          atsBreakdown: true,
+          recommendations: true,
+          preferences: true,
+          onboardingDone: true,
+          resumeFileName: true,
+          telegramChatId: true,
+          radarEnabled: true,
+        },
       }),
     ]);
 
@@ -78,7 +99,9 @@ export async function GET(request: Request) {
       radarEnabled: profile.radarEnabled ?? true,
     });
   } catch (error) {
-    return handleApiError(error, "Failed to fetch profile");
+    return handleApiError(error, "Failed to fetch profile", {
+      route: "/api/profile",
+    });
   }
 }
 
@@ -105,7 +128,7 @@ export async function PUT(request: Request) {
     }
 
     // Build profile update data
-    const profileUpdate: Record<string, unknown> = {};
+    const profileUpdate: Omit<Prisma.ProfileUncheckedCreateInput, "userId"> = {};
     if (validated.phone !== undefined) profileUpdate.phone = validated.phone;
     if (validated.location !== undefined) profileUpdate.location = validated.location;
     if (validated.targetRoles !== undefined)
@@ -151,6 +174,8 @@ export async function PUT(request: Request) {
       onboardingDone: profile.onboardingDone,
     });
   } catch (error) {
-    return handleApiError(error, "Failed to update profile");
+    return handleApiError(error, "Failed to update profile", {
+      route: "/api/profile",
+    });
   }
 }

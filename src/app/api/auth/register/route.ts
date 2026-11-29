@@ -1,11 +1,22 @@
-import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { registerSchema, setupPasswordSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit(request, { preset: "auth", keyPrefix: "register" });
+    if (!rl.success) {
+      return apiError(
+        "Too many registration attempts. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { headers: rateLimitHeaders(rl) }
+      );
+    }
+
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {
       return apiError("Invalid JSON body", 400);
@@ -17,6 +28,7 @@ export async function POST(request: Request) {
 
       const user = await prisma.user.findUnique({
         where: { id: userId },
+        select: { id: true, passwordHash: true },
       });
 
       if (!user) {
@@ -50,6 +62,7 @@ export async function POST(request: Request) {
 
     const existing = await prisma.user.findUnique({
       where: { email },
+      select: { id: true },
     });
 
     if (existing) {
@@ -78,6 +91,8 @@ export async function POST(request: Request) {
 
     return apiSuccess(user, 201);
   } catch (error) {
-    return handleApiError(error, "Failed to create account");
+    return handleApiError(error, "Failed to create account", {
+      route: "/api/auth/register",
+    });
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
 export interface ModalProps {
@@ -24,7 +24,7 @@ export default function Modal({
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
-  const titleId = useRef(`dialog-title-${Math.random().toString(36).slice(2, 9)}`);
+  const titleId = useId();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -111,7 +111,7 @@ export default function Modal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId.current}
+        aria-labelledby={titleId}
         tabIndex={-1}
         className={`w-full ${maxWidthClass} bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-[0_20px_25px_-5px_rgba(15,23,42,0.15),0_8px_10px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.7)] max-h-[90dvh] sm:max-h-[90vh] flex flex-col overflow-hidden outline-none animate-sheet-slide-up sm:animate-none`}
       >
@@ -129,7 +129,7 @@ export default function Modal({
             {headerBadge}
             <div>
               <h2
-                id={titleId.current}
+                id={titleId}
                 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50 leading-tight"
               >
                 {title}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Download, Sparkles } from "lucide-react";
 
 export default function BrowserExtensionCard() {
   const [apiToken, setApiToken] = useState<string>("");
@@ -41,30 +42,28 @@ export default function BrowserExtensionCard() {
   };
 
   return (
-    <div className="bg-white border-2 border-nordic-primary/20 rounded-[6px] p-5 sm:p-7 shadow-xs space-y-6">
+    <div className="bg-white dark:bg-slate-900 border-2 border-nordic-primary/20 rounded-[6px] p-5 sm:p-7 shadow-xs space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-nordic-border gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/10 gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2">
-            <span>✨</span>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-semibold rounded-full uppercase tracking-wide mb-2">
+            <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span>Productivity Extension</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold text-nordic-text tracking-tight">
-            1-Click Job Clipper (Chrome & Edge)
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
+            1-Click Job Clipper (Chrome &amp; Edge)
           </h2>
-          <p className="text-xs text-nordic-text-secondary mt-0.5">
-            Save job postings from LinkedIn, Indeed, Naukri Gulf, Greenhouse & Lever with one click directly into your paniund pipeline.
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            Save job postings from LinkedIn, Indeed, Naukri Gulf, Greenhouse &amp; Lever with one click directly into your paniund pipeline.
           </p>
         </div>
 
         <a
           href="/api/extension/download"
           download="paniund-job-clipper.zip"
-          className="nordic-btn-primary h-11 px-5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto cursor-pointer"
+          className="saas-btn-primary h-11 px-5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto cursor-pointer"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
+          <Download className="w-4 h-4" aria-hidden="true" />
           <span>Download Extension (.zip)</span>
         </a>
       </div>
@@ -75,7 +74,7 @@ export default function BrowserExtensionCard() {
           Quick Setup (Under 30 Seconds)
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-[4px] space-y-1.5">
+          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-xl space-y-1.5">
             <div className="w-6 h-6 rounded-full bg-nordic-primary text-white flex items-center justify-center font-bold text-xs">
               1
             </div>
@@ -83,11 +82,11 @@ export default function BrowserExtensionCard() {
               Download & Unzip
             </span>
             <p className="text-[11px] text-nordic-neutral leading-relaxed">
-              Click the button above to download <code className="bg-white px-1 border border-nordic-border rounded-[2px]">paniund-job-clipper.zip</code> and extract it anywhere on your computer.
+              Click the button above to download <code className="bg-white dark:bg-slate-900 px-1 border border-nordic-border rounded-[2px]">paniund-job-clipper.zip</code> and extract it anywhere on your computer.
             </p>
           </div>
 
-          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-[4px] space-y-1.5">
+          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-xl space-y-1.5">
             <div className="w-6 h-6 rounded-full bg-nordic-primary text-white flex items-center justify-center font-bold text-xs">
               2
             </div>
@@ -95,11 +94,11 @@ export default function BrowserExtensionCard() {
               Open Extensions
             </span>
             <p className="text-[11px] text-nordic-neutral leading-relaxed">
-              In Chrome or Edge, navigate to <code className="bg-white px-1 border border-nordic-border rounded-[2px]">chrome://extensions</code> and switch on <strong>Developer mode</strong> (top right).
+              In Chrome or Edge, navigate to <code className="bg-white dark:bg-slate-900 px-1 border border-nordic-border rounded-[2px]">chrome://extensions</code> and switch on <strong>Developer mode</strong> (top right).
             </p>
           </div>
 
-          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-[4px] space-y-1.5">
+          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-xl space-y-1.5">
             <div className="w-6 h-6 rounded-full bg-nordic-success text-white flex items-center justify-center font-bold text-xs">
               3
             </div>
@@ -139,7 +138,7 @@ export default function BrowserExtensionCard() {
             type={showToken ? "text" : "password"}
             readOnly
             value={apiToken || "Loading..."}
-            className="w-full h-10 px-3 bg-[#F9FAFB] border border-nordic-border rounded-[4px] font-mono text-xs text-nordic-text select-all focus:outline-none"
+            className="w-full h-10 px-3 bg-[#F9FAFB] border border-nordic-border rounded-xl font-mono text-xs text-nordic-text select-all focus:outline-none"
           />
           <button
             type="button"

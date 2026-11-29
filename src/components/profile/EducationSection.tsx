@@ -40,7 +40,7 @@ export default function EducationSection({
       </div>
 
       {education.length === 0 ? (
-        <div className="p-6 border border-dashed border-nordic-border rounded-[4px] text-center text-xs text-nordic-neutral bg-[#F9FAFB]">
+        <div className="p-6 border border-dashed border-nordic-border rounded-xl text-center text-xs text-nordic-neutral bg-[#F9FAFB]">
           No education added yet. Click &ldquo;+ Add Education&rdquo;.
         </div>
       ) : (
@@ -48,7 +48,7 @@ export default function EducationSection({
           {education.map((edu, idx) => (
             <div
               key={idx}
-              className="p-4 border border-nordic-border rounded-xl sm:rounded-[4px] bg-[#F9FAFB] space-y-2 relative"
+              className="p-4 border border-nordic-border rounded-xl sm:rounded-xl bg-[#F9FAFB] space-y-2 relative"
             >
               <button
                 type="button"
@@ -66,7 +66,7 @@ export default function EducationSection({
                   value={edu.degree || ""}
                   onChange={(e) => updateEducation(idx, "degree", e.target.value)}
                   placeholder="B.S. in Computer Science"
-                  className="w-full h-9 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                  className="w-full h-9 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                 />
               </div>
               <div>
@@ -78,7 +78,7 @@ export default function EducationSection({
                   value={edu.institution || ""}
                   onChange={(e) => updateEducation(idx, "institution", e.target.value)}
                   placeholder="Stanford University"
-                  className="w-full h-9 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                  className="w-full h-9 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                 />
               </div>
               <div>
@@ -90,7 +90,7 @@ export default function EducationSection({
                   value={edu.year || ""}
                   onChange={(e) => updateEducation(idx, "year", e.target.value)}
                   placeholder="e.g. 2020"
-                  className="w-full h-9 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                  className="w-full h-9 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                 />
               </div>
             </div>

@@ -1,16 +1,38 @@
 "use client";
 
 import { use } from "react";
+import dynamic from "next/dynamic";
 import { useJobDetail } from "@/hooks/useJobDetail";
-import { JobDetailSkeleton } from "@/components/ui/Skeleton";
+import { JobDetailSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import Toast from "@/components/ui/Toast";
 import JobHeader from "@/components/jobs/JobHeader";
 import JobDescription from "@/components/jobs/JobDescription";
 import MatchAnalysis from "@/components/jobs/MatchAnalysis";
-import CoverLetterTab from "@/components/jobs/CoverLetterTab";
-import ResumeUpdatesTab from "@/components/jobs/ResumeUpdatesTab";
-import FollowUpTab from "@/components/jobs/FollowUpTab";
-import LinkedInTab from "@/components/jobs/LinkedInTab";
+
+const TabPanelFallback = () => (
+  <div className="space-y-4 py-2" aria-busy="true" aria-label="Loading tab content">
+    <Skeleton className="h-6 w-48 rounded-md" />
+    <Skeleton className="h-24 w-full rounded-xl" />
+    <Skeleton className="h-32 w-full rounded-xl" />
+  </div>
+);
+
+const CoverLetterTab = dynamic(() => import("@/components/jobs/CoverLetterTab"), {
+  ssr: false,
+  loading: TabPanelFallback,
+});
+const ResumeUpdatesTab = dynamic(() => import("@/components/jobs/ResumeUpdatesTab"), {
+  ssr: false,
+  loading: TabPanelFallback,
+});
+const FollowUpTab = dynamic(() => import("@/components/jobs/FollowUpTab"), {
+  ssr: false,
+  loading: TabPanelFallback,
+});
+const LinkedInTab = dynamic(() => import("@/components/jobs/LinkedInTab"), {
+  ssr: false,
+  loading: TabPanelFallback,
+});
 
 interface PageProps {
   params: Promise<{ id: string }>;

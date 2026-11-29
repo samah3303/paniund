@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
-import { getAuthenticatedUserId } from "@/lib/api-auth";
+import { getAdminSession } from "@/lib/admin";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
 
 function safeJsonParse<T>(val: string | null | undefined, fallback: T): T {
@@ -12,30 +12,44 @@ function safeJsonParse<T>(val: string | null | undefined, fallback: T): T {
   }
 }
 
+function secretsMatch(provided: string | null, configured: string | undefined): boolean {
+  if (!provided || !configured) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(configured);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 /**
  * GET /api/internal/radar/users
  * Returns list of all candidates who have connected Telegram and enabled radar alerts.
- * Protected by X-Webhook-Secret or authenticated admin/user token.
+ * Protected strictly by X-Webhook-Secret (configured in env) or authenticated admin session.
  */
 export async function GET(request: Request) {
   try {
     const authSecret = request.headers.get("x-webhook-secret");
-    const configuredSecret = process.env.N8N_WEBHOOK_SECRET || "your_custom_webhook_secret_here";
+    const configuredSecret = process.env.N8N_WEBHOOK_SECRET;
 
-    const userId = await getAuthenticatedUserId(request);
+    const hasValidSecret = secretsMatch(authSecret, configuredSecret);
+    const admin = hasValidSecret ? null : await getAdminSession();
 
-    // Allow if valid secret OR authenticated user
-    if (!userId && (!authSecret || authSecret !== configuredSecret)) {
-      return apiError("Unauthorized: Missing or invalid credentials", 401);
+    if (!hasValidSecret && !admin) {
+      return apiError("Unauthorized: Valid internal secret or admin privileges required", 401);
     }
 
-    // Fetch all profiles with telegramChatId and radarEnabled
+    // Fetch all profiles with telegramChatId and radarEnabled using targeted select
     const profiles = await prisma.profile.findMany({
       where: {
         telegramChatId: { not: null },
         radarEnabled: true,
       },
-      include: {
+      select: {
+        userId: true,
+        targetRoles: true,
+        preferences: true,
+        experience: true,
+        location: true,
+        telegramChatId: true,
         user: {
           select: {
             id: true,
@@ -59,7 +73,7 @@ export async function GET(request: Request) {
 
       const location =
         (Array.isArray(preferences.locations) && preferences.locations.length > 0
-          ? preferences.locations[0]
+          ? String(preferences.locations[0])
           : null) ||
         p.location ||
         experience[0]?.location ||
@@ -81,6 +95,8 @@ export async function GET(request: Request) {
       users: activeUsers,
     });
   } catch (error) {
-    return handleApiError(error, "Failed to fetch active radar users");
+    return handleApiError(error, "Failed to fetch active radar users", {
+      route: "/api/internal/radar/users",
+    });
   }
 }

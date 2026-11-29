@@ -3,9 +3,22 @@ import { prisma } from "@/lib/prisma";
 import { forgotPasswordSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
 import { sendPasswordResetEmail } from "@/lib/email";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit(request, { preset: "auth", keyPrefix: "forgot-password" });
+    if (!rl.success) {
+      return apiError(
+        "Too many password reset requests. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { headers: rateLimitHeaders(rl) }
+      );
+    }
+
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {
       return apiError("Invalid request body", 400);
@@ -16,6 +29,7 @@ export async function POST(request: Request) {
     // Look up user by email
     const user = await prisma.user.findUnique({
       where: { email },
+      select: { id: true },
     });
 
     let devResetUrl: string | null = null;
@@ -39,19 +53,14 @@ export async function POST(request: Request) {
         },
       });
 
-      // 4. Construct reset URL
-      const origin =
-        request.headers.get("origin") ||
-        process.env.NEXTAUTH_URL ||
-        "http://localhost:3000";
-      const resetUrl = `${origin}/reset-password?token=${token}`;
+      // 4. Construct reset URL using trusted server config (prevent Origin header poisoning)
+      const baseUrl = (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
+      const resetUrl = `${baseUrl}/reset-password?token=${token}`;
 
-      console.log(`\n======================================================`);
-      console.log(`[PASSWORD RESET DISPATCHED]`);
-      console.log(`Account: ${email}`);
-      console.log(`Reset URL: ${resetUrl}`);
-      console.log(`Expires: ${expiresAt.toISOString()}`);
-      console.log(`======================================================\n`);
+      logger.info("Password reset token generated", {
+        route: "/api/auth/forgot-password",
+        userId: user.id,
+      });
 
       // 5. Send the password reset email via Resend
       try {
@@ -61,7 +70,10 @@ export async function POST(request: Request) {
           expiresAt,
         });
       } catch (emailErr) {
-        console.error("[ForgotPassword] Error dispatching reset email:", emailErr);
+        logger.error("Error dispatching reset email", emailErr, {
+          route: "/api/auth/forgot-password",
+          userId: user.id,
+        });
       }
 
       // In development mode, surface the URL for seamless developer/testing flow
@@ -73,7 +85,7 @@ export async function POST(request: Request) {
         data: {
           userId: user.id,
           action: "password_reset_requested",
-          details: `Password reset token generated for ${email}`,
+          details: "Password reset token generated",
         },
       });
     }
@@ -85,6 +97,8 @@ export async function POST(request: Request) {
       devResetUrl,
     });
   } catch (error) {
-    return handleApiError(error, "Failed to process password reset request");
+    return handleApiError(error, "Failed to process password reset request", {
+      route: "/api/auth/forgot-password",
+    });
   }
 }

@@ -33,7 +33,7 @@ export default function SkillsSection({
             }
           }}
           placeholder="Add a skill (e.g. React, TypeScript, Python)"
-          className="flex-1 h-11 px-3.5 bg-white border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+          className="flex-1 h-11 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
         />
         <button
           type="button"
@@ -44,11 +44,11 @@ export default function SkillsSection({
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2 min-h-16 border border-nordic-border p-4 bg-nordic-bg rounded-[4px]">
+      <div className="flex flex-wrap gap-2 min-h-16 border border-nordic-border p-4 bg-nordic-bg rounded-xl">
         {skills.map((skill) => (
           <span
             key={skill}
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-nordic-border text-xs font-semibold rounded-[4px] text-nordic-text shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-900 border border-nordic-border text-xs font-semibold rounded-xl text-nordic-text shadow-2xs"
           >
             {skill}
             <button

@@ -1,6 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import { ArrowLeft, FileText, Scale } from "lucide-react";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata = {
   title: "Terms of Service — paniund",
@@ -9,19 +11,24 @@ export const metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-nordic-bg text-nordic-text font-sans antialiased selection:bg-nordic-secondary selection:text-nordic-text">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans antialiased transition-colors duration-200">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-50 bg-nordic-primary text-white shadow-xs pt-[env(safe-area-inset-top,0px)]">
-        <div className="mx-auto flex h-14 sm:h-[60px] max-w-[1000px] items-center justify-between px-4 sm:px-6">
-          <Logo theme="on-blue" size="sm" href="/" />
+      <header className="sticky top-0 z-50 bg-white dark:bg-slate-900/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] pt-[env(safe-area-inset-top,0px)]">
+        <div className="mx-auto flex h-16 max-w-[1000px] items-center justify-between px-4 sm:px-6">
+          <Logo theme="auto" size="sm" href="/" />
 
-          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider">
-            <Link href="/" className="hover:text-nordic-secondary transition-colors tap-active">
-              &larr; Back
+          <div className="flex items-center gap-3 text-xs font-semibold">
+            <ThemeToggle size="sm" />
+            <Link
+              href="/"
+              className="text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors tap-active inline-flex items-center gap-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back</span>
             </Link>
             <Link
               href="/login"
-              className="nordic-btn-yellow h-8 px-3.5 inline-flex items-center text-xs font-bold rounded-lg sm:rounded-[4px] tap-active"
+              className="saas-btn-primary h-8 px-3.5 inline-flex items-center text-xs font-semibold rounded-lg tap-active"
             >
               Sign In
             </Link>
@@ -32,24 +39,26 @@ export default function TermsOfServicePage() {
       {/* Main Document Content */}
       <main className="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-14">
         {/* Document Header Card */}
-        <div className="bg-white border border-nordic-border rounded-[6px] shadow-sm overflow-hidden mb-8">
-          <div className="h-1.5 bg-nordic-primary w-full" />
-          <div className="p-6 sm:p-10 border-b border-nordic-border bg-[#FAFAFA]">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-nordic-primary/10 border border-nordic-primary/20 rounded-full text-[11px] font-bold text-nordic-primary mb-3">
-              <span>⚖️</span> Service Agreement & Terms
+        <div className="saas-card overflow-hidden mb-8">
+          <div className="h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
+          <div className="p-6 sm:p-10 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-slate-950/40">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 rounded-full text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 mb-3">
+              <Scale className="w-3 h-3" aria-hidden="true" />
+              <span>Service Agreement &amp; Terms</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-nordic-text">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Terms of Service
             </h1>
-            <p className="text-xs sm:text-sm text-nordic-neutral mt-2 font-mono">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 font-mono">
               Last updated: November 2026 • Plain language commitment
             </p>
           </div>
 
           {/* Quick Summary Box */}
-          <div className="p-6 sm:p-8 bg-[#FFF9E6] border-b border-nordic-border text-xs sm:text-sm text-[#735100] leading-relaxed">
-            <p className="font-bold text-sm text-nordic-text mb-2 flex items-center gap-2">
-              <span>📋</span> Overview in plain language:
+          <div className="p-6 sm:p-8 bg-cyan-50/60 dark:bg-cyan-950/20 border-b border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2">
+              <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" aria-hidden="true" />
+              <span>Overview in plain language:</span>
             </p>
             <p>
               Welcome to <strong>paniund</strong>. By accessing our platform, you agree to these terms.
@@ -165,7 +174,7 @@ export default function TermsOfServicePage() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-nordic-border py-8 text-nordic-text-secondary text-xs">
+      <footer className="bg-white dark:bg-slate-900 border-t border-nordic-border py-8 text-nordic-text-secondary text-xs">
         <div className="mx-auto max-w-[1000px] px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>&copy; {new Date().getFullYear()} paniund. All rights reserved.</div>
           <div className="flex items-center gap-4">

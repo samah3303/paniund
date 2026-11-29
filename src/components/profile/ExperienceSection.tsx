@@ -40,7 +40,7 @@ export default function ExperienceSection({
       </div>
 
       {experience.length === 0 ? (
-        <div className="p-6 border border-dashed border-nordic-border rounded-[4px] text-center text-xs text-nordic-neutral bg-[#F9FAFB]">
+        <div className="p-6 border border-dashed border-nordic-border rounded-xl text-center text-xs text-nordic-neutral bg-[#F9FAFB]">
           No positions added yet. Click &ldquo;+ Add Position&rdquo; or upload a resume to extract your history.
         </div>
       ) : (
@@ -48,7 +48,7 @@ export default function ExperienceSection({
           {experience.map((exp, idx) => (
             <div
               key={idx}
-              className="p-4 sm:p-5 border border-nordic-border rounded-xl sm:rounded-[4px] bg-[#F9FAFB] space-y-3"
+              className="p-4 sm:p-5 border border-nordic-border rounded-xl sm:rounded-xl bg-[#F9FAFB] space-y-3"
             >
               <div className="flex items-center justify-between border-b border-nordic-border pb-2">
                 <span className="text-xs font-bold uppercase text-nordic-primary">
@@ -73,7 +73,7 @@ export default function ExperienceSection({
                     value={exp.title || ""}
                     onChange={(e) => updateExperience(idx, "title", e.target.value)}
                     placeholder="e.g. Senior Software Engineer"
-                    className="w-full h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                    className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                   />
                 </div>
                 <div>
@@ -85,7 +85,7 @@ export default function ExperienceSection({
                     value={exp.company || ""}
                     onChange={(e) => updateExperience(idx, "company", e.target.value)}
                     placeholder="e.g. Acme Tech"
-                    className="w-full h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                    className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                   />
                 </div>
               </div>
@@ -100,7 +100,7 @@ export default function ExperienceSection({
                     value={exp.startDate || ""}
                     onChange={(e) => updateExperience(idx, "startDate", e.target.value)}
                     placeholder="e.g. 2021-03"
-                    className="w-full h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                    className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                   />
                 </div>
                 <div>
@@ -112,7 +112,7 @@ export default function ExperienceSection({
                     value={exp.endDate || ""}
                     onChange={(e) => updateExperience(idx, "endDate", e.target.value)}
                     placeholder="e.g. Present"
-                    className="w-full h-10 px-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                    className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                   />
                 </div>
               </div>
@@ -126,7 +126,7 @@ export default function ExperienceSection({
                   value={exp.description || (Array.isArray(exp.highlights) ? exp.highlights.join("\n") : "")}
                   onChange={(e) => updateExperience(idx, "description", e.target.value)}
                   placeholder="Bullet points and key accomplishments..."
-                  className="w-full p-3 bg-white border border-nordic-border rounded-[4px] text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
+                  className="w-full p-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs text-nordic-text focus:outline-none focus:border-nordic-primary"
                 />
               </div>
             </div>

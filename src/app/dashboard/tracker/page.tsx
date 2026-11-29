@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import { ArrowRight, Calendar, Flame, GripVertical, Kanban, Plus } from "lucide-react";
 import {
   ApplicationEntry,
   ApplicationStatus,
   APPLICATION_STATUSES,
 } from "@/types";
-import Modal from "@/components/ui/Modal";
 import { TrackerColumnSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import Toast from "@/components/ui/Toast";
+
+const Modal = dynamic(() => import("@/components/ui/Modal"), { ssr: false });
 
 export default function ApplicationTrackerPage() {
   const [applications, setApplications] = useState<ApplicationEntry[]>([]);
@@ -53,7 +56,13 @@ export default function ApplicationTrackerPage() {
   }, []);
 
   useEffect(() => {
-    loadApplications();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadApplications();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadApplications]);
 
   const handleStatusChange = async (
@@ -185,81 +194,108 @@ export default function ApplicationTrackerPage() {
   };
 
   const kanbanColumns: { status: ApplicationStatus; label: string; dot: string }[] = [
-    { status: "wishlist", label: "Wishlist", dot: "bg-nordic-neutral" },
-    { status: "applied", label: "Applied", dot: "bg-nordic-primary" },
-    { status: "phone_screen", label: "Screening", dot: "bg-nordic-secondary" },
-    { status: "interview", label: "Interview", dot: "bg-nordic-warning" },
-    { status: "offer", label: "Offer", dot: "bg-nordic-success" },
-    { status: "rejected", label: "Archived", dot: "bg-nordic-border" },
+    { status: "wishlist", label: "Wishlist", dot: "bg-slate-400 dark:bg-slate-500" },
+    { status: "applied", label: "Applied", dot: "bg-cyan-500 dark:bg-cyan-400" },
+    { status: "phone_screen", label: "Screening", dot: "bg-sky-500 dark:bg-sky-400" },
+    { status: "interview", label: "Interview", dot: "bg-amber-500 dark:bg-amber-400" },
+    { status: "offer", label: "Offer", dot: "bg-emerald-500 dark:bg-emerald-400" },
+    { status: "rejected", label: "Archived", dot: "bg-slate-300 dark:bg-slate-700" },
   ];
 
-  const submittedCount = applications.filter((a) => a.status !== "wishlist").length;
-  const interviewCount = applications.filter((a) =>
-    ["phone_screen", "interview", "offer", "accepted"].includes(a.status),
-  ).length;
-  const offerCount = applications.filter((a) =>
-    ["offer", "accepted"].includes(a.status),
-  ).length;
-  const responseRate =
-    submittedCount > 0
-      ? Math.round((interviewCount / submittedCount) * 1000) / 10
-      : 0;
+  const {
+    submittedCount,
+    interviewCount,
+    offerCount,
+    responseRate,
+    applicationsByStatus,
+  } = useMemo(() => {
+    const grouped = new Map<ApplicationStatus, ApplicationEntry[]>();
+    let submitted = 0;
+    let interviews = 0;
+    let offers = 0;
+
+    for (const app of applications) {
+      const list = grouped.get(app.status);
+      if (list) {
+        list.push(app);
+      } else {
+        grouped.set(app.status, [app]);
+      }
+
+      if (app.status !== "wishlist") submitted += 1;
+      if (["phone_screen", "interview", "offer", "accepted"].includes(app.status)) {
+        interviews += 1;
+      }
+      if (["offer", "accepted"].includes(app.status)) {
+        offers += 1;
+      }
+    }
+
+    const rate =
+      submitted > 0 ? Math.round((interviews / submitted) * 1000) / 10 : 0;
+
+    return {
+      submittedCount: submitted,
+      interviewCount: interviews,
+      offerCount: offers,
+      responseRate: rate,
+      applicationsByStatus: grouped,
+    };
+  }, [applications]);
 
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="saas-card p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
-            <span className="w-2 h-2 rounded-full bg-nordic-primary" />
-            Tracker
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-medium rounded-full uppercase tracking-wide mb-2.5 sm:mb-3">
+            <Kanban className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Tracker</span>
           </div>
-          <h1 className="text-xl sm:text-3xl font-bold text-nordic-text tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Application Tracker
           </h1>
-          <p className="text-xs sm:text-sm text-nordic-text-secondary mt-0.5 sm:mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Track your job applications, upcoming interviews, and offers in one place.
           </p>
         </div>
 
         <Link
           href="/dashboard/jobs"
-          className="nordic-btn-primary text-xs sm:text-sm h-11 px-4 sm:px-5 cursor-pointer text-center shrink-0 flex items-center justify-center gap-2 tap-active font-bold"
+          className="saas-btn-primary text-xs sm:text-sm h-11 px-4 sm:px-5 cursor-pointer text-center shrink-0 flex items-center justify-center gap-2 tap-active font-semibold"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
-          </svg>
-          Add a Job
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>Add a Job</span>
         </Link>
       </div>
 
       {/* Funnel Velocity & Response Rate Strip */}
-      <div className="p-3.5 sm:p-4 bg-white border border-nordic-border rounded-xl sm:rounded-[4px] shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="saas-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-3 sm:gap-6">
           <div className="flex items-center gap-2">
-            <span className="font-bold uppercase tracking-wider text-[10px] text-nordic-neutral">
+            <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
               Funnel Conversion:
             </span>
-            <span className="font-mono font-bold text-sm text-nordic-text">
+            <span className="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">
               {submittedCount} Submitted
             </span>
           </div>
 
-          <div className="flex items-center gap-2 pl-3 border-l border-nordic-border">
-            <span className="w-2 h-2 rounded-full bg-nordic-warning" />
-            <span className="font-medium text-nordic-text-secondary">Interviews:</span>
-            <span className="font-mono font-bold text-sm text-nordic-primary">
+          <div className="flex items-center gap-2 pl-3 border-l border-slate-200 dark:border-white/10">
+            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span className="font-medium text-slate-600 dark:text-slate-400">Interviews:</span>
+            <span className="font-mono font-bold text-sm text-cyan-600 dark:text-cyan-400">
               {responseRate}%
             </span>
-            <span className="text-nordic-neutral text-[11px]">
+            <span className="text-slate-500 dark:text-slate-400 text-[11px]">
               ({interviewCount} calls)
             </span>
           </div>
 
-          <div className="flex items-center gap-2 pl-3 border-l border-nordic-border">
-            <span className="w-2 h-2 rounded-full bg-nordic-success" />
-            <span className="font-medium text-nordic-text-secondary">Offers:</span>
-            <span className="font-mono font-bold text-sm text-nordic-success">
+          <div className="flex items-center gap-2 pl-3 border-l border-slate-200 dark:border-white/10">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="font-medium text-slate-600 dark:text-slate-400">Offers:</span>
+            <span className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
               {offerCount}
             </span>
           </div>
@@ -267,19 +303,21 @@ export default function ApplicationTrackerPage() {
 
         <div className="flex items-center gap-2 text-xs">
           {responseRate >= 15 ? (
-            <span className="font-bold text-nordic-success bg-nordic-success/10 px-2.5 py-1 rounded-[3px] flex items-center gap-1">
-              <span>🔥</span> Response rate outperforming industry avg (6%)
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Response rate outperforming industry avg (6%)</span>
             </span>
           ) : (
-            <span className="text-nordic-neutral">
+            <span className="text-slate-500 dark:text-slate-400">
               Benchmark: ~6% tech industry average
             </span>
           )}
           <Link
             href="/dashboard"
-            className="text-nordic-primary font-bold hover:underline ml-2"
+            className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline ml-2 inline-flex items-center gap-1"
           >
-            Funnel Analytics &rarr;
+            <span>Funnel Analytics</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -295,16 +333,16 @@ export default function ApplicationTrackerPage() {
           role="tab"
           aria-selected={mobileColumn === "all"}
           onClick={() => setMobileColumn("all")}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors tap-active shrink-0 ${
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors tap-active shrink-0 ${
             mobileColumn === "all"
-              ? "bg-nordic-primary text-white"
-              : "bg-white text-nordic-text-secondary border border-nordic-border"
+              ? "bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16]"
+              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10"
           }`}
         >
           All ({applications.length})
         </button>
         {kanbanColumns.map((col) => {
-          const count = applications.filter((a) => a.status === col.status).length;
+          const count = applicationsByStatus.get(col.status)?.length ?? 0;
           const isSelected = mobileColumn === col.status;
           return (
             <button
@@ -313,15 +351,15 @@ export default function ApplicationTrackerPage() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setMobileColumn(col.status)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors tap-active flex items-center gap-1.5 shrink-0 ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors tap-active flex items-center gap-1.5 shrink-0 ${
                 isSelected
-                  ? "bg-nordic-primary text-white"
-                  : "bg-white text-nordic-text-secondary border border-nordic-border"
+                  ? "bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16]"
+                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10"
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isSelected ? "bg-nordic-secondary" : col.dot
+                  isSelected ? "bg-white dark:bg-[#090D16]" : col.dot
                 }`}
                 aria-hidden="true"
               />
@@ -343,15 +381,15 @@ export default function ApplicationTrackerPage() {
           title="No Job Applications Tracked Yet"
           description="Track every stage of your job hunt from screening to offer. Save or apply to jobs to start tracking your pipeline."
           action={{
-            label: "✨ Find Matching Jobs",
+            label: "Find Matching Jobs",
             href: "/dashboard/jobs",
-            variant: "yellow",
+            variant: "primary",
           }}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-start">
           {kanbanColumns.map((col) => {
-            const colApps = applications.filter((a) => a.status === col.status);
+            const colApps = applicationsByStatus.get(col.status) ?? [];
             const isMatch = mobileColumn === "all" || mobileColumn === col.status;
             const isOver = dragOverColumn === col.status;
 
@@ -361,39 +399,38 @@ export default function ApplicationTrackerPage() {
                 onDragOver={(e) => handleDragOver(e, col.status)}
                 onDragLeave={(e) => handleDragLeave(e, col.status)}
                 onDrop={(e) => handleDrop(e, col.status)}
-                className={`bg-white border rounded-2xl md:rounded-[4px] shadow-2xs flex-col min-h-[300px] md:min-h-[480px] transition-all duration-200 ${
+                className={`bg-slate-50/70 dark:bg-slate-900/60 border rounded-2xl shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] flex-col min-h-[300px] md:min-h-[480px] transition-all duration-200 ${
                   isOver
-                    ? "border-2 border-nordic-primary bg-nordic-primary/5 ring-2 ring-nordic-primary/20"
-                    : "border-nordic-border"
+                    ? "border-2 border-cyan-500 dark:border-cyan-400 bg-cyan-50/50 dark:bg-cyan-950/30 ring-2 ring-cyan-500/20"
+                    : "border-slate-200/80 dark:border-white/10"
                 } ${isMatch ? "flex" : "hidden md:flex"}`}
               >
                 {/* Column Header */}
-                <div className="p-3 border-b border-nordic-border bg-nordic-bg rounded-t-[4px] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 font-bold text-nordic-text">
+                <div className="p-3.5 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 rounded-t-2xl flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
                     <span className={`w-2.5 h-2.5 rounded-full ${col.dot}`} aria-hidden="true" />
                     <span>{col.label}</span>
                   </div>
-                  <span className="px-2 py-0.5 bg-white border border-nordic-border font-bold text-[11px] rounded-[2px] font-mono text-nordic-text">
+                  <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 font-semibold text-[11px] rounded-md font-mono text-slate-700 dark:text-slate-300">
                     {colApps.length}
                   </span>
                 </div>
 
                 {/* Cards Container with Drop Zone feedback */}
                 <div className="p-2.5 space-y-2.5 flex-1 overflow-y-auto">
-                  {/* Drop indicator line at top of column when dragging over */}
                   {isOver && (
                     <div
-                      className="h-1 bg-nordic-primary rounded-full mx-1 my-1 animate-pulse shadow-xs"
+                      className="h-1 bg-cyan-500 dark:bg-cyan-400 rounded-full mx-1 my-1 animate-pulse shadow-xs"
                       aria-label="Drop target indicator"
                     />
                   )}
 
                   {colApps.length === 0 ? (
                     <div
-                      className={`h-28 border border-dashed rounded-[4px] flex items-center justify-center text-xs text-center p-3 transition-colors ${
+                      className={`h-28 border border-dashed rounded-xl flex items-center justify-center text-xs text-center p-3 transition-colors ${
                         isOver
-                          ? "border-nordic-primary bg-nordic-primary/10 text-nordic-primary font-bold"
-                          : "border-nordic-border text-nordic-neutral"
+                          ? "border-cyan-500 bg-cyan-50/60 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 font-semibold"
+                          : "border-slate-300 dark:border-white/10 text-slate-400 dark:text-slate-500"
                       }`}
                     >
                       {isOver ? "Drop application here" : "No jobs in this stage"}
@@ -405,54 +442,48 @@ export default function ApplicationTrackerPage() {
                         draggable={true}
                         onDragStart={(e) => handleDragStart(e, app.id)}
                         onDragEnd={handleDragEnd}
-                        className={`border rounded-xl md:rounded-[4px] bg-white p-3.5 md:p-3 hover:border-nordic-primary transition-all duration-200 shadow-2xs group cursor-grab active:cursor-grabbing ${
+                        className={`border rounded-xl bg-white dark:bg-slate-900 p-3.5 md:p-3 hover:border-cyan-500/40 dark:hover:border-cyan-400/40 transition-all duration-200 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] group cursor-grab active:cursor-grabbing ${
                           draggingAppId === app.id
-                            ? "opacity-40 scale-95 border-dashed border-nordic-primary"
+                            ? "opacity-40 scale-95 border-dashed border-cyan-500"
                             : justDroppedAppId === app.id
-                            ? "animate-cardDrop ring-2 ring-nordic-primary"
-                            : "border-nordic-border"
+                            ? "animate-cardDrop ring-2 ring-cyan-500"
+                            : "border-slate-200/80 dark:border-white/10"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-1 mb-1">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            {/* Subtle drag handle icon (⠿) */}
-                            <span
-                              className="text-sm font-mono text-[#A0A0A0] group-hover:text-nordic-primary select-none shrink-0 leading-none cursor-grab active:cursor-grabbing hidden md:inline-block"
-                              title="Drag to change stage"
+                            <GripVertical
+                              className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-500 shrink-0 hidden md:inline-block"
                               aria-hidden="true"
-                            >
-                              ⠿
-                            </span>
-                            <span className="text-xs md:text-[11px] text-nordic-text-secondary uppercase tracking-wider truncate block font-bold">
+                            />
+                            <span className="text-xs md:text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate block font-semibold">
                               {app.job?.company || "Company"}
                             </span>
                           </div>
                           {app.job?.matchScore !== null && (
-                            <span className="text-xs md:text-[10px] font-mono font-bold bg-nordic-primary text-white px-2 py-0.5 rounded-full md:rounded-[2px] shrink-0">
+                            <span className="text-xs md:text-[10px] font-mono font-bold bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] px-2 py-0.5 rounded-md shrink-0">
                               {app.job.matchScore}%
                             </span>
                           )}
                         </div>
 
-                        <h4 className="font-bold text-sm md:text-xs text-nordic-text line-clamp-1 mb-2">
+                        <h4 className="font-semibold text-sm md:text-xs text-slate-900 dark:text-slate-100 line-clamp-1 mb-2">
                           {app.job?.title}
                         </h4>
 
                         {app.interviewDate && (
-                          <div className="text-xs md:text-[11px] text-nordic-primary font-semibold mb-2.5 flex items-center gap-1">
-                            <svg className="w-4 h-4 md:w-3.5 md:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
+                          <div className="text-xs md:text-[11px] text-cyan-600 dark:text-cyan-400 font-semibold mb-2.5 flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>{app.interviewDate}</span>
                           </div>
                         )}
 
-                        <div className="pt-2.5 border-t border-nordic-border flex items-center justify-between gap-2">
+                        <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => openModal(app)}
                             aria-label={`Edit application notes for ${app.job?.title}`}
-                            className="text-xs font-bold text-nordic-primary hover:underline cursor-pointer min-h-[44px] md:min-h-[32px] px-2 flex items-center justify-center tap-active"
+                            className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer min-h-[44px] md:min-h-[32px] px-2 flex items-center justify-center tap-active"
                           >
                             Edit Notes
                           </button>
@@ -468,7 +499,7 @@ export default function ApplicationTrackerPage() {
                                   e.target.value as ApplicationStatus
                                 )
                               }
-                              className="min-h-[44px] md:min-h-[32px] text-xs border border-nordic-border rounded-lg md:rounded-[2px] bg-nordic-bg md:bg-white px-3 py-1.5 cursor-pointer font-bold text-nordic-text focus:outline-none tap-active"
+                              className="min-h-[44px] md:min-h-[32px] text-xs border border-slate-200 dark:border-white/10 rounded-lg bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 cursor-pointer font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500 tap-active"
                             >
                               {APPLICATION_STATUSES.map((st) => (
                                 <option key={st.value} value={st.value}>
@@ -496,16 +527,16 @@ export default function ApplicationTrackerPage() {
         subtitle={activeAppModal ? `${activeAppModal.job?.title} @ ${activeAppModal.job?.company}` : undefined}
         maxWidth="md"
       >
-        <div className="p-4 sm:p-6 space-y-4 text-xs">
+        <div className="space-y-4 text-xs">
           <div>
-            <span className="text-[11px] text-nordic-text-secondary font-semibold uppercase block">Job</span>
-            <div className="text-base font-bold text-nordic-text mt-0.5">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold uppercase block">Job</span>
+            <div className="text-base font-bold text-slate-900 dark:text-slate-50 mt-0.5">
               {activeAppModal?.job?.title} @ {activeAppModal?.job?.company}
             </div>
           </div>
 
           <div>
-            <label htmlFor="modal-recruiter" className="block font-bold text-nordic-text uppercase mb-1">
+            <label htmlFor="modal-recruiter" className="block font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
               Recruiter or Interviewer
             </label>
             <input
@@ -514,12 +545,12 @@ export default function ApplicationTrackerPage() {
               value={editingContact}
               onChange={(e) => setEditingContact(e.target.value)}
               placeholder="e.g. Sarah Miller"
-              className="w-full h-10 px-3 border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="saas-input w-full h-10 px-3 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="modal-interview-date" className="block font-bold text-nordic-text uppercase mb-1">
+            <label htmlFor="modal-interview-date" className="block font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
               Interview Date
             </label>
             <input
@@ -527,12 +558,12 @@ export default function ApplicationTrackerPage() {
               type="date"
               value={editingDate}
               onChange={(e) => setEditingDate(e.target.value)}
-              className="w-full h-10 px-3 border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="saas-input w-full h-10 px-3 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="modal-notes" className="block font-bold text-nordic-text uppercase mb-1">
+            <label htmlFor="modal-notes" className="block font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
               Notes
             </label>
             <textarea
@@ -541,15 +572,15 @@ export default function ApplicationTrackerPage() {
               value={editingNotes}
               onChange={(e) => setEditingNotes(e.target.value)}
               placeholder="Add notes from interviews, questions asked, or salary discussed..."
-              className="w-full p-3 border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-nordic-border">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200/80 dark:border-white/10">
             <button
               type="button"
               onClick={() => setActiveAppModal(null)}
-              className="nordic-btn-outline h-10 px-4 text-xs font-semibold cursor-pointer"
+              className="saas-btn-outline h-10 px-4 text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
@@ -558,7 +589,7 @@ export default function ApplicationTrackerPage() {
               onClick={handleSaveModal}
               disabled={updating}
               aria-busy={updating}
-              className="nordic-btn-primary h-10 px-6 text-xs font-bold uppercase tracking-wide disabled:opacity-50 cursor-pointer"
+              className="saas-btn-primary h-10 px-6 text-xs font-semibold uppercase tracking-wide disabled:opacity-50 cursor-pointer"
             >
               {updating ? "Saving..." : "Save Changes"}
             </button>

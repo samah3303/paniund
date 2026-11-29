@@ -1,7 +1,71 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedUserId } from "@/lib/api-auth";
+import { z } from "zod";
+import { getAuthenticatedUserId, CORS_HEADERS } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeText, sanitizeUrl } from "@/lib/sanitize";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 import type { ApplicationStatus } from "@/types";
+
+const clipJobSchema = z.object({
+  title: z.string().trim().min(1, "Job title is required.").max(200).transform(sanitizeText),
+  company: z
+    .string()
+    .max(150)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeText(v) : "Unknown Employer")),
+  location: z
+    .string()
+    .max(150)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeText(v) : null)),
+  salary: z
+    .string()
+    .max(100)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeText(v) : null)),
+  jobType: z
+    .string()
+    .max(50)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeText(v) : null)),
+  description: z
+    .string()
+    .max(30000)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeText(v) : null)),
+  requirements: z
+    .string()
+    .max(15000)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeText(v) : null)),
+  sourceUrl: z
+    .string()
+    .max(1000)
+    .optional()
+    .nullable()
+    .transform((v) => (v ? sanitizeUrl(v) : null)),
+  source: z
+    .string()
+    .max(50)
+    .optional()
+    .default("extension")
+    .transform((v) => sanitizeText(v).toLowerCase() || "extension"),
+  status: z.enum(["wishlist", "applied"]).optional().default("wishlist"),
+});
+
+type ClipHistoryEntry = {
+  from: string | null;
+  to: string;
+  date: string;
+  note?: string;
+};
 
 /**
  * Multi-Factor ATS Match Score Algorithm
@@ -207,34 +271,48 @@ export async function POST(request: Request) {
         { error: "Authentication required. Please log into paniund or provide an API token." },
         {
           status: 401,
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization",
-          },
+          headers: CORS_HEADERS,
         }
       );
     }
 
-    const body = await request.json().catch(() => null);
-    if (!body || !body.title) {
+    const rl = await checkRateLimit(request, { userId, preset: "api", keyPrefix: "extension-clip" });
+    if (!rl.success) {
       return NextResponse.json(
-        { error: "Job title is required." },
-        { status: 400, headers: { "Access-Control-Allow-Origin": "*" } }
+        { error: "Rate limit exceeded. Please try again later." },
+        { status: 429, headers: { ...CORS_HEADERS, ...rateLimitHeaders(rl) } }
       );
     }
 
-    const title = String(body.title).trim();
-    const company = body.company ? String(body.company).trim() : "Unknown Employer";
-    const location = body.location ? String(body.location).trim() : null;
-    const salary = body.salary ? String(body.salary).trim() : null;
-    const jobType = body.jobType ? String(body.jobType).trim() : null;
-    const description = body.description ? String(body.description).trim() : null;
-    const requirements = body.requirements ? String(body.requirements).trim() : null;
-    const sourceUrl = body.sourceUrl ? String(body.sourceUrl).trim() : null;
-    const source = body.source ? String(body.source).toLowerCase().trim() : "extension";
-    const requestedStatus: ApplicationStatus =
-      body.status === "applied" ? "applied" : "wishlist";
+    const rawBody = await request.json().catch(() => null);
+    if (!rawBody) {
+      return NextResponse.json(
+        { error: "Invalid JSON body." },
+        { status: 400, headers: CORS_HEADERS }
+      );
+    }
+
+    const parsed = clipJobSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid job payload." },
+        { status: 400, headers: CORS_HEADERS }
+      );
+    }
+
+    const {
+      title,
+      company,
+      location,
+      salary,
+      jobType,
+      description,
+      requirements,
+      sourceUrl,
+      source,
+      status,
+    } = parsed.data;
+    const requestedStatus: ApplicationStatus = status;
 
     // Fetch user profile with full context
     const profile = await prisma.profile.findUnique({
@@ -331,9 +409,10 @@ export async function POST(request: Request) {
     } else if (requestedStatus === "applied" && application.status === "wishlist") {
       // Upgrade from wishlist to applied if user checked "applied"
       const now = new Date();
-      let history: any[] = [];
+      let history: ClipHistoryEntry[] = [];
       try {
-        history = JSON.parse(application.statusHistory || "[]");
+        const parsedHistory = JSON.parse(application.statusHistory || "[]");
+        if (Array.isArray(parsedHistory)) history = parsedHistory;
       } catch {}
       history.push({
         from: "wishlist",
@@ -387,12 +466,12 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
-    console.error("Extension clip error:", error);
+    logger.error("Extension clip error", error, { route: "/api/extension/clip" });
     return NextResponse.json(
       { error: "Failed to save clipped job." },
       {
         status: 500,
-        headers: { "Access-Control-Allow-Origin": "*" },
+        headers: CORS_HEADERS,
       }
     );
   }
@@ -401,10 +480,6 @@ export async function POST(request: Request) {
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    },
+    headers: CORS_HEADERS,
   });
 }

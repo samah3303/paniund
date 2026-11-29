@@ -1,67 +1,90 @@
-import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
-import { prisma } from "@/lib/prisma";
 import { analyzeAtsScore } from "@/lib/ai-tools";
+import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { logger } from "@/lib/logger";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { sanitizePromptInput } from "@/lib/sanitize";
+import {
+  getResumeTextForAnalysis,
+  logResumeActivity,
+  updateProfileAtsAnalysis,
+} from "@/lib/db/resume";
 
 export async function POST(request: Request) {
+  const routeLogger = logger.child({ route: "/api/resume/analyze" });
+
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("Unauthorized", 401, "UNAUTHORIZED");
     }
 
-    const profile = await prisma.profile.findUnique({
-      where: { userId },
+    const rateLimitResult = await checkRateLimit(request, {
+      userId,
+      preset: "ai",
+      keyPrefix: "resume-analyze",
     });
-
-    if (!profile?.resumeText) {
-      return NextResponse.json(
-        { error: "No resume found. Please upload your resume first." },
-        { status: 404 },
+    if (!rateLimitResult.success) {
+      return apiError(
+        "Too many analysis requests. Please try again later.",
+        429,
+        "RATE_LIMIT_EXCEEDED",
+        undefined,
+        { headers: rateLimitHeaders(rateLimitResult) }
       );
     }
 
-    const analysis = await analyzeAtsScore(profile.resumeText);
+    const profile = await getResumeTextForAnalysis(userId);
+    if (!profile?.resumeText) {
+      return apiError(
+        "No resume found. Please upload your resume first.",
+        404,
+        "RESUME_NOT_FOUND"
+      );
+    }
 
-    // Update profile with analysis results
-    await prisma.profile.update({
-      where: { userId },
-      data: {
-        atsScore: analysis.overallScore,
-        atsBreakdown: JSON.stringify({
-          keywordScore: analysis.keywordScore,
-          formatScore: analysis.formatScore,
-          impactScore: analysis.impactScore,
-          quantificationScore: analysis.quantificationScore,
-          details: analysis.details,
-        }),
-        recommendations: JSON.stringify(analysis.recommendations),
-      },
-    });
+    const sanitizedResumeText = sanitizePromptInput(profile.resumeText, 8000);
+    const analysis = await analyzeAtsScore(sanitizedResumeText);
 
-    // Log activity
-    await prisma.activityLog.create({
-      data: {
-        userId,
-        action: "resume_analyzed",
-        details: `ATS score: ${analysis.overallScore}/100`,
-      },
-    });
-
-    return NextResponse.json({
+    await updateProfileAtsAnalysis(userId, {
       overallScore: analysis.overallScore,
-      keywordScore: analysis.keywordScore,
-      formatScore: analysis.formatScore,
-      impactScore: analysis.impactScore,
-      quantificationScore: analysis.quantificationScore,
-      details: analysis.details,
-      recommendations: analysis.recommendations,
+      atsBreakdown: JSON.stringify({
+        keywordScore: analysis.keywordScore,
+        formatScore: analysis.formatScore,
+        impactScore: analysis.impactScore,
+        quantificationScore: analysis.quantificationScore,
+        details: analysis.details,
+      }),
+      recommendations: JSON.stringify(analysis.recommendations),
     });
-  } catch (error) {
-    console.error("Resume analysis error:", error);
-    return NextResponse.json(
-      { error: "Failed to analyze resume" },
-      { status: 500 },
+
+    await logResumeActivity(
+      userId,
+      "resume_analyzed",
+      `ATS score: ${analysis.overallScore}/100`
     );
+
+    routeLogger.info("Resume ATS analysis completed", {
+      userId,
+      overallScore: analysis.overallScore,
+    });
+
+    return apiSuccess(
+      {
+        overallScore: analysis.overallScore,
+        keywordScore: analysis.keywordScore,
+        formatScore: analysis.formatScore,
+        impactScore: analysis.impactScore,
+        quantificationScore: analysis.quantificationScore,
+        details: analysis.details,
+        recommendations: analysis.recommendations,
+      },
+      200,
+      { headers: rateLimitHeaders(rateLimitResult) }
+    );
+  } catch (error) {
+    return handleApiError(error, "Failed to analyze resume", {
+      route: "/api/resume/analyze",
+    });
   }
 }

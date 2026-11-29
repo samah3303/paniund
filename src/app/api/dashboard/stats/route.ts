@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 import type { ApplicationStatus } from "@/types";
 
 export async function GET(request: Request) {
@@ -10,11 +11,19 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Fetch all application data in parallel
+    // Fetch all application data in parallel with targeted select (avoid large job description blobs)
     const [applications, profile, recentLogs] = await Promise.all([
       prisma.application.findMany({
         where: { userId },
-        include: { job: true },
+        select: {
+          status: true,
+          atsScore: true,
+          appliedAt: true,
+          createdAt: true,
+          job: {
+            select: { matchScore: true },
+          },
+        },
       }),
       prisma.profile.findUnique({
         where: { userId },
@@ -24,6 +33,12 @@ export async function GET(request: Request) {
         where: { userId },
         orderBy: { createdAt: "desc" },
         take: 10,
+        select: {
+          id: true,
+          action: true,
+          details: true,
+          createdAt: true,
+        },
       }),
     ]);
 
@@ -183,7 +198,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    console.error("Dashboard stats error:", error);
+    logger.error("Dashboard stats error", error, { route: "/api/dashboard/stats" });
     return NextResponse.json(
       { error: "Failed to fetch dashboard stats" },
       { status: 500 },

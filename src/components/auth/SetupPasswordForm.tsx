@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { AlertTriangle, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 
 export default function SetupPasswordForm() {
   const router = useRouter();
@@ -62,34 +63,24 @@ export default function SetupPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-transparent md:bg-white border-0 md:border md:border-nordic-border rounded-none md:rounded-[4px] shadow-none md:shadow-sm overflow-hidden flex-1 md:flex-initial flex flex-col justify-between">
+    <div className="w-full max-w-md bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-white/10 rounded-none md:rounded-2xl shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col justify-between">
       {/* Accent Bar (Desktop only) */}
-      <div className="hidden md:block h-1.5 bg-nordic-secondary w-full" />
+      <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
       <div className="py-2 md:p-8 flex-1 flex flex-col justify-between">
         <div className="mb-5 md:mb-6">
-          <h1 className="text-2xl font-bold text-nordic-text tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Create Password
           </h1>
-          <p className="text-xs sm:text-sm text-nordic-text-secondary mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Resume parsed successfully for{" "}
-            <span className="font-semibold text-nordic-text">{email || "candidate"}</span>. Set your account password to continue.
+            <span className="font-semibold text-slate-900 dark:text-slate-100">{email || "candidate"}</span>. Set your account password to continue.
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 border border-nordic-error bg-nordic-error/10 text-nordic-error p-3 rounded-xl md:rounded-[4px] text-xs font-semibold flex items-center gap-2">
-            <svg
-              className="w-4 h-4 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+          <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -97,62 +88,64 @@ export default function SetupPasswordForm() {
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                 Account Email
               </label>
-              <input
-                type="email"
-                disabled
-                value={email}
-                className="w-full h-12 md:h-11 px-4 bg-nordic-bg border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text font-medium opacity-90 cursor-not-allowed select-none"
-              />
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input
+                  type="email"
+                  disabled
+                  value={email}
+                  className="saas-input w-full h-12 md:h-11 pl-10 pr-4 bg-slate-50 dark:bg-slate-800/60 text-base md:text-sm font-medium opacity-80 cursor-not-allowed select-none"
+                />
+              </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                 Set Password (min. 6 characters)
               </label>
               <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full h-12 md:h-11 pl-4 pr-12 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input w-full h-12 md:h-11 pl-10 pr-12 text-base md:text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-1 top-1 bottom-1 w-10 flex items-center justify-center text-nordic-neutral hover:text-nordic-text tap-active cursor-pointer"
+                  className="absolute right-1 top-1 bottom-1 w-10 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
                 >
                   {showPassword ? (
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                    </svg>
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
                   ) : (
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
+                    <Eye className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                 Confirm Password
               </label>
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat password"
-                className="w-full h-12 md:h-11 px-4 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
-              />
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Repeat password"
+                  className="saas-input w-full h-12 md:h-11 pl-10 pr-4 text-base md:text-sm"
+                />
+              </div>
             </div>
           </div>
 
@@ -160,7 +153,7 @@ export default function SetupPasswordForm() {
             <button
               type="submit"
               disabled={loading}
-              className="nordic-btn-primary w-full h-12 md:h-11 rounded-xl md:rounded-[4px] text-sm font-bold tracking-wide cursor-pointer disabled:opacity-50 tap-active shadow-sm"
+              className="saas-btn-primary w-full h-12 md:h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
             >
               {loading ? "Setting up account..." : "Continue to Profile"}
             </button>
@@ -168,9 +161,12 @@ export default function SetupPasswordForm() {
         </form>
       </div>
 
-      <div className="border-t border-nordic-border bg-nordic-bg px-6 py-2.5 flex items-center justify-between text-xs text-nordic-neutral">
+      <div className="border-t border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>Step 1 of 2</span>
-        <span className="font-semibold text-nordic-primary">Account Security</span>
+        <span className="font-semibold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          Account Security
+        </span>
       </div>
     </div>
   );

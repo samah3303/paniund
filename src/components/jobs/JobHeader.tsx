@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ExternalLink, MapPin } from "lucide-react";
 import { JobListing } from "@/types";
 import { JobDetailTab } from "@/hooks/useJobDetail";
 
@@ -30,41 +31,45 @@ export default function JobHeader({
   setActiveTab,
 }: JobHeaderProps) {
   return (
-    <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8">
+    <div className="saas-card p-5 sm:p-8">
       {/* Top Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-nordic-neutral mb-3 sm:mb-4">
+      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3 sm:mb-4">
         <Link
           href="/dashboard/jobs"
-          className="hover:text-nordic-primary font-medium flex items-center gap-1 tap-active"
+          className="hover:text-cyan-600 dark:hover:text-cyan-400 font-medium inline-flex items-center gap-1 tap-active"
         >
-          ← Back to Jobs
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Back to Jobs</span>
         </Link>
         <span>/</span>
-        <span className="text-nordic-text font-semibold truncate max-w-[200px] sm:max-w-none">
+        <span className="text-slate-900 dark:text-slate-100 font-semibold truncate max-w-[200px] sm:max-w-none">
           {job.company || "Company"}
         </span>
       </div>
 
       {/* Main Header Info */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 border-b border-nordic-border pb-4 sm:pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 border-b border-slate-200/80 dark:border-white/10 pb-4 sm:pb-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-nordic-primary">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
               {job.company || "Company"}
             </span>
             {job.source && (
-              <span className="px-2 py-0.5 rounded-[2px] font-mono text-[10px] font-bold bg-nordic-text text-white">
+              <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold bg-slate-900 dark:bg-slate-800 text-white border border-slate-700">
                 {job.source.toUpperCase()}
               </span>
             )}
           </div>
-          <h1 className="text-xl sm:text-3xl font-bold text-nordic-text tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             {job.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-nordic-neutral pt-1">
-            <span>📍 {job.location || "Remote / Hybrid"}</span>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-cyan-500" aria-hidden="true" />
+              {job.location || "Remote / Hybrid"}
+            </span>
             <span>•</span>
-            <span className="font-mono text-nordic-text font-semibold">
+            <span className="font-mono text-slate-900 dark:text-slate-100 font-semibold">
               {job.salary || job.jobType}
             </span>
             {job.sourceUrl && (
@@ -74,9 +79,10 @@ export default function JobHeader({
                   href={job.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-nordic-primary hover:underline font-semibold flex items-center gap-1"
+                  className="text-cyan-600 dark:text-cyan-400 hover:underline font-semibold inline-flex items-center gap-1"
                 >
-                  View Original Post ↗
+                  <span>View Original Post</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </a>
               </>
             )}
@@ -85,34 +91,37 @@ export default function JobHeader({
 
         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full md:w-auto mt-2 md:mt-0">
           {isApplied ? (
-            <div className="flex items-center gap-2 px-3.5 py-2 bg-nordic-success/10 border border-nordic-success/30 rounded-xl sm:rounded-[4px] text-xs font-bold text-nordic-success">
-              <span>✓ Applied</span>
+            <div className="flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Applied</span>
               <Link
                 href="/dashboard/tracker"
-                className="underline text-[11px] hover:opacity-80 ml-1"
+                className="underline text-[11px] hover:opacity-80 ml-1 inline-flex items-center gap-0.5"
               >
-                Tracker ➔
+                <span>Tracker</span>
+                <ArrowRight className="w-3 h-3" aria-hidden="true" />
               </Link>
             </div>
           ) : (
             <button
               onClick={handleMarkApplied}
               disabled={markingApplied}
-              className="nordic-btn-primary h-11 px-4 sm:px-5 rounded-xl sm:rounded-[4px] text-xs font-bold uppercase tracking-wide cursor-pointer tap-active disabled:opacity-50"
+              className="saas-btn-primary h-11 px-4 sm:px-5 text-xs font-semibold uppercase tracking-wide cursor-pointer tap-active disabled:opacity-50"
             >
-              {markingApplied ? "Saving..." : "✓ Mark as Applied"}
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{markingApplied ? "Saving..." : "Mark as Applied"}</span>
             </button>
           )}
 
           {job.matchScore !== null && (
-            <div className="p-2 sm:p-3 bg-nordic-bg border border-nordic-border rounded-xl sm:rounded-[4px] text-center min-w-[85px] sm:min-w-[100px]">
-              <span className="text-[9px] sm:text-[10px] text-nordic-neutral font-bold uppercase block">
+            <div className="p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-center min-w-[85px] sm:min-w-[100px]">
+              <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase block">
                 Match Score
               </span>
-              <span className="text-xl sm:text-3xl font-bold font-mono text-nordic-primary leading-tight">
+              <span className="text-xl sm:text-3xl font-bold font-mono text-cyan-600 dark:text-cyan-400 leading-tight">
                 {job.matchScore}%
               </span>
-              <span className="text-[9px] sm:text-[10px] font-semibold text-nordic-success block">
+              <span className="text-[9px] sm:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 block">
                 {job.matchScore >= 75 ? "High Fit" : "Moderate Fit"}
               </span>
             </div>
@@ -120,7 +129,7 @@ export default function JobHeader({
         </div>
       </div>
 
-      {/* Tab Controls - Native Horizontal Segmented Pill Bar */}
+      {/* Tab Controls */}
       <div className="pt-3 sm:pt-4">
         <div
           role="tablist"
@@ -138,10 +147,10 @@ export default function JobHeader({
                 aria-selected={isActive}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`h-10 px-4 rounded-full sm:rounded-[4px] text-xs font-bold uppercase tracking-wide cursor-pointer transition-colors whitespace-nowrap shrink-0 tap-active ${
+                className={`h-10 px-4 rounded-xl text-xs font-semibold uppercase tracking-wide cursor-pointer transition-all whitespace-nowrap shrink-0 tap-active ${
                   isActive
-                    ? "bg-nordic-primary text-white shadow-xs"
-                    : "bg-white text-nordic-text-secondary border border-nordic-border hover:bg-nordic-bg"
+                    ? "bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] shadow-[0_2px_8px_rgba(6,182,212,0.3)]"
+                    : "bg-white dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-cyan-500/40 hover:text-cyan-600 dark:hover:text-cyan-400"
                 }`}
               >
                 {tab.label}

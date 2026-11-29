@@ -24,6 +24,14 @@ export async function PATCH(
       return apiError("Security policy: You cannot demote your own admin account.", 400);
     }
 
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existing) {
+      return apiError("Candidate profile not found.", 404);
+    }
+
     const updated = await prisma.user.update({
       where: { id },
       data: {
@@ -40,7 +48,10 @@ export async function PATCH(
 
     return apiSuccess(updated);
   } catch (error) {
-    return handleApiError(error, "Failed to update user");
+    return handleApiError(error, "Failed to update user", {
+      route: "/api/admin/users/[id]",
+      userId: admin.user.id,
+    });
   }
 }
 

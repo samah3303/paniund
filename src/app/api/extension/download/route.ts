@@ -2,9 +2,19 @@ import { NextResponse } from "next/server";
 import JSZip from "jszip";
 import fs from "fs";
 import path from "path";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const rl = await checkRateLimit(request, { preset: "api", keyPrefix: "extension-download" });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: "Too many download requests. Please try again later." },
+        { status: 429, headers: rateLimitHeaders(rl) }
+      );
+    }
+
     const extDir = path.resolve(process.cwd(), "extension");
     if (!fs.existsSync(extDir)) {
       return NextResponse.json({ error: "Extension files not found." }, { status: 404 });
@@ -44,7 +54,9 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error("Extension download packaging error:", error);
+    logger.error("Extension download packaging error", error, {
+      route: "/api/extension/download",
+    });
     return NextResponse.json({ error: "Failed to package extension" }, { status: 500 });
   }
 }

@@ -87,7 +87,7 @@ export default function ProfilePage() {
         aria-label="Loading candidate profile"
       >
         {/* Banner Skeleton */}
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="nordic-card rounded-2xl sm:rounded-xl p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <Skeleton className="w-16 h-16 rounded-full" />
             <div className="space-y-2">
@@ -96,7 +96,7 @@ export default function ProfilePage() {
               <Skeleton className="h-4 w-64 rounded-[2px]" />
             </div>
           </div>
-          <Skeleton className="h-11 w-36 rounded-[4px]" />
+          <Skeleton className="h-11 w-36 rounded-xl" />
         </div>
 
         {/* Section Cards Skeleton */}
@@ -126,7 +126,7 @@ export default function ProfilePage() {
       <AccountSection />
 
       {/* Main Form Card */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8">
+      <div className="nordic-card rounded-2xl sm:rounded-xl p-4.5 sm:p-8">
         <form onSubmit={handleSave} className="space-y-6" noValidate>
           {/* Identity, Target Roles, Links, and Summary */}
           <PersonalInfoSection
@@ -215,7 +215,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Mobile Sticky Save Bar */}
-          <div className="md:hidden fixed bottom-[calc(56px+max(8px,env(safe-area-inset-bottom,8px)))] left-0 right-0 p-3 bg-white/95 backdrop-blur-xl border-t border-nordic-border/80 z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+          <div className="md:hidden fixed bottom-[calc(56px+max(8px,env(safe-area-inset-bottom,8px)))] left-0 right-0 p-3 bg-white dark:bg-slate-900/95 backdrop-blur-xl border-t border-nordic-border/80 z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
             <button
               type="submit"
               disabled={saving}

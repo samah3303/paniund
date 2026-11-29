@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin";
+import { logger } from "@/lib/logger";
+
+const adminUsersQuerySchema = z.object({
+  q: z.string().trim().max(100).default(""),
+  role: z.enum(["all", "admin", "user"]).default("all"),
+});
 
 export async function GET(req: NextRequest) {
   const admin = await getAdminSession();
@@ -10,23 +17,38 @@ export async function GET(req: NextRequest) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const q = (searchParams.get("q") || "").trim().toLowerCase();
-    const roleFilter = searchParams.get("role") || "all";
+    const parsedQuery = adminUsersQuerySchema.safeParse({
+      q: searchParams.get("q") || undefined,
+      role: searchParams.get("role") || undefined,
+    });
+
+    if (!parsedQuery.success) {
+      return NextResponse.json(
+        { error: parsedQuery.error.issues[0]?.message || "Invalid query parameters" },
+        { status: 400 }
+      );
+    }
+
+    const q = parsedQuery.data.q.toLowerCase();
+    const roleFilter = parsedQuery.data.role;
 
     const users = await prisma.user.findMany({
+      where: roleFilter !== "all" ? { role: roleFilter } : undefined,
       orderBy: { createdAt: "desc" },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
         profile: {
           select: {
             phone: true,
             location: true,
             targetRoles: true,
-            jobType: true,
             skills: true,
             atsScore: true,
             resumeFileName: true,
-            preferences: true,
-            createdAt: true,
           },
         },
         _count: {
@@ -41,7 +63,6 @@ export async function GET(req: NextRequest) {
 
     const filtered = users
       .filter((u) => {
-        if (roleFilter !== "all" && u.role !== roleFilter) return false;
         if (!q) return true;
 
         const nameMatch = (u.name || "").toLowerCase().includes(q);
@@ -87,7 +108,10 @@ export async function GET(req: NextRequest) {
       users: filtered,
     });
   } catch (error) {
-    console.error("Admin users error:", error);
+    logger.error("Admin users error", error, {
+      route: "/api/admin/users",
+      userId: admin.user.id,
+    });
     return NextResponse.json({ error: "Failed to load candidates" }, { status: 500 });
   }
 }

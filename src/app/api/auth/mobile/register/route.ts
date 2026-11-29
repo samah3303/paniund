@@ -5,6 +5,8 @@ import { signJwt } from "@/lib/jwt";
 import { registerSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
 import { CORS_HEADERS } from "@/lib/api-auth";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 
 export async function OPTIONS() {
   return new NextResponse(null, {
@@ -15,19 +17,33 @@ export async function OPTIONS() {
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit(request, { preset: "auth", keyPrefix: "mobile-register" });
+    if (!rl.success) {
+      return apiError(
+        "Too many registration attempts. Please try again later.",
+        429,
+        "RATE_LIMITED",
+        undefined,
+        { headers: { ...CORS_HEADERS, ...rateLimitHeaders(rl) } }
+      );
+    }
+
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {
-      return apiError("Invalid JSON body", 400);
+      return apiError("Invalid JSON body", 400, undefined, undefined, { headers: CORS_HEADERS });
     }
 
     const { email, password, name } = registerSchema.parse(rawBody);
 
     const existing = await prisma.user.findUnique({
       where: { email },
+      select: { id: true },
     });
 
     if (existing) {
-      return apiError("An account with this email already exists", 409);
+      return apiError("An account with this email already exists", 409, undefined, undefined, {
+        headers: CORS_HEADERS,
+      });
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
@@ -59,7 +75,11 @@ export async function POST(request: Request) {
         },
       });
     } catch (logErr) {
-      console.warn("Failed to create activity log for mobile register:", logErr);
+      logger.warn("Failed to create activity log for mobile register", {
+        route: "/api/auth/mobile/register",
+        userId: user.id,
+        error: logErr instanceof Error ? logErr.message : String(logErr),
+      });
     }
 
     const token = signJwt({
@@ -82,6 +102,8 @@ export async function POST(request: Request) {
       { headers: CORS_HEADERS }
     );
   } catch (error) {
-    return handleApiError(error, "Failed to create account");
+    return handleApiError(error, "Failed to create account", {
+      route: "/api/auth/mobile/register",
+    });
   }
 }

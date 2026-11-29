@@ -233,8 +233,8 @@ export const parseUrlSchema = z.object({
     .string()
     .min(1, "URL is required")
     .max(1500, "URL is too long")
-    .refine((u) => u.startsWith("http://") || u.startsWith("https://"), {
-      message: "URL must begin with http:// or https://",
+    .refine((u) => sanitizeUrl(u) !== null, {
+      message: "URL must be a valid http:// or https:// URL",
     }),
 });
 
@@ -299,14 +299,19 @@ export const generateResumeUpdatesSchema = z.object({
 
 export const generateFollowupSchema = z.object({
   jobId: z.string().min(1, "Job ID is required").max(100),
-  context: z.string().max(200).optional().default("following up on application"),
+  context: z
+    .string()
+    .max(200)
+    .optional()
+    .default("following up on application")
+    .transform(sanitizeText),
   tone: toneEnum.optional().default("professional"),
 });
 
 export const generateLinkedInSchema = z.object({
   jobId: z.string().min(1, "Job ID is required").max(100),
-  type: z.string().max(100).optional(),
-  messageType: z.string().max(100).optional(),
+  type: z.string().max(100).optional().transform((v) => (v ? sanitizeText(v) : undefined)),
+  messageType: z.string().max(100).optional().transform((v) => (v ? sanitizeText(v) : undefined)),
   tone: toneEnum.optional().default("professional"),
 });
 

@@ -4,12 +4,13 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import SessionProvider from "@/components/SessionProvider";
-import Link from "next/link";
+import { ArrowRight, Loader2, Plus, Target, X } from "lucide-react";
 import Logo from "@/components/Logo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 function CompleteProfileContent() {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { status } = useSession();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -95,9 +96,9 @@ function CompleteProfileContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-nordic-bg text-sm font-semibold text-nordic-text-secondary">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090D16] text-sm font-semibold text-slate-600 dark:text-slate-400">
         <div className="flex items-center gap-3">
-          <div className="w-5 h-5 border-2 border-nordic-primary border-t-transparent rounded-full animate-spin" />
+          <Loader2 className="w-5 h-5 text-cyan-500 animate-spin" aria-hidden="true" />
           <span>Loading Career Target Profile...</span>
         </div>
       </div>
@@ -105,28 +106,29 @@ function CompleteProfileContent() {
   }
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden [-webkit-overflow-scrolling:touch] bg-white md:bg-nordic-bg md:min-h-screen md:h-auto flex flex-col items-center justify-between md:justify-center px-4 sm:px-8 md:px-4 py-4 md:py-12 selection:bg-nordic-secondary selection:text-nordic-text pt-[max(16px,env(safe-area-inset-top,16px))] pb-28 md:pb-12">
+    <div className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden [-webkit-overflow-scrolling:touch] bg-white dark:bg-[#090D16] md:bg-slate-50 md:dark:bg-[#090D16] md:min-h-screen md:h-auto flex flex-col items-center justify-between md:justify-center px-4 sm:px-8 md:px-4 py-4 md:py-12 pt-[max(16px,env(safe-area-inset-top,16px))] pb-28 md:pb-12 transition-colors duration-200">
       {/* Brand Header */}
       <div className="w-full max-w-2xl flex items-center justify-between mb-4 md:mb-8">
-        <Logo size="md" theme="on-light" subtitle="Career Target Configuration" />
+        <Logo size="md" theme="auto" subtitle="Career Target Configuration" />
+        <ThemeToggle size="sm" />
       </div>
 
-      <div className="w-full max-w-2xl bg-transparent md:bg-white border-0 md:border md:border-nordic-border rounded-none md:rounded-[4px] shadow-none md:shadow-sm overflow-hidden flex-1 md:flex-initial flex flex-col">
+      <div className="w-full max-w-2xl bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-white/10 rounded-none md:rounded-2xl shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col">
         {/* Accent Bar (Desktop only) */}
-        <div className="hidden md:block h-1.5 bg-nordic-primary w-full" />
+        <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
         <div className="py-2 md:p-8 flex-1">
           <div className="mb-5 md:mb-6">
-            <h1 className="text-2xl font-bold text-nordic-text tracking-tight">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
               Calibrate Career Targets
             </h1>
-            <p className="text-xs sm:text-sm text-nordic-text-secondary mt-1">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
               These preferences configure the ATS matching engine and keyword alignment metrics.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 border border-nordic-error bg-nordic-error/10 text-nordic-error p-3.5 rounded-xl md:rounded-[4px] text-xs font-semibold">
+            <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-xl text-xs font-semibold">
               {error}
             </div>
           )}
@@ -134,7 +136,7 @@ function CompleteProfileContent() {
           <form id="onboarding-form" onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Primary Target Role
                 </label>
                 <input
@@ -143,12 +145,12 @@ function CompleteProfileContent() {
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
                   placeholder="e.g. Lead Software Engineer"
-                  className="w-full h-12 md:h-11 px-4 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Target Industry
                 </label>
                 <input
@@ -156,20 +158,20 @@ function CompleteProfileContent() {
                   value={targetIndustry}
                   onChange={(e) => setTargetIndustry(e.target.value)}
                   placeholder="e.g. Cloud Computing / SaaS"
-                  className="w-full h-12 md:h-11 px-4 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Company Tier
                 </label>
                 <select
                   value={targetCompanyTier}
                   onChange={(e) => setTargetCompanyTier(e.target.value)}
-                  className="w-full h-12 md:h-11 px-3 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input w-full h-12 md:h-11 px-3 text-base md:text-sm"
                 >
                   <option value="Tier 1 Tech">Tier 1 Tech / FAANG</option>
                   <option value="Unicorn / High-Growth">High-Growth Unicorn</option>
@@ -179,7 +181,7 @@ function CompleteProfileContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Min Comp ($ / yr)
                 </label>
                 <input
@@ -187,12 +189,12 @@ function CompleteProfileContent() {
                   value={minSalary}
                   onChange={(e) => setMinSalary(e.target.value)}
                   placeholder="140000"
-                  className="w-full h-12 md:h-11 px-4 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm font-mono text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                   Max Comp ($ / yr)
                 </label>
                 <input
@@ -200,15 +202,15 @@ function CompleteProfileContent() {
                   value={maxSalary}
                   onChange={(e) => setMaxSalary(e.target.value)}
                   placeholder="220000"
-                  className="w-full h-12 md:h-11 px-4 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm font-mono text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm font-mono"
                 />
               </div>
             </div>
 
             {/* Core Competency Chips */}
             <div>
-              <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
-                Core ATS Keywords & Skills
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+                Core ATS Keywords &amp; Skills
               </label>
               <div className="flex gap-2 mb-3">
                 <input
@@ -222,35 +224,37 @@ function CompleteProfileContent() {
                     }
                   }}
                   placeholder="Add skill (e.g. Next.js, Docker)"
-                  className="flex-1 h-12 md:h-11 px-4 bg-white border border-nordic-border rounded-xl md:rounded-[4px] text-base md:text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15 transition-all"
+                  className="saas-input flex-1 h-12 md:h-11 px-4 text-base md:text-sm"
                 />
                 <button
                   type="button"
                   onClick={addSkill}
-                  className="nordic-btn-yellow h-12 md:h-11 px-4 rounded-xl md:rounded-[4px] text-xs font-bold uppercase tracking-wide cursor-pointer tap-active shrink-0"
+                  className="saas-btn-secondary h-12 md:h-11 px-4 text-xs font-semibold uppercase tracking-wide cursor-pointer tap-active shrink-0"
                 >
-                  Add Skill
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add Skill</span>
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2 min-h-12 border border-nordic-border p-3 rounded-xl md:rounded-[4px] bg-nordic-bg">
+              <div className="flex flex-wrap gap-2 min-h-12 border border-slate-200 dark:border-white/10 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60">
                 {skills.length === 0 ? (
-                  <span className="text-xs text-nordic-neutral self-center">
+                  <span className="text-xs text-slate-400 dark:text-slate-500 self-center">
                     No custom keywords added yet. Type a skill above and press Enter.
                   </span>
                 ) : (
                   skills.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-nordic-border text-xs font-semibold rounded-[4px] text-nordic-text shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-semibold rounded-lg text-slate-800 dark:text-slate-200 shadow-2xs"
                     >
                       {skill}
                       <button
                         type="button"
                         onClick={() => removeSkill(skill)}
-                        className="text-nordic-neutral hover:text-nordic-error font-bold cursor-pointer ml-1 p-1"
+                        aria-label={`Remove ${skill}`}
+                        className="text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 cursor-pointer ml-0.5 p-0.5 transition-colors"
                       >
-                        ×
+                        <X className="w-3 h-3" aria-hidden="true" />
                       </button>
                     </span>
                   ))
@@ -262,28 +266,33 @@ function CompleteProfileContent() {
             <button
               type="submit"
               disabled={saving}
-              className="hidden md:inline-flex nordic-btn-primary w-full h-11 text-sm font-bold tracking-wide mt-2 cursor-pointer disabled:opacity-50"
+              className="hidden md:inline-flex saas-btn-primary w-full h-11 text-sm font-semibold tracking-wide mt-2 cursor-pointer disabled:opacity-50"
             >
-              {saving ? "Saving preferences..." : "Launch Application Workspace"}
+              <span>{saving ? "Saving preferences..." : "Launch Application Workspace"}</span>
+              {!saving && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
             </button>
           </form>
         </div>
 
-        <div className="border-t border-nordic-border bg-nordic-bg px-6 py-2.5 flex items-center justify-between text-xs text-nordic-neutral">
+        <div className="border-t border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span>Step 2 of 2</span>
-          <span className="font-semibold text-nordic-primary">Calibration</span>
+          <span className="font-semibold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5" aria-hidden="true" />
+            Calibration
+          </span>
         </div>
       </div>
 
       {/* Mobile Sticky Save Action Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-nordic-border z-40 pb-[max(12px,env(safe-area-inset-bottom,12px))] shadow-lg">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10 z-40 pb-[max(12px,env(safe-area-inset-bottom,12px))] shadow-lg">
         <button
           type="submit"
           form="onboarding-form"
           disabled={saving}
-          className="nordic-btn-primary w-full h-12 rounded-xl text-sm font-bold tracking-wide cursor-pointer disabled:opacity-50 tap-active shadow-md"
+          className="saas-btn-primary w-full h-12 rounded-xl text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
         >
-          {saving ? "Saving preferences..." : "Launch Application Workspace →"}
+          <span>{saving ? "Saving preferences..." : "Launch Application Workspace"}</span>
+          {!saving && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
         </button>
       </div>
     </div>

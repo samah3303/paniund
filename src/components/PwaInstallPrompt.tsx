@@ -13,12 +13,15 @@ export default function PwaInstallPrompt() {
   const [isDismissed, setIsDismissed] = useState(true);
 
   useEffect(() => {
+    let active = true;
     // Check if dismissed previously within the last 7 days
     const dismissedTime = localStorage.getItem("paniund_pwa_dismissed");
     if (dismissedTime && Date.now() - parseInt(dismissedTime, 10) < 7 * 24 * 60 * 60 * 1000) {
       return;
     }
-    setIsDismissed(false);
+    Promise.resolve().then(() => {
+      if (active) setIsDismissed(false);
+    });
 
     const handler = (e: Event) => {
       e.preventDefault();
@@ -26,16 +29,18 @@ export default function PwaInstallPrompt() {
       setShowPrompt(true);
     };
 
-    window.addEventListener("beforeinstallprompt", handler);
-
-    // If installed already, hide prompt
-    window.addEventListener("appinstalled", () => {
+    const installedHandler = () => {
       setShowPrompt(false);
       setDeferredPrompt(null);
-    });
+    };
+
+    window.addEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", installedHandler);
 
     return () => {
+      active = false;
       window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", installedHandler);
     };
   }, []);
 

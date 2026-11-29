@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { JobListing, JobPreferences } from "@/types";
+import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
 
 export interface AiJobItem {
   title: string;
@@ -38,8 +40,14 @@ export function AiJobSearchModal({
   onJobSaved,
   onShowToast,
 }: AiJobSearchModalProps) {
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiLocation, setAiLocation] = useState("");
+  const [promptDraft, setAiPrompt] = useState<string | null>(null);
+  const [locationDraft, setAiLocation] = useState<string | null>(null);
+  const aiPrompt = promptDraft ?? (profileSummary?.role || "");
+  const aiLocation =
+    locationDraft ??
+    (profileSummary?.preferences?.locations?.[0] ||
+      profileSummary?.location ||
+      "Remote");
   const [aiSearching, setAiSearching] = useState(false);
   const [aiSearchError, setAiSearchError] = useState("");
   const [aiJobs, setAiJobs] = useState<AiJobItem[]>([]);
@@ -47,15 +55,6 @@ export function AiJobSearchModal({
   const [savingAiIndex, setSavingAiIndex] = useState<number | null>(null);
   const [savingAll, setSavingAll] = useState(false);
   const [savedAiIndices, setSavedAiIndices] = useState<Set<number>>(new Set());
-
-  // Initialize defaults from profile summary if not set
-  React.useEffect(() => {
-    if (profileSummary && !aiPrompt) {
-      setAiPrompt(profileSummary.role || "");
-      const prefLoc = profileSummary.preferences?.locations?.[0];
-      setAiLocation(prefLoc || profileSummary.location || "Remote");
-    }
-  }, [profileSummary, aiPrompt]);
 
   const handleRunAiSearch = async () => {
     if (!aiPrompt.trim()) {
@@ -80,10 +79,11 @@ export function AiJobSearchModal({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to search jobs with AI");
+        throw new Error(getApiErrorMessage(data, "Failed to search jobs with AI"));
       }
 
-      const data = await res.json();
+      const rawJson = await res.json();
+      const data = unwrapApiData<{ jobs?: AiJobItem[] }>(rawJson);
       const results: AiJobItem[] = data.jobs || [];
       setAiJobs(results);
 
@@ -199,7 +199,7 @@ export function AiJobSearchModal({
     >
       <div className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6">
         {/* Platforms Covered & Profile Summary Banner */}
-        <div className="border border-nordic-border p-4 bg-nordic-bg rounded-[4px] space-y-3">
+        <div className="border border-nordic-border p-4 bg-nordic-bg rounded-xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
               <span className="font-bold text-nordic-text uppercase tracking-wide">
@@ -224,7 +224,7 @@ export function AiJobSearchModal({
                     key={plat.id}
                     className={`px-2.5 py-0.5 rounded-[3px] border font-bold text-xs flex items-center gap-1.5 shadow-2xs ${
                       isActive
-                        ? "bg-white border-nordic-border text-nordic-text"
+                        ? "bg-white dark:bg-slate-900 border-nordic-border text-nordic-text"
                         : "bg-nordic-border/40 border-transparent text-[#999] line-through"
                     }`}
                   >
@@ -247,17 +247,17 @@ export function AiJobSearchModal({
                 <span className="font-semibold text-nordic-text">
                   Profile Context:
                 </span>
-                <span className="px-2 py-0.5 bg-white border border-nordic-border rounded-[3px] font-mono text-nordic-primary font-bold">
+                <span className="px-2 py-0.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-[3px] font-mono text-nordic-primary font-bold">
                   {profileSummary.role}
                 </span>
                 {profileSummary.preferences?.workModes &&
                   profileSummary.preferences.workModes.length > 0 && (
-                    <span className="px-2 py-0.5 bg-white border border-nordic-border rounded-[3px] text-nordic-text font-medium">
+                    <span className="px-2 py-0.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-[3px] text-nordic-text font-medium">
                       💼 {profileSummary.preferences.workModes.join(", ")}
                     </span>
                   )}
                 {profileSummary.preferences?.minSalary && (
-                  <span className="px-2 py-0.5 bg-white border border-nordic-border rounded-[3px] text-nordic-success font-bold">
+                  <span className="px-2 py-0.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-[3px] text-nordic-success font-bold">
                     💰 Min {profileSummary.preferences.minSalary}
                   </span>
                 )}
@@ -283,7 +283,7 @@ export function AiJobSearchModal({
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
               placeholder="e.g. Senior Full Stack Engineer (React, Node.js)"
-              className="w-full h-11 px-3.5 bg-white border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="w-full h-11 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
             />
           </div>
 
@@ -303,7 +303,7 @@ export function AiJobSearchModal({
               value={aiLocation}
               onChange={(e) => setAiLocation(e.target.value)}
               placeholder="e.g. London, UK / New York, NY / Remote"
-              className="w-full h-11 px-3.5 bg-white border border-nordic-border rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="w-full h-11 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
             />
           </div>
         </div>
@@ -323,9 +323,7 @@ export function AiJobSearchModal({
               </>
             ) : (
               <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <Search className="w-4 h-4" aria-hidden="true" />
                 <span>Search Live Jobs</span>
               </>
             )}
@@ -353,7 +351,7 @@ export function AiJobSearchModal({
         </div>
 
         {aiSearchError && (
-          <div className="p-3 bg-nordic-error/10 text-nordic-error border border-nordic-error rounded-[4px] text-xs font-semibold">
+          <div className="p-3 bg-nordic-error/10 text-nordic-error border border-nordic-error rounded-xl text-xs font-semibold">
             {aiSearchError}
           </div>
         )}
@@ -362,7 +360,7 @@ export function AiJobSearchModal({
         {aiSearching && (
           <div className="space-y-4 pt-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-32 border border-nordic-border bg-white rounded-[4px] animate-pulse" />
+              <div key={i} className="h-32 border border-nordic-border bg-white dark:bg-slate-900 rounded-xl animate-pulse" />
             ))}
           </div>
         )}
@@ -391,7 +389,7 @@ export function AiJobSearchModal({
                 return (
                   <div
                     key={idx}
-                    className="border border-nordic-border rounded-[4px] p-5 bg-white hover:border-nordic-primary transition-all flex flex-col justify-between gap-4"
+                    className="border border-nordic-border rounded-xl p-5 bg-white dark:bg-slate-900 hover:border-nordic-primary transition-all flex flex-col justify-between gap-4"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-2">
@@ -445,7 +443,7 @@ export function AiJobSearchModal({
                         type="button"
                         onClick={() => handleSaveAiJob(j, idx)}
                         disabled={isSaved || isSaving}
-                        className={`h-9 px-4 rounded-[4px] text-xs font-bold transition-all cursor-pointer ${
+                        className={`h-9 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                           isSaved
                             ? "bg-nordic-success text-white cursor-default"
                             : "nordic-btn-yellow"
@@ -466,7 +464,7 @@ export function AiJobSearchModal({
         )}
 
         {!aiSearching && hasSearched && aiJobs.length === 0 && (
-          <div className="border border-nordic-border p-6 rounded-[4px] bg-white text-center space-y-4">
+          <div className="border border-nordic-border p-6 rounded-xl bg-white dark:bg-slate-900 text-center space-y-4">
             <div className="w-12 h-12 mx-auto rounded-full bg-nordic-bg border border-nordic-border flex items-center justify-center text-xl text-nordic-neutral">
               🔍
             </div>
@@ -486,7 +484,7 @@ export function AiJobSearchModal({
                 href={`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(aiPrompt.trim() || profileSummary?.role || "Software Engineer")}${aiLocation.trim() ? `&location=${encodeURIComponent(aiLocation.trim())}` : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 border border-nordic-border hover:border-[#0077B5] hover:bg-[#0077B5]/5 rounded-[4px] flex items-center justify-between group transition-all"
+                className="p-3 border border-nordic-border hover:border-[#0077B5] hover:bg-[#0077B5]/5 rounded-xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 rounded-[3px] bg-[#0077B5] text-white flex items-center justify-center text-xs font-bold font-mono">
@@ -509,7 +507,7 @@ export function AiJobSearchModal({
                 href={`https://www.indeed.com/jobs?q=${encodeURIComponent(aiPrompt.trim() || profileSummary?.role || "Software Engineer")}${aiLocation.trim() ? `&l=${encodeURIComponent(aiLocation.trim())}` : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 border border-nordic-border hover:border-nordic-primary hover:bg-nordic-primary/5 rounded-[4px] flex items-center justify-between group transition-all"
+                className="p-3 border border-nordic-border hover:border-nordic-primary hover:bg-nordic-primary/5 rounded-xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 rounded-[3px] bg-nordic-primary text-white flex items-center justify-center text-xs font-bold font-mono">
@@ -532,7 +530,7 @@ export function AiJobSearchModal({
                 href={`https://www.naukrigulf.com/jobs?keyword=${encodeURIComponent(aiPrompt.trim() || profileSummary?.role || "Software Engineer")}${aiLocation.trim() ? `&location=${encodeURIComponent(aiLocation.trim())}` : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 border border-nordic-border hover:border-nordic-success hover:bg-nordic-success/5 rounded-[4px] flex items-center justify-between group transition-all"
+                className="p-3 border border-nordic-border hover:border-nordic-success hover:bg-nordic-success/5 rounded-xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 rounded-[3px] bg-nordic-success text-white flex items-center justify-center text-xs font-bold font-mono">
@@ -555,7 +553,7 @@ export function AiJobSearchModal({
                 href={`https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${encodeURIComponent(aiPrompt.trim() || profileSummary?.role || "Software Engineer")}${aiLocation.trim() ? `&locKeyword=${encodeURIComponent(aiLocation.trim())}` : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 border border-nordic-border hover:border-[#0C7844] hover:bg-[#0C7844]/5 rounded-[4px] flex items-center justify-between group transition-all"
+                className="p-3 border border-nordic-border hover:border-[#0C7844] hover:bg-[#0C7844]/5 rounded-xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 rounded-[3px] bg-[#0C7844] text-white flex items-center justify-center text-xs font-bold font-mono">
@@ -578,7 +576,7 @@ export function AiJobSearchModal({
                 href={`https://www.bayt.com/en/international/jobs/?keyword=${encodeURIComponent(aiPrompt.trim() || profileSummary?.role || "Software Engineer")}${aiLocation.trim() ? `&location=${encodeURIComponent(aiLocation.trim())}` : ""}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="sm:col-span-2 p-3 border border-nordic-border hover:border-[#0077D6] hover:bg-[#0077D6]/5 rounded-[4px] flex items-center justify-between group transition-all"
+                className="sm:col-span-2 p-3 border border-nordic-border hover:border-[#0077D6] hover:bg-[#0077D6]/5 rounded-xl flex items-center justify-between group transition-all"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 rounded-[3px] bg-[#0077D6] text-white flex items-center justify-center text-xs font-bold font-mono">
@@ -600,7 +598,7 @@ export function AiJobSearchModal({
         )}
 
         {!aiSearching && !hasSearched && aiJobs.length === 0 && (
-          <div className="border border-dashed border-nordic-border p-8 text-center rounded-[4px] bg-nordic-bg text-xs text-nordic-neutral">
+          <div className="border border-dashed border-nordic-border p-8 text-center rounded-xl bg-nordic-bg text-xs text-nordic-neutral">
             <p className="font-bold text-nordic-text text-sm mb-1">
               Ready to discover matching jobs
             </p>

@@ -20,13 +20,20 @@ export function DensityProvider({ children }: { children: React.ReactNode }) {
   const [density, setDensityState] = useState<DensityMode>("standard");
 
   useEffect(() => {
-    const saved = localStorage.getItem("flip7_density") as DensityMode | null;
-    if (saved === "standard" || saved === "compact") {
-      setDensityState(saved);
-      document.documentElement.setAttribute("data-density", saved);
-    } else {
-      document.documentElement.setAttribute("data-density", "standard");
-    }
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const saved = localStorage.getItem("flip7_density") as DensityMode | null;
+      if (saved === "standard" || saved === "compact") {
+        setDensityState(saved);
+        document.documentElement.setAttribute("data-density", saved);
+      } else {
+        document.documentElement.setAttribute("data-density", "standard");
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const setDensity = (mode: DensityMode) => {

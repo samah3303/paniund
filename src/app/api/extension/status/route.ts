@@ -1,40 +1,13 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getAuthenticatedUser, CORS_HEADERS } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 export async function GET(request: Request) {
   try {
-    // 1. Check Bearer Token in Authorization header
-    const authHeader = request.headers.get("authorization");
-    let userId: string | null = null;
-    let userEmail: string | null = null;
-    let userName: string | null = null;
+    const authUser = await getAuthenticatedUser(request);
 
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      const token = authHeader.replace("Bearer ", "").trim();
-      const user = await prisma.user.findUnique({
-        where: { apiToken: token },
-        select: { id: true, email: true, name: true },
-      });
-      if (user) {
-        userId = user.id;
-        userEmail = user.email;
-        userName = user.name;
-      }
-    }
-
-    // 2. Check Session cookie fallback
-    if (!userId) {
-      const session = await getServerSession(authOptions);
-      if (session?.user && (session.user as { id: string }).id) {
-        userId = (session.user as { id: string }).id;
-        userEmail = session.user.email || null;
-        userName = session.user.name || null;
-      }
-    }
-
-    if (!userId) {
+    if (!authUser) {
       return NextResponse.json(
         {
           authenticated: false,
@@ -42,43 +15,35 @@ export async function GET(request: Request) {
         },
         {
           status: 401,
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods": "GET, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization",
-          },
+          headers: CORS_HEADERS,
         }
       );
     }
 
     // Get count of tracked jobs
     const jobCount = await prisma.job.count({
-      where: { userId },
+      where: { userId: authUser.id },
     });
 
     return NextResponse.json(
       {
         authenticated: true,
         user: {
-          id: userId,
-          email: userEmail,
-          name: userName,
+          id: authUser.id,
+          email: authUser.email || null,
+          name: authUser.name || null,
         },
         jobCount,
       },
       {
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization",
-        },
+        headers: CORS_HEADERS,
       }
     );
   } catch (error) {
-    console.error("Extension status error:", error);
+    logger.error("Extension status error", error, { route: "/api/extension/status" });
     return NextResponse.json(
       { authenticated: false, error: "Server error" },
-      { status: 500 }
+      { status: 500, headers: CORS_HEADERS }
     );
   }
 }
@@ -86,10 +51,6 @@ export async function GET(request: Request) {
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    },
+    headers: CORS_HEADERS,
   });
 }

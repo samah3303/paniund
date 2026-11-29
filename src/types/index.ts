@@ -82,7 +82,7 @@ export interface JobListing {
     appliedAt: string | null;
     createdAt?: string;
     coverLetter?: string | null;
-    resumeUpdates?: any;
+    resumeUpdates?: string | Record<string, unknown> | null;
   }>;
   generatedContents?: Array<{
     type: string;

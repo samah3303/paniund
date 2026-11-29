@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { updateJobSchema, patchBookmarkSchema } from "@/lib/validations";
@@ -19,6 +20,7 @@ export async function GET(
         where: { id },
         include: {
           applications: {
+            where: { userId },
             orderBy: { createdAt: "desc" },
           },
         },
@@ -39,7 +41,9 @@ export async function GET(
       generatedContents,
     });
   } catch (error) {
-    return handleApiError(error, "Failed to fetch job");
+    return handleApiError(error, "Failed to fetch job", {
+      route: "/api/jobs/[id]",
+    });
   }
 }
 
@@ -54,15 +58,21 @@ export async function PUT(
     }
     const { id } = await params;
 
-    const existing = await prisma.job.findUnique({ where: { id } });
+    const existing = await prisma.job.findUnique({
+      where: { id },
+      select: { id: true, userId: true },
+    });
     if (!existing || existing.userId !== userId) {
       return apiError("Job not found", 404);
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body) {
+      return apiError("Invalid JSON body", 400);
+    }
     const validatedData = updateJobSchema.parse(body);
 
-    const updateData: Record<string, unknown> = {};
+    const updateData: Prisma.JobUpdateInput = {};
     if (validatedData.title !== undefined) updateData.title = validatedData.title;
     if (validatedData.company !== undefined) updateData.company = validatedData.company;
     if (validatedData.location !== undefined) updateData.location = validatedData.location;
@@ -81,7 +91,9 @@ export async function PUT(
 
     return apiSuccess(job);
   } catch (error) {
-    return handleApiError(error, "Failed to update job");
+    return handleApiError(error, "Failed to update job", {
+      route: "/api/jobs/[id]",
+    });
   }
 }
 
@@ -96,12 +108,18 @@ export async function PATCH(
     }
     const { id } = await params;
 
-    const existing = await prisma.job.findUnique({ where: { id } });
+    const existing = await prisma.job.findUnique({
+      where: { id },
+      select: { id: true, userId: true },
+    });
     if (!existing || existing.userId !== userId) {
       return apiError("Job not found", 404);
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body) {
+      return apiError("Invalid JSON body", 400);
+    }
     const validatedData = patchBookmarkSchema.parse(body);
 
     const job = await prisma.job.update({
@@ -111,7 +129,9 @@ export async function PATCH(
 
     return apiSuccess(job);
   } catch (error) {
-    return handleApiError(error, "Failed to toggle bookmark");
+    return handleApiError(error, "Failed to toggle bookmark", {
+      route: "/api/jobs/[id]",
+    });
   }
 }
 
@@ -126,7 +146,10 @@ export async function DELETE(
     }
     const { id } = await params;
 
-    const existing = await prisma.job.findUnique({ where: { id } });
+    const existing = await prisma.job.findUnique({
+      where: { id },
+      select: { id: true, userId: true },
+    });
     if (!existing || existing.userId !== userId) {
       return apiError("Job not found", 404);
     }
@@ -135,6 +158,8 @@ export async function DELETE(
 
     return apiSuccess({ success: true });
   } catch (error) {
-    return handleApiError(error, "Failed to delete job");
+    return handleApiError(error, "Failed to delete job", {
+      route: "/api/jobs/[id]",
+    });
   }
 }

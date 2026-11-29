@@ -25,24 +25,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY) as Theme | null;
-      const prefersDark =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const initial: Theme =
-        saved === "dark" || saved === "light"
-          ? saved
-          : prefersDark
-          ? "dark"
-          : "light";
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setMounted(true);
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) as Theme | null;
+        const prefersDark =
+          typeof window !== "undefined" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const initial: Theme =
+          saved === "dark" || saved === "light"
+            ? saved
+            : prefersDark
+            ? "dark"
+            : "light";
 
-      setThemeState(initial);
-      document.documentElement.classList.toggle("dark", initial === "dark");
-    } catch {
-      // Ignore storage errors in restricted environments
-    }
+        setThemeState(initial);
+        document.documentElement.classList.toggle("dark", initial === "dark");
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const setTheme = (next: Theme) => {

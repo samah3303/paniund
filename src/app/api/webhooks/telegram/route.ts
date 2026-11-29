@@ -1,28 +1,83 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
+import { fetchWithRetry } from "@/lib/retry";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 
-async function sendTelegramMessage(chatId: string | number, text: string) {
-  try {
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        parse_mode: "Markdown",
+const telegramUpdateSchema = z.object({
+  message: z
+    .object({
+      chat: z.object({
+        id: z.union([z.number(), z.string()]),
       }),
-    });
+      text: z.string().max(1000).optional(),
+    })
+    .optional(),
+});
+
+function verifyTelegramSecret(request: Request): boolean {
+  const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!configuredSecret) return true; // Only enforce when configured
+  const provided = request.headers.get("x-telegram-bot-api-secret-token");
+  if (!provided) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(configuredSecret);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+async function sendTelegramMessage(chatId: string | number, text: string) {
+  if (!TELEGRAM_BOT_TOKEN) return;
+  try {
+    await fetchWithRetry(
+      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text,
+          parse_mode: "Markdown",
+        }),
+      },
+      { maxAttempts: 2, timeoutMs: 5000 }
+    );
   } catch (err) {
-    console.error("Failed to send Telegram message:", err);
+    logger.error("Failed to send Telegram message", err, {
+      route: "/api/webhooks/telegram",
+    });
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const update = await request.json();
+    if (!verifyTelegramSecret(request)) {
+      return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    }
 
+    const rl = await checkRateLimit(request, { preset: "api", keyPrefix: "webhook-telegram" });
+    if (!rl.success) {
+      return NextResponse.json(
+        { ok: false, error: "Rate limit exceeded" },
+        { status: 429, headers: rateLimitHeaders(rl) }
+      );
+    }
+
+    const rawBody = await request.json().catch(() => null);
+    if (!rawBody) {
+      return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
+    }
+
+    const parsed = telegramUpdateSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json({ ok: true });
+    }
+
+    const update = parsed.data;
     if (!update.message || !update.message.text) {
       return NextResponse.json({ ok: true });
     }
@@ -46,7 +101,10 @@ export async function POST(request: Request) {
       // Verify user profile exists
       const profile = await prisma.profile.findUnique({
         where: { userId },
-        include: { user: { select: { name: true, email: true } } },
+        select: {
+          id: true,
+          user: { select: { name: true } },
+        },
       });
 
       if (!profile) {
@@ -103,7 +161,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Telegram webhook error:", error);
+    logger.error("Telegram webhook error", error, { route: "/api/webhooks/telegram" });
     return NextResponse.json({ ok: false, error: "Internal error" }, { status: 500 });
   }
 }

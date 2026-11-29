@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600; // Next.js Cache for 1 hour
@@ -11,13 +14,30 @@ export interface PublicStatsResponse {
   hasSufficientData: boolean;
 }
 
+const publicStatsQuerySchema = z.object({
+  refresh: z.enum(["true", "false"]).optional(),
+});
+
 let cachedStats: { data: PublicStatsResponse; expiresAt: number } | null = null;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const forceRefresh = searchParams.get("refresh") === "true";
+    const parsed = publicStatsQuerySchema.safeParse({
+      refresh: searchParams.get("refresh") ?? undefined,
+    });
+    const forceRefresh = parsed.success && parsed.data.refresh === "true";
+
+    if (forceRefresh) {
+      const rl = await checkRateLimit(request, { preset: "api", keyPrefix: "public-stats-refresh" });
+      if (!rl.success) {
+        return NextResponse.json(
+          { error: "Rate limit exceeded" },
+          { status: 429, headers: rateLimitHeaders(rl) }
+        );
+      }
+    }
 
     const now = Date.now();
     if (!forceRefresh && cachedStats && cachedStats.expiresAt > now) {
@@ -89,7 +109,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    console.error("Public stats error:", error);
+    logger.error("Public stats error", error, { route: "/api/public/stats" });
     return NextResponse.json(
       {
         resumesAnalyzed: 0,

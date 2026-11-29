@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { JobListing, GenerationTone } from "@/types";
+import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
 
 export interface BulletUpgradeItem {
   section: string;
@@ -45,9 +46,59 @@ export type JobDetailTab =
   | "followup"
   | "linkedin";
 
-export function normalizeResumeUpdates(raw: unknown): DetailedResumeUpdatesState | null {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
+function asSuggestions(
+  value: unknown
+): DetailedResumeUpdatesState["suggestions"] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).map((item) => ({
+    section: typeof item.section === "string" ? item.section : "Experience",
+    current: typeof item.current === "string" ? item.current : "",
+    suggested: typeof item.suggested === "string" ? item.suggested : "",
+    reason: typeof item.reason === "string" ? item.reason : "",
+  }));
+}
+
+function asBulletUpgrades(value: unknown): BulletUpgradeItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).map((item) => ({
+    section: typeof item.section === "string" ? item.section : "Experience",
+    original: typeof item.original === "string" ? item.original : "",
+    updated: typeof item.updated === "string" ? item.updated : "",
+    reason: typeof item.reason === "string" ? item.reason : "",
+    keywordsAdded: Array.isArray(item.keywordsAdded)
+      ? asStringArray(item.keywordsAdded)
+      : undefined,
+  }));
+}
+
+function asNewPoints(value: unknown): NewPointItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).map((item) => ({
+    section: typeof item.section === "string" ? item.section : "Experience",
+    suggestedBullet:
+      typeof item.suggestedBullet === "string" ? item.suggestedBullet : "",
+    targetedRequirement:
+      typeof item.targetedRequirement === "string"
+        ? item.targetedRequirement
+        : "",
+    reason: typeof item.reason === "string" ? item.reason : "",
+  }));
+}
+
+export function normalizeResumeUpdates(
+  raw: unknown
+): DetailedResumeUpdatesState | null {
   if (!raw) return null;
-  let parsed: any = raw;
+  let parsed: unknown = raw;
   if (typeof raw === "string") {
     try {
       parsed = JSON.parse(raw);
@@ -55,7 +106,7 @@ export function normalizeResumeUpdates(raw: unknown): DetailedResumeUpdatesState
       return null;
     }
   }
-  let obj = parsed?.content || parsed;
+  let obj: unknown = isRecord(parsed) && "content" in parsed ? parsed.content : parsed;
   if (typeof obj === "string") {
     try {
       obj = JSON.parse(obj);
@@ -64,12 +115,15 @@ export function normalizeResumeUpdates(raw: unknown): DetailedResumeUpdatesState
     }
   }
 
-  const rawBulletUpgrades = Array.isArray(obj?.bulletUpgrades) ? obj.bulletUpgrades : [];
-  const rawSuggestions = Array.isArray(obj?.suggestions) ? obj.suggestions : [];
+  if (!isRecord(obj)) {
+    return null;
+  }
 
-  let bulletUpgrades: BulletUpgradeItem[] = rawBulletUpgrades;
+  const rawSuggestions = asSuggestions(obj.suggestions);
+  let bulletUpgrades = asBulletUpgrades(obj.bulletUpgrades);
+
   if (bulletUpgrades.length === 0 && rawSuggestions.length > 0) {
-    bulletUpgrades = rawSuggestions.map((s: any) => ({
+    bulletUpgrades = rawSuggestions.map((s) => ({
       section: s.section || "Experience",
       original: s.current || "",
       updated: s.suggested || "",
@@ -77,14 +131,21 @@ export function normalizeResumeUpdates(raw: unknown): DetailedResumeUpdatesState
     }));
   }
 
+  const summaryRaw = isRecord(obj.summaryUpgrade) ? obj.summaryUpgrade : null;
+
   return {
-    atsScoreForJob: typeof obj?.atsScoreForJob === "number" ? obj.atsScoreForJob : 65,
-    missingSkills: Array.isArray(obj?.missingSkills) ? obj.missingSkills : [],
+    atsScoreForJob:
+      typeof obj.atsScoreForJob === "number" ? obj.atsScoreForJob : 65,
+    missingSkills: asStringArray(obj.missingSkills),
     bulletUpgrades,
-    newPointsToAdd: Array.isArray(obj?.newPointsToAdd) ? obj.newPointsToAdd : [],
+    newPointsToAdd: asNewPoints(obj.newPointsToAdd),
     summaryUpgrade:
-      obj?.summaryUpgrade && typeof obj.summaryUpgrade.suggestedSummary === "string"
-        ? obj.summaryUpgrade
+      summaryRaw && typeof summaryRaw.suggestedSummary === "string"
+        ? {
+            suggestedSummary: summaryRaw.suggestedSummary,
+            reason:
+              typeof summaryRaw.reason === "string" ? summaryRaw.reason : "",
+          }
         : undefined,
     suggestions: rawSuggestions,
   };
@@ -175,7 +236,13 @@ export function useJobDetail(id: string) {
   }, [id, router]);
 
   useEffect(() => {
-    fetchJobAndProfile();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void fetchJobAndProfile();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchJobAndProfile]);
 
   const handleToneChange = async (newTone: GenerationTone) => {
@@ -320,8 +387,9 @@ export function useJobDetail(id: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jobId: id, tone: selectedTone }),
       });
-      const data = await res.json();
+      const rawJson = await res.json();
       if (res.ok) {
+        const data = unwrapApiData<{ coverLetter?: string; content?: string }>(rawJson);
         setCoverLetter(data.coverLetter || data.content || "");
         setToastMessage({
           text: "✓ Cover letter generated successfully!",
@@ -329,7 +397,7 @@ export function useJobDetail(id: string) {
         });
       } else {
         setToastMessage({
-          text: data.error || "Failed to generate cover letter",
+          text: getApiErrorMessage(rawJson, "Failed to generate cover letter"),
           type: "error",
         });
       }
@@ -352,8 +420,9 @@ export function useJobDetail(id: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jobId: id, tone: selectedTone }),
       });
-      const data = await res.json();
+      const rawJson = await res.json();
       if (res.ok) {
+        const data = unwrapApiData<unknown>(rawJson);
         setResumeUpdates(normalizeResumeUpdates(data));
         setToastMessage({
           text: "✓ Detailed resume suggestions and optimizations generated!",
@@ -361,7 +430,7 @@ export function useJobDetail(id: string) {
         });
       } else {
         setToastMessage({
-          text: data.error || "Failed to generate suggestions",
+          text: getApiErrorMessage(rawJson, "Failed to generate suggestions"),
           type: "error",
         });
       }
@@ -430,8 +499,9 @@ export function useJobDetail(id: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jobId: id, context: followupContext, tone: selectedTone }),
       });
-      const data = await res.json();
+      const rawJson = await res.json();
       if (res.ok) {
+        const data = unwrapApiData<{ email?: string; content?: string }>(rawJson);
         setFollowupEmail(data.email || data.content || "");
         setToastMessage({
           text: "✓ Follow-up email generated!",
@@ -439,7 +509,7 @@ export function useJobDetail(id: string) {
         });
       } else {
         setToastMessage({
-          text: data.error || "Failed to generate follow-up email",
+          text: getApiErrorMessage(rawJson, "Failed to generate follow-up email"),
           type: "error",
         });
       }
@@ -467,8 +537,9 @@ export function useJobDetail(id: string) {
           tone: selectedTone,
         }),
       });
-      const data = await res.json();
+      const rawJson = await res.json();
       if (res.ok) {
+        const data = unwrapApiData<{ message?: string; content?: string }>(rawJson);
         setLinkedinMessage(data.message || data.content || "");
         setToastMessage({
           text: "✓ LinkedIn message generated!",
@@ -476,7 +547,7 @@ export function useJobDetail(id: string) {
         });
       } else {
         setToastMessage({
-          text: data.error || "Failed to generate LinkedIn message",
+          text: getApiErrorMessage(rawJson, "Failed to generate LinkedIn message"),
           type: "error",
         });
       }

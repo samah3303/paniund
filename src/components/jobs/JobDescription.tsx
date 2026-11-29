@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
 import { JobListing } from "@/types";
 
 interface JobDescriptionProps {
@@ -10,27 +11,27 @@ export default function JobDescription({ job }: JobDescriptionProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 border-b border-slate-200/80 dark:border-white/10 pb-2 mb-4 tracking-tight">
           Full Description
         </h2>
-        <div className="whitespace-pre-line text-sm leading-relaxed text-nordic-text">
+        <div className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           {job.description || "No full description provided."}
         </div>
       </div>
 
       {Array.isArray(job.requirements) && job.requirements.length > 0 && (
         <div>
-          <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 border-b border-slate-200/80 dark:border-white/10 pb-2 mb-4 tracking-tight">
             Key Requirements
           </h2>
           <ul className="space-y-2 text-xs">
             {job.requirements.map((req, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span
-                  className="w-1.5 h-1.5 rounded-full bg-nordic-primary mt-1.5 shrink-0"
+                <CheckCircle2
+                  className="w-4 h-4 text-cyan-500 dark:text-cyan-400 mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="text-nordic-text leading-relaxed">{req}</span>
+                <span className="text-slate-700 dark:text-slate-300 leading-relaxed">{req}</span>
               </li>
             ))}
           </ul>
@@ -39,14 +40,14 @@ export default function JobDescription({ job }: JobDescriptionProps) {
 
       {Array.isArray(job.skills) && job.skills.length > 0 && (
         <div>
-          <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
-            Required & Target Skills
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 border-b border-slate-200/80 dark:border-white/10 pb-2 mb-4 tracking-tight">
+            Required &amp; Target Skills
           </h2>
           <div className="flex flex-wrap gap-2">
             {job.skills.map((skill, i) => (
               <span
                 key={i}
-                className="px-2.5 py-1 bg-nordic-bg border border-nordic-border text-xs font-semibold rounded-[4px] text-nordic-text"
+                className="px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-xs font-semibold rounded-lg text-cyan-700 dark:text-cyan-300"
               >
                 {skill}
               </span>

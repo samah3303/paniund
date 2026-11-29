@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
@@ -21,7 +22,13 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  if (status === "loading") {
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace("/login");
+    }
+  }, [status, router]);
+
+  if (status === "loading" || status === "unauthenticated") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090D16] font-sans text-sm text-slate-600 dark:text-slate-300">
         <div className="flex items-center gap-3">
@@ -30,11 +37,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
         </div>
       </div>
     );
-  }
-
-  if (status === "unauthenticated") {
-    router.replace("/login");
-    return null;
   }
 
   const role = (session?.user as { role?: string })?.role;

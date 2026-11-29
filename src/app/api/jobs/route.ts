@@ -1,8 +1,13 @@
+import { z } from "zod";
 import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { createJobSchema } from "@/lib/validations";
 import { autoPopulateJobsForUser } from "@/lib/job-matcher";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+
+const jobsQuerySchema = z.object({
+  bookmarked: z.enum(["true", "false"]).optional(),
+});
 
 export async function GET(request: Request) {
   try {
@@ -11,7 +16,9 @@ export async function GET(request: Request) {
       return apiError("Unauthorized", 401);
     }
     const { searchParams } = new URL(request.url);
-    const bookmarked = searchParams.get("bookmarked");
+    const { bookmarked } = jobsQuerySchema.parse({
+      bookmarked: searchParams.get("bookmarked") ?? undefined,
+    });
 
     const where: { userId: string; isBookmarked?: boolean } = { userId };
     if (bookmarked === "true") {
@@ -49,7 +56,9 @@ export async function GET(request: Request) {
 
     return apiSuccess(jobs);
   } catch (error) {
-    return handleApiError(error, "Failed to fetch jobs");
+    return handleApiError(error, "Failed to fetch jobs", {
+      route: "/api/jobs",
+    });
   }
 }
 
@@ -59,7 +68,10 @@ export async function POST(request: Request) {
     if (!userId) {
       return apiError("Unauthorized", 401);
     }
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body) {
+      return apiError("Invalid JSON body", 400);
+    }
 
     // Strict schema validation & sanitization via Zod
     const validatedData = createJobSchema.parse(body);
@@ -90,6 +102,8 @@ export async function POST(request: Request) {
 
     return apiSuccess(job, 201);
   } catch (error) {
-    return handleApiError(error, "Failed to create job");
+    return handleApiError(error, "Failed to create job", {
+      route: "/api/jobs",
+    });
   }
 }
