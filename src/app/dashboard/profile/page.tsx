@@ -87,7 +87,7 @@ export default function ProfilePage() {
         aria-label="Loading candidate profile"
       >
         {/* Banner Skeleton */}
-        <div className="nordic-card rounded-2xl sm:rounded-xl p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <Skeleton className="w-16 h-16 rounded-full" />
             <div className="space-y-2">
@@ -96,7 +96,7 @@ export default function ProfilePage() {
               <Skeleton className="h-4 w-64 rounded-[2px]" />
             </div>
           </div>
-          <Skeleton className="h-11 w-36 rounded-xl" />
+          <Skeleton className="h-11 w-36 rounded-[4px]" />
         </div>
 
         {/* Section Cards Skeleton */}
@@ -126,7 +126,7 @@ export default function ProfilePage() {
       <AccountSection />
 
       {/* Main Form Card */}
-      <div className="nordic-card rounded-2xl sm:rounded-xl p-4.5 sm:p-8">
+      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8">
         <form onSubmit={handleSave} className="space-y-6" noValidate>
           {/* Identity, Target Roles, Links, and Summary */}
           <PersonalInfoSection
@@ -220,7 +220,7 @@ export default function ProfilePage() {
               type="submit"
               disabled={saving}
               aria-busy={saving}
-              className="nordic-btn-primary w-full h-12 rounded-xl text-sm font-bold tracking-wide disabled:opacity-50 shadow-md tap-active cursor-pointer"
+              className="nordic-btn-primary w-full h-12 rounded-[4px] text-sm font-bold tracking-wide disabled:opacity-50 shadow-md tap-active cursor-pointer"
             >
               {saving ? "Saving Changes..." : "✓ Save Profile & Preferences"}
             </button>

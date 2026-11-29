@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
+import { DensityToggle } from "@/components/DensityProvider";
 
 interface MobileTopBarProps {
   user?: {
@@ -45,7 +46,7 @@ export default function MobileTopBar({ user }: MobileTopBarProps) {
               type="button"
               onClick={() => router.back()}
               aria-label="Go back"
-              className="w-10 h-10 -ml-1 rounded-xl flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 tap-active"
+              className="w-10 h-10 -ml-1 rounded-[4px] flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 tap-active"
             >
               <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -59,14 +60,15 @@ export default function MobileTopBar({ user }: MobileTopBarProps) {
           {pageTitle}
         </div>
 
-        {/* Right Side: Theme Toggle, Admin & Profile Avatar */}
+        {/* Right Side: Density Toggle, Theme Toggle, Admin & Profile Avatar */}
         <div className="flex items-center justify-end gap-1.5 min-w-[72px]">
+          <DensityToggle size="sm" />
           <ThemeToggle size="sm" />
 
           {isAdmin && (
             <Link
               href={pathname.startsWith("/admin") ? "/dashboard" : "/admin"}
-              className="px-2 py-1.5 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-semibold text-[10px] rounded-lg uppercase tracking-wider tap-active flex items-center gap-1"
+              className="px-2 py-1.5 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-semibold text-[10px] rounded-[4px] uppercase tracking-wider tap-active flex items-center gap-1"
               title={
                 pathname.startsWith("/admin")
                   ? "Switch to Candidate View"

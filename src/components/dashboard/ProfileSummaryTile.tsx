@@ -18,7 +18,7 @@ export default function ProfileSummaryTile({ profile }: ProfileSummaryTileProps)
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <div className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <User className="w-4 h-4" aria-hidden="true" />
             </div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
@@ -30,7 +30,7 @@ export default function ProfileSummaryTile({ profile }: ProfileSummaryTileProps)
           </span>
         </div>
 
-        <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200/80 dark:border-white/10 my-4">
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-[4px] border border-slate-200/80 dark:border-white/10 my-4">
           <div className="text-lg font-bold text-slate-900 dark:text-slate-50 truncate">
             {profile?.name || "Candidate"}
           </div>

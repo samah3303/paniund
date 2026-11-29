@@ -36,7 +36,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
 
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md saas-card p-8 text-center space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-500/20 mx-auto flex items-center justify-center">
+          <div className="w-14 h-14 rounded-[4px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-500/20 mx-auto flex items-center justify-center">
             <AlertTriangle className="w-7 h-7" aria-hidden="true" />
           </div>
 
@@ -48,7 +48,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
               An unexpected system exception occurred. Our telemetry has logged the issue for investigation.
             </p>
             {error.digest && (
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 px-2.5 py-1.5 rounded-lg">
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 px-2.5 py-1.5 rounded-[4px]">
                 Reference ID: {error.digest}
               </p>
             )}

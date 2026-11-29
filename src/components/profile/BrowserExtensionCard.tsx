@@ -42,11 +42,11 @@ export default function BrowserExtensionCard() {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border-2 border-nordic-primary/20 rounded-[6px] p-5 sm:p-7 shadow-xs space-y-6">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] p-[var(--card-padding)] shadow-xs space-y-[var(--gap-stack)] transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/10 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-semibold rounded-full uppercase tracking-wide mb-2">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-semibold rounded-[4px] uppercase tracking-wide mb-2">
             <Sparkles className="w-3 h-3" aria-hidden="true" />
             <span>Productivity Extension</span>
           </div>
@@ -61,7 +61,7 @@ export default function BrowserExtensionCard() {
         <a
           href="/api/extension/download"
           download="paniund-job-clipper.zip"
-          className="saas-btn-primary h-11 px-5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto cursor-pointer"
+          className="saas-btn-primary h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto cursor-pointer rounded-[4px]"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           <span>Download Extension (.zip)</span>
@@ -73,33 +73,33 @@ export default function BrowserExtensionCard() {
         <h3 className="text-xs font-bold text-nordic-text uppercase tracking-wide mb-3">
           Quick Setup (Under 30 Seconds)
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-xl space-y-1.5">
-            <div className="w-6 h-6 rounded-full bg-nordic-primary text-white flex items-center justify-center font-bold text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--gap-stack)]">
+          <div className="p-3.5 bg-[#F9FAFB] dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-[4px] space-y-1.5">
+            <div className="w-6 h-6 rounded-[4px] bg-nordic-primary text-white flex items-center justify-center font-mono tabular-nums font-bold text-xs">
               1
             </div>
             <span className="text-xs font-bold text-nordic-text block">
               Download & Unzip
             </span>
             <p className="text-[11px] text-nordic-neutral leading-relaxed">
-              Click the button above to download <code className="bg-white dark:bg-slate-900 px-1 border border-nordic-border rounded-[2px]">paniund-job-clipper.zip</code> and extract it anywhere on your computer.
+              Click the button above to download <code className="bg-white dark:bg-slate-900 px-1 border border-slate-200 dark:border-slate-800 rounded-[4px]">paniund-job-clipper.zip</code> and extract it anywhere on your computer.
             </p>
           </div>
 
-          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-xl space-y-1.5">
-            <div className="w-6 h-6 rounded-full bg-nordic-primary text-white flex items-center justify-center font-bold text-xs">
+          <div className="p-3.5 bg-[#F9FAFB] dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-[4px] space-y-1.5">
+            <div className="w-6 h-6 rounded-[4px] bg-nordic-primary text-white flex items-center justify-center font-mono tabular-nums font-bold text-xs">
               2
             </div>
             <span className="text-xs font-bold text-nordic-text block">
               Open Extensions
             </span>
             <p className="text-[11px] text-nordic-neutral leading-relaxed">
-              In Chrome or Edge, navigate to <code className="bg-white dark:bg-slate-900 px-1 border border-nordic-border rounded-[2px]">chrome://extensions</code> and switch on <strong>Developer mode</strong> (top right).
+              In Chrome or Edge, navigate to <code className="bg-white dark:bg-slate-900 px-1 border border-slate-200 dark:border-slate-800 rounded-[4px]">chrome://extensions</code> and switch on <strong>Developer mode</strong> (top right).
             </p>
           </div>
 
-          <div className="p-3.5 bg-[#F9FAFB] border border-nordic-border rounded-xl space-y-1.5">
-            <div className="w-6 h-6 rounded-full bg-nordic-success text-white flex items-center justify-center font-bold text-xs">
+          <div className="p-3.5 bg-[#F9FAFB] dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-[4px] space-y-1.5">
+            <div className="w-6 h-6 rounded-[4px] bg-nordic-success text-white flex items-center justify-center font-mono tabular-nums font-bold text-xs">
               3
             </div>
             <span className="text-xs font-bold text-nordic-text block">
@@ -113,7 +113,7 @@ export default function BrowserExtensionCard() {
       </div>
 
       {/* Personal API Access Token */}
-      <div className="pt-4 border-t border-nordic-border space-y-2.5">
+      <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide">
@@ -138,19 +138,19 @@ export default function BrowserExtensionCard() {
             type={showToken ? "text" : "password"}
             readOnly
             value={apiToken || "Loading..."}
-            className="w-full h-10 px-3 bg-[#F9FAFB] border border-nordic-border rounded-xl font-mono text-xs text-nordic-text select-all focus:outline-none"
+            className="w-full h-[var(--input-height)] px-3 bg-[#F9FAFB] dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-[4px] font-mono text-xs text-nordic-text select-all focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setShowToken(!showToken)}
-            className="nordic-btn-secondary h-10 px-3 text-xs font-bold shrink-0 cursor-pointer"
+            className="nordic-btn-secondary h-[var(--btn-height)] px-3 text-xs font-bold shrink-0 cursor-pointer rounded-[4px]"
           >
             {showToken ? "Hide" : "Show"}
           </button>
           <button
             type="button"
             onClick={handleCopy}
-            className="nordic-btn-yellow h-10 px-4 text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1.5"
+            className="nordic-btn-yellow h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1.5 rounded-[4px]"
           >
             {copied ? (
               <>

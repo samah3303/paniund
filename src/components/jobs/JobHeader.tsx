@@ -31,7 +31,7 @@ export default function JobHeader({
   setActiveTab,
 }: JobHeaderProps) {
   return (
-    <div className="saas-card p-5 sm:p-8">
+    <div className="saas-card p-[var(--card-padding)] rounded-[4px] border border-slate-200 dark:border-slate-800">
       {/* Top Breadcrumb */}
       <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3 sm:mb-4">
         <Link
@@ -48,14 +48,14 @@ export default function JobHeader({
       </div>
 
       {/* Main Header Info */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 border-b border-slate-200/80 dark:border-white/10 pb-4 sm:pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-[var(--gap-stack)] border-b border-slate-200 dark:border-slate-800 pb-4 sm:pb-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
               {job.company || "Company"}
             </span>
             {job.source && (
-              <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold bg-slate-900 dark:bg-slate-800 text-white border border-slate-700">
+              <span className="px-2 py-0.5 rounded-[4px] font-mono text-[10px] font-semibold bg-slate-900 dark:bg-slate-800 text-white border border-slate-700">
                 {job.source.toUpperCase()}
               </span>
             )}
@@ -69,7 +69,7 @@ export default function JobHeader({
               {job.location || "Remote / Hybrid"}
             </span>
             <span>•</span>
-            <span className="font-mono text-slate-900 dark:text-slate-100 font-semibold">
+            <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100 font-semibold">
               {job.salary || job.jobType}
             </span>
             {job.sourceUrl && (
@@ -91,7 +91,8 @@ export default function JobHeader({
 
         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full md:w-auto mt-2 md:mt-0">
           {isApplied ? (
-            <div className="flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            <div className="flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 rounded-[4px] text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Applied</span>
               <Link
@@ -106,7 +107,7 @@ export default function JobHeader({
             <button
               onClick={handleMarkApplied}
               disabled={markingApplied}
-              className="saas-btn-primary h-11 px-4 sm:px-5 text-xs font-semibold uppercase tracking-wide cursor-pointer tap-active disabled:opacity-50"
+              className="saas-btn-primary h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-semibold uppercase tracking-wide cursor-pointer tap-active disabled:opacity-50 rounded-[4px]"
             >
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{markingApplied ? "Saving..." : "Mark as Applied"}</span>
@@ -114,14 +115,20 @@ export default function JobHeader({
           )}
 
           {job.matchScore !== null && (
-            <div className="p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 rounded-xl text-center min-w-[85px] sm:min-w-[100px]">
+            <div className="p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 rounded-[4px] text-center min-w-[85px] sm:min-w-[100px]">
               <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase block">
                 Match Score
               </span>
-              <span className="text-xl sm:text-3xl font-bold font-mono text-cyan-600 dark:text-cyan-400 leading-tight">
+              <span className="text-xl sm:text-3xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400 leading-tight">
                 {job.matchScore}%
               </span>
-              <span className="text-[9px] sm:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 block">
+              <span className="text-[9px] sm:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    job.matchScore >= 75 ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
+                  aria-hidden="true"
+                />
                 {job.matchScore >= 75 ? "High Fit" : "Moderate Fit"}
               </span>
             </div>
@@ -147,10 +154,10 @@ export default function JobHeader({
                 aria-selected={isActive}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`h-10 px-4 rounded-xl text-xs font-semibold uppercase tracking-wide cursor-pointer transition-all whitespace-nowrap shrink-0 tap-active ${
+                className={`h-[var(--btn-height)] px-[var(--btn-px)] rounded-[4px] text-xs font-semibold uppercase tracking-wide cursor-pointer transition-all duration-150 ease-out whitespace-nowrap shrink-0 tap-active ${
                   isActive
                     ? "bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] shadow-[0_2px_8px_rgba(6,182,212,0.3)]"
-                    : "bg-white dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-cyan-500/40 hover:text-cyan-600 dark:hover:text-cyan-400"
+                    : "bg-white dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 hover:shadow-sm hover:text-cyan-600 dark:hover:text-cyan-400"
                 }`}
               >
                 {tab.label}

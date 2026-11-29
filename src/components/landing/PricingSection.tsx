@@ -16,7 +16,7 @@ export default function PricingSection({ onStartFree }: PricingSectionProps) {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
         <div className="max-w-2xl mx-auto text-center mb-14">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-3">
             Pricing Plans
           </span>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
@@ -30,10 +30,10 @@ export default function PricingSection({ onStartFree }: PricingSectionProps) {
         {/* 2-Tier Pricing Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
           {/* TIER 1: FREE */}
-          <div className="saas-card p-6 sm:p-8 flex flex-col justify-between">
+          <div className="saas-card p-6 sm:p-8 flex flex-col justify-between transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200 rounded-md">
+                <span className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200 rounded-[4px]">
                   Free Tier
                 </span>
                 <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -43,7 +43,7 @@ export default function PricingSection({ onStartFree }: PricingSectionProps) {
 
               <div className="mb-4">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-50 tracking-tight font-sans">
+                  <span className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-50 tracking-tight font-mono tabular-nums">
                     $0
                   </span>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/ month</span>
@@ -106,16 +106,16 @@ export default function PricingSection({ onStartFree }: PricingSectionProps) {
           </div>
 
           {/* TIER 2: PRO */}
-          <div className="saas-card p-6 sm:p-8 border-2 border-cyan-500 dark:border-cyan-400 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.16)] dark:shadow-[0_0_24px_-3px_rgba(6,182,212,0.25)] flex flex-col justify-between relative">
+          <div className="saas-card p-6 sm:p-8 border-2 border-cyan-500 dark:border-cyan-400 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.16)] dark:shadow-[0_0_24px_-3px_rgba(6,182,212,0.25)] flex flex-col justify-between relative transition-all duration-150 ease-out hover:border-cyan-500/80 hover:shadow-sm">
             {/* Most Popular Badge */}
-            <div className="absolute -top-3.5 right-6 px-3 py-1 bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] text-[10px] font-bold uppercase tracking-wider rounded-full shadow-[0_2px_8px_rgba(6,182,212,0.35)] inline-flex items-center gap-1">
+            <div className="absolute -top-3.5 right-6 px-3 py-1 bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] text-[10px] font-bold uppercase tracking-wider rounded-[4px] shadow-[0_2px_8px_rgba(6,182,212,0.35)] inline-flex items-center gap-1">
               <Star className="w-3 h-3 fill-current" aria-hidden="true" />
               <span>Most Popular</span>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="px-2.5 py-1 bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] text-xs font-semibold uppercase tracking-wider rounded-md">
+                <span className="px-2.5 py-1 bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] text-xs font-semibold uppercase tracking-wider rounded-[4px]">
                   Pro Tier
                 </span>
                 <span className="text-xs text-cyan-600 dark:text-cyan-400 font-semibold">
@@ -125,7 +125,7 @@ export default function PricingSection({ onStartFree }: PricingSectionProps) {
 
               <div className="mb-4">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl sm:text-4xl font-bold text-cyan-600 dark:text-cyan-400 tracking-tight font-sans">
+                  <span className="text-3xl sm:text-4xl font-bold text-cyan-600 dark:text-cyan-400 tracking-tight font-mono tabular-nums">
                     $9
                   </span>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/ month</span>
@@ -179,7 +179,7 @@ export default function PricingSection({ onStartFree }: PricingSectionProps) {
         </div>
 
         {/* Sustainability Note */}
-        <div className="mt-12 max-w-2xl mx-auto p-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 rounded-xl text-center">
+        <div className="mt-12 max-w-2xl mx-auto p-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-[4px] text-center transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed inline-flex items-center justify-center gap-1.5 flex-wrap">
             <Sparkles className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400 shrink-0" aria-hidden="true" />
             <span>

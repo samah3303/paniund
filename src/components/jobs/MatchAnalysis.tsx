@@ -17,11 +17,11 @@ export default function MatchAnalysis({
   const isModerateFit = matchScore >= 50 && matchScore < 75;
 
   return (
-    <div className="bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 sm:p-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
+    <div className="bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-[4px] p-[var(--card-padding)] space-y-[var(--gap-stack)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <span className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <Target className="w-4 h-4" aria-hidden="true" />
             </span>
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -39,7 +39,7 @@ export default function MatchAnalysis({
               Match Level
             </span>
             <span
-              className={`text-xs font-semibold ${
+              className={`text-xs font-semibold inline-flex items-center gap-1.5 ${
                 isHighFit
                   ? "text-emerald-600 dark:text-emerald-400"
                   : isModerateFit
@@ -47,10 +47,20 @@ export default function MatchAnalysis({
                   : "text-rose-600 dark:text-rose-400"
               }`}
             >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isHighFit
+                    ? "bg-emerald-500"
+                    : isModerateFit
+                    ? "bg-amber-500"
+                    : "bg-rose-500"
+                }`}
+                aria-hidden="true"
+              />
               {isHighFit ? "High Fit" : isModerateFit ? "Moderate Fit" : "Low Fit"}
             </span>
           </div>
-          <div className="px-3.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl font-mono text-xl font-bold text-cyan-600 dark:text-cyan-400 shadow-[0_1px_3px_0_rgba(0,0,0,0.04)]">
+          <div className="px-3.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] font-mono tabular-nums text-xl font-bold text-cyan-600 dark:text-cyan-400 shadow-[0_1px_3px_0_rgba(0,0,0,0.04)]">
             {job.matchScore !== null ? `${matchScore}%` : "N/A"}
           </div>
         </div>
@@ -60,11 +70,11 @@ export default function MatchAnalysis({
       <div>
         <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5 font-medium">
           <span>Profile Match</span>
-          <span>{job.matchScore !== null ? `${matchScore} / 100` : "Needs Evaluation"}</span>
+          <span className="font-mono tabular-nums">{job.matchScore !== null ? `${matchScore} / 100` : "Needs Evaluation"}</span>
         </div>
-        <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-[4px] overflow-hidden">
           <div
-            className={`h-full transition-all duration-500 rounded-full ${
+            className={`h-full transition-all duration-500 rounded-[4px] ${
               isHighFit
                 ? "bg-emerald-500"
                 : isModerateFit
@@ -77,7 +87,7 @@ export default function MatchAnalysis({
       </div>
 
       {/* Recommendations Banner */}
-      <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-[var(--card-padding)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
         <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
           <span className="font-semibold text-cyan-600 dark:text-cyan-400">Pro Tip: </span>
           {isHighFit
@@ -88,7 +98,7 @@ export default function MatchAnalysis({
           <button
             type="button"
             onClick={onNavigateToResumeUpdates}
-            className="saas-btn-primary text-xs h-9 px-3.5 cursor-pointer font-semibold whitespace-nowrap shrink-0 tap-active"
+            className="saas-btn-primary text-xs h-[var(--btn-height)] px-[var(--btn-px)] cursor-pointer font-semibold whitespace-nowrap shrink-0 tap-active rounded-[4px]"
           >
             <Zap className="w-3.5 h-3.5" aria-hidden="true" />
             <span>View Resume Fixes</span>

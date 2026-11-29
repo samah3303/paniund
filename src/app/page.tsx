@@ -38,7 +38,7 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans antialiased overflow-x-hidden transition-colors duration-200">
       {/* ===================== NAVBAR ===================== */}
-      <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)] select-none transition-colors duration-200">
+      <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)] select-none transition-colors duration-200">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
           <Logo theme="auto" size="sm" href="/" />
 
@@ -102,12 +102,12 @@ export default async function Home() {
         {/* Subtle ambient cyan radial glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-cyan-400/15 dark:bg-cyan-500/10 blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-[4px] bg-cyan-400/15 dark:bg-cyan-500/10 blur-3xl"
         />
 
         <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="text-center max-w-4xl mx-auto mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-cyan-400/20 rounded-full text-xs font-medium text-cyan-700 dark:text-cyan-300 mb-4 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-xs font-medium text-cyan-700 dark:text-cyan-300 mb-4 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)]">
               <Sparkles className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" aria-hidden="true" />
               <span>Smart Job Search &amp; ATS Intelligence Workspace</span>
             </div>
@@ -134,7 +134,7 @@ export default async function Home() {
       {/* ===================== SECTION 2: WHY PANIUND ===================== */}
       <section
         id="why"
-        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200/80 dark:border-white/10"
+        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800"
       >
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="max-w-3xl mx-auto text-center mb-14">
@@ -150,8 +150,8 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            <div className="saas-card p-6 sm:p-8">
-              <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-5 border border-rose-500/15">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="w-11 h-11 rounded-[4px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-5 border border-rose-500/15">
                 <XCircle className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
@@ -162,8 +162,8 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8">
-              <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 border border-amber-500/15">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="w-11 h-11 rounded-[4px] bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 border border-amber-500/15">
                 <Clock className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
@@ -174,8 +174,8 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8">
-              <div className="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-5 border border-cyan-500/15">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="w-11 h-11 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-5 border border-cyan-500/15">
                 <BarChart3 className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
@@ -205,9 +205,9 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="saas-card p-6 sm:p-8">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
               <div className="flex items-center gap-3.5 mb-3">
-                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                <div className="p-2.5 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
                   <Gauge className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
@@ -219,9 +219,9 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
               <div className="flex items-center gap-3.5 mb-3">
-                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                <div className="p-2.5 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
                   <Target className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
@@ -233,9 +233,9 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
               <div className="flex items-center gap-3.5 mb-3">
-                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                <div className="p-2.5 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
                   <FileText className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
@@ -247,9 +247,9 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8">
+            <div className="saas-card p-6 sm:p-8 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
               <div className="flex items-center gap-3.5 mb-3">
-                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
+                <div className="p-2.5 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/15">
                   <Kanban className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
@@ -267,7 +267,7 @@ export default async function Home() {
       {/* ===================== SECTION 4: HOW IT WORKS ===================== */}
       <section
         id="how"
-        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200/80 dark:border-white/10"
+        className="py-16 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800"
       >
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="max-w-2xl mx-auto text-center mb-14">
@@ -283,8 +283,8 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left">
-              <div className="w-11 h-11 rounded-xl bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] flex items-center justify-center font-bold text-base mb-5 shadow-[0_2px_8px_rgba(6,182,212,0.35)]">
+            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="w-11 h-11 rounded-[4px] bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] flex items-center justify-center font-bold font-mono tabular-nums text-base mb-5 shadow-[0_2px_8px_rgba(6,182,212,0.35)]">
                 1
               </div>
               <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
@@ -295,8 +295,8 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left">
-              <div className="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 flex items-center justify-center font-bold text-base mb-5">
+            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="w-11 h-11 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 flex items-center justify-center font-bold font-mono tabular-nums text-base mb-5">
                 2
               </div>
               <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
@@ -307,8 +307,8 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left">
-              <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center mb-5">
+            <div className="saas-card p-6 sm:p-8 flex flex-col items-start text-left transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="w-11 h-11 rounded-[4px] bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center mb-5">
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
               </div>
               <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-50 mb-2">
@@ -326,7 +326,7 @@ export default async function Home() {
       <TrustedBySection />
 
       {/* ===================== FINAL CALL TO ACTION ===================== */}
-      <section className="py-16 sm:py-20 bg-slate-900 dark:bg-slate-950 text-white relative overflow-hidden border-t border-slate-800 dark:border-white/10">
+      <section className="py-16 sm:py-20 bg-slate-900 dark:bg-slate-950 text-white relative overflow-hidden border-t border-slate-800">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,0.18),transparent_60%)]"
@@ -356,7 +356,7 @@ export default async function Home() {
               </a>
               <Link
                 href="/register"
-                className="h-11 px-7 rounded-[10px] border border-white/15 bg-white/5 hover:bg-white/10 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all"
+                className="h-11 px-7 rounded-[4px] border border-white/15 bg-white/5 hover:bg-white/10 hover:border-cyan-500/50 hover:shadow-sm text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-150 ease-out"
               >
                 <span>Create Profile</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -367,9 +367,9 @@ export default async function Home() {
       </section>
 
       {/* ===================== FOOTER ===================== */}
-      <footer className="bg-white dark:bg-[#090D16] border-t border-slate-200/80 dark:border-white/10 py-10 text-slate-600 dark:text-slate-400 transition-colors duration-200">
+      <footer className="bg-white dark:bg-[#090D16] border-t border-slate-200 dark:border-slate-800 py-10 text-slate-600 dark:text-slate-400 transition-colors duration-200">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-200/80 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
             <Logo theme="auto" size="md" href="/" />
 
             <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">

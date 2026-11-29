@@ -19,7 +19,7 @@ export default function ResetPasswordPage() {
 
       <Suspense
         fallback={
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)] text-center text-xs text-slate-500 dark:text-slate-400">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 p-8 rounded-[4px] border border-slate-200 dark:border-slate-800 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)] text-center text-xs text-slate-500 dark:text-slate-400">
             Loading reset verification...
           </div>
         }

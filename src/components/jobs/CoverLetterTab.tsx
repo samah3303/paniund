@@ -32,9 +32,9 @@ export default function CoverLetterTab({
       role="tabpanel"
       id="panel-cover_letter"
       aria-labelledby="tab-cover_letter"
-      className="space-y-6"
+      className="space-y-[var(--gap-stack)]"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-4">
+      <div className="sticky top-0 z-10 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--gap-stack)] border-b border-slate-200 dark:border-slate-800 pb-4 pt-1">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
             Cover Letter
@@ -55,7 +55,7 @@ export default function CoverLetterTab({
               id="tone-select-cover"
               value={selectedTone}
               onChange={(e) => handleToneChange(e.target.value as GenerationTone)}
-              className="saas-input h-10 px-2.5 text-xs font-medium cursor-pointer"
+              className="saas-input h-[var(--input-height)] px-2.5 text-xs font-medium cursor-pointer rounded-[4px]"
               title="Tone for Cover Letter"
             >
               <option value="professional">Professional (Default)</option>
@@ -72,7 +72,7 @@ export default function CoverLetterTab({
                 onClick={() =>
                   copyToClipboard(coverLetter, "Cover Letter", "cover_letter")
                 }
-                className="saas-btn-secondary text-xs h-10 px-3.5 cursor-pointer font-semibold tap-active flex items-center gap-1.5"
+                className="saas-btn-secondary text-xs h-[var(--btn-height)] px-[var(--btn-px)] cursor-pointer font-semibold tap-active flex items-center gap-1.5 rounded-[4px]"
               >
                 {copiedKey === "cover_letter" ? (
                   <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function CoverLetterTab({
               <button
                 type="button"
                 onClick={handleDownloadCoverLetterDoc}
-                className="saas-btn-outline text-xs h-10 px-3.5 cursor-pointer font-semibold tap-active flex items-center gap-1.5"
+                className="saas-btn-outline text-xs h-[var(--btn-height)] px-[var(--btn-px)] cursor-pointer font-semibold tap-active flex items-center gap-1.5 rounded-[4px]"
                 title="Download edited version as Word document"
               >
                 <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -95,7 +95,7 @@ export default function CoverLetterTab({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="saas-btn-outline text-xs h-10 px-3.5 cursor-pointer font-semibold tap-active hidden sm:flex items-center gap-1.5"
+                className="saas-btn-outline text-xs h-[var(--btn-height)] px-[var(--btn-px)] cursor-pointer font-semibold tap-active hidden sm:flex items-center gap-1.5 rounded-[4px]"
                 title="Print or save as PDF"
               >
                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
@@ -108,7 +108,7 @@ export default function CoverLetterTab({
             onClick={handleGenerateCoverLetter}
             disabled={generating}
             aria-busy={generating}
-            className="saas-btn-primary text-xs h-10 px-4 disabled:opacity-50 cursor-pointer font-semibold tap-active flex items-center gap-1.5"
+            className="saas-btn-primary text-xs h-[var(--btn-height)] px-[var(--btn-px)] disabled:opacity-50 cursor-pointer font-semibold tap-active flex items-center gap-1.5 rounded-[4px]"
           >
             {generating ? (
               <span>Writing...</span>
@@ -134,7 +134,7 @@ export default function CoverLetterTab({
               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Editable Draft — tweak your letter below before copying or downloading</span>
             </span>
-            <span className="font-mono text-slate-500 dark:text-slate-400">
+            <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
               {coverLetter.length} chars · {coverLetter.split(/\s+/).filter(Boolean).length} words
             </span>
           </div>
@@ -144,7 +144,7 @@ export default function CoverLetterTab({
             rows={16}
             aria-label="Editable cover letter text"
             placeholder="Your generated cover letter will appear here..."
-            className="w-full p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all resize-y shadow-inner"
+            className="w-full p-[var(--card-padding)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all resize-y shadow-inner"
           />
         </div>
       ) : (

@@ -58,7 +58,7 @@ export default function EmptyState({
   return (
     <div className="saas-card p-8 sm:p-12 text-center flex flex-col items-center justify-center max-w-xl mx-auto">
       <div
-        className="w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-4"
+        className="w-14 h-14 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-4"
         aria-hidden="true"
       >
         {icon || <Inbox className="w-7 h-7" />}

@@ -50,14 +50,14 @@ export default function PersonalInfoSection({
   handleFieldBlur,
 }: PersonalInfoSectionProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-[var(--gap-stack)]">
       {/* Contact Information */}
       <div>
-        <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+        <h2 className="text-lg font-bold text-nordic-text border-b border-slate-200 dark:border-slate-800 pb-2 mb-4">
           Contact Information
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-stack)]">
           <div>
             <label htmlFor="input-name" className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
               Full Name *
@@ -75,10 +75,10 @@ export default function PersonalInfoSection({
               placeholder="e.g. Alex Morgan"
               aria-invalid={Boolean(fieldErrors.name)}
               aria-describedby={fieldErrors.name ? "name-error" : undefined}
-              className={`w-full h-11 px-3.5 bg-white dark:bg-slate-900 border rounded-xl text-sm text-nordic-text focus:outline-none transition-colors ${
+              className={`w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border rounded-[4px] text-sm text-nordic-text focus:outline-none transition-colors ${
                 fieldErrors.name
                   ? "border-nordic-error focus:border-nordic-error ring-1 ring-nordic-error"
-                  : "border-nordic-border focus:border-nordic-primary"
+                  : "border-slate-200 dark:border-slate-800 focus:border-nordic-primary"
               }`}
             />
             {fieldErrors.name && (
@@ -97,7 +97,7 @@ export default function PersonalInfoSection({
               type="email"
               disabled
               value={email}
-              className="w-full h-11 px-3.5 bg-nordic-bg border border-nordic-border rounded-xl text-sm font-mono text-nordic-text-secondary cursor-not-allowed"
+              className="w-full h-[var(--input-height)] px-3.5 bg-nordic-bg border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm font-mono text-nordic-text-secondary cursor-not-allowed"
             />
           </div>
 
@@ -117,10 +117,10 @@ export default function PersonalInfoSection({
               placeholder="+1 (555) 019-2834"
               aria-invalid={Boolean(fieldErrors.phone)}
               aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
-              className={`w-full h-11 px-3.5 bg-white dark:bg-slate-900 border rounded-xl text-sm font-mono text-nordic-text focus:outline-none transition-colors ${
+              className={`w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border rounded-[4px] text-sm font-mono tabular-nums text-nordic-text focus:outline-none transition-colors ${
                 fieldErrors.phone
                   ? "border-nordic-error focus:border-nordic-error ring-1 ring-nordic-error"
-                  : "border-nordic-border focus:border-nordic-primary"
+                  : "border-slate-200 dark:border-slate-800 focus:border-nordic-primary"
               }`}
             />
             {fieldErrors.phone && (
@@ -140,7 +140,7 @@ export default function PersonalInfoSection({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. San Francisco, CA (or Remote)"
-              className="w-full h-11 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
             />
           </div>
         </div>
@@ -148,11 +148,11 @@ export default function PersonalInfoSection({
 
       {/* Target Roles & Job Type */}
       <div>
-        <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+        <h2 className="text-lg font-bold text-nordic-text border-b border-slate-200 dark:border-slate-800 pb-2 mb-4">
           Target Roles & Job Type
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-stack)]">
           <div>
             <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
               Target Job Titles (comma separated)
@@ -162,7 +162,7 @@ export default function PersonalInfoSection({
               value={targetRoles}
               onChange={(e) => setTargetRoles(e.target.value)}
               placeholder="Senior Software Engineer, Tech Lead, Frontend Architect"
-              className="w-full h-11 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
             />
           </div>
 
@@ -173,7 +173,7 @@ export default function PersonalInfoSection({
             <select
               value={jobType}
               onChange={(e) => setJobType(e.target.value)}
-              className="w-full h-11 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              className="w-full h-[var(--input-height)] px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
             >
               <option value="Full-time">Full-time</option>
               <option value="Contract">Contract</option>
@@ -185,11 +185,11 @@ export default function PersonalInfoSection({
 
       {/* Social Profiles & Links */}
       <div>
-        <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+        <h2 className="text-lg font-bold text-nordic-text border-b border-slate-200 dark:border-slate-800 pb-2 mb-4">
           Links & Profiles
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--gap-stack)]">
           <div>
             <label htmlFor="input-linkedin" className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
               LinkedIn
@@ -206,10 +206,10 @@ export default function PersonalInfoSection({
               placeholder="https://linkedin.com/in/username"
               aria-invalid={Boolean(fieldErrors.linkedinUrl)}
               aria-describedby={fieldErrors.linkedinUrl ? "linkedin-error" : undefined}
-              className={`w-full h-11 px-3.5 bg-white dark:bg-slate-900 border rounded-xl text-sm text-nordic-text focus:outline-none transition-colors ${
+              className={`w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border rounded-[4px] text-sm text-nordic-text focus:outline-none transition-colors ${
                 fieldErrors.linkedinUrl
                   ? "border-nordic-error focus:border-nordic-error ring-1 ring-nordic-error"
-                  : "border-nordic-border focus:border-nordic-primary"
+                  : "border-slate-200 dark:border-slate-800 focus:border-nordic-primary"
               }`}
             />
             {fieldErrors.linkedinUrl && (
@@ -235,10 +235,10 @@ export default function PersonalInfoSection({
               placeholder="https://github.com/username"
               aria-invalid={Boolean(fieldErrors.githubUrl)}
               aria-describedby={fieldErrors.githubUrl ? "github-error" : undefined}
-              className={`w-full h-11 px-3.5 bg-white dark:bg-slate-900 border rounded-xl text-sm text-nordic-text focus:outline-none transition-colors ${
+              className={`w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border rounded-[4px] text-sm text-nordic-text focus:outline-none transition-colors ${
                 fieldErrors.githubUrl
                   ? "border-nordic-error focus:border-nordic-error ring-1 ring-nordic-error"
-                  : "border-nordic-border focus:border-nordic-primary"
+                  : "border-slate-200 dark:border-slate-800 focus:border-nordic-primary"
               }`}
             />
             {fieldErrors.githubUrl && (
@@ -264,10 +264,10 @@ export default function PersonalInfoSection({
               placeholder="https://yourportfolio.com"
               aria-invalid={Boolean(fieldErrors.portfolioUrl)}
               aria-describedby={fieldErrors.portfolioUrl ? "portfolio-error" : undefined}
-              className={`w-full h-11 px-3.5 bg-white dark:bg-slate-900 border rounded-xl text-sm text-nordic-text focus:outline-none transition-colors ${
+              className={`w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border rounded-[4px] text-sm text-nordic-text focus:outline-none transition-colors ${
                 fieldErrors.portfolioUrl
                   ? "border-nordic-error focus:border-nordic-error ring-1 ring-nordic-error"
-                  : "border-nordic-border focus:border-nordic-primary"
+                  : "border-slate-200 dark:border-slate-800 focus:border-nordic-primary"
               }`}
             />
             {fieldErrors.portfolioUrl && (
@@ -281,7 +281,7 @@ export default function PersonalInfoSection({
 
       {/* About You */}
       <div>
-        <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+        <h2 className="text-lg font-bold text-nordic-text border-b border-slate-200 dark:border-slate-800 pb-2 mb-4">
           About You
         </h2>
         <textarea
@@ -289,7 +289,7 @@ export default function PersonalInfoSection({
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           placeholder="A brief summary of your work experience, strengths, and what you are looking for next..."
-          className="w-full p-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+          className="w-full p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
         />
       </div>
     </div>

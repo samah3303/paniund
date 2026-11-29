@@ -63,7 +63,7 @@ export default function SetupPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-white/10 rounded-none md:rounded-2xl shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col justify-between">
+    <div className="w-full max-w-md bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-slate-800 rounded-none md:rounded-[4px] shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col justify-between">
       {/* Accent Bar (Desktop only) */}
       <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
@@ -79,7 +79,7 @@ export default function SetupPasswordForm() {
         </div>
 
         {error && (
-          <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+          <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-[4px] text-xs font-semibold flex items-center gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
@@ -161,8 +161,8 @@ export default function SetupPasswordForm() {
         </form>
       </div>
 
-      <div className="border-t border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Step 1 of 2</span>
+      <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span className="font-mono tabular-nums">Step 1 of 2</span>
         <span className="font-semibold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
           Account Security

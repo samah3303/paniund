@@ -131,7 +131,7 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="nordic-card rounded-2xl sm:rounded-xl p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
             <span className="w-2 h-2 rounded-full bg-nordic-primary" />
@@ -155,7 +155,7 @@ export default function AdminUsersPage() {
 
       {message && (
         <div
-          className={`border p-3.5 sm:p-4 rounded-xl sm:rounded-xl text-xs font-semibold flex items-center justify-between ${
+          className={`border p-3.5 sm:p-4 rounded-[4px] sm:rounded-[4px] text-xs font-semibold flex items-center justify-between ${
             message.type === "success"
               ? "bg-nordic-success/10 border-nordic-success text-nordic-success"
               : "bg-nordic-error/10 border-nordic-error text-nordic-error"
@@ -179,7 +179,7 @@ export default function AdminUsersPage() {
             <button
               key={tab.id}
               onClick={() => setRoleFilter(tab.id as typeof roleFilter)}
-              className={`h-10 px-4 rounded-xl sm:rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer tap-active whitespace-nowrap ${
+              className={`h-10 px-4 rounded-[4px] sm:rounded-[4px] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer tap-active whitespace-nowrap ${
                 roleFilter === tab.id
                   ? "bg-nordic-primary text-white"
                   : "bg-white dark:bg-slate-900 text-nordic-text-secondary border border-nordic-border hover:bg-nordic-bg"
@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, email, title, location..."
-            className="w-full h-10 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl sm:rounded-xl text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15"
+            className="w-full h-10 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-[4px] sm:rounded-[4px] text-sm text-nordic-text placeholder-nordic-neutral focus:outline-none focus:border-nordic-primary focus:ring-2 focus:ring-nordic-primary/15"
           />
         </div>
       </div>
@@ -205,11 +205,11 @@ export default function AdminUsersPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 border border-nordic-border bg-white dark:bg-slate-900 rounded-2xl sm:rounded-xl animate-pulse" />
+            <div key={i} className="h-28 border border-nordic-border bg-white dark:bg-slate-900 rounded-[4px] sm:rounded-[4px] animate-pulse" />
           ))}
         </div>
       ) : candidates.length === 0 ? (
-        <div className="nordic-card rounded-2xl sm:rounded-xl p-10 text-center space-y-2">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-10 text-center space-y-2">
           <h3 className="font-bold text-base text-nordic-text">No candidates found</h3>
           <p className="text-xs text-nordic-neutral">Try adjusting your search query or filter.</p>
         </div>
@@ -220,7 +220,7 @@ export default function AdminUsersPage() {
             {candidates.map((u) => (
               <div
                 key={u.id}
-                className="nordic-card rounded-2xl p-4.5 space-y-3 shadow-2xs"
+                className="nordic-card rounded-[4px] p-4.5 space-y-3 shadow-2xs"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -262,7 +262,7 @@ export default function AdminUsersPage() {
                     <button
                       onClick={() => handleToggleRole(u)}
                       disabled={updatingId === u.id || deletingId === u.id}
-                      className={`text-xs px-2.5 py-1.5 rounded-xl font-bold border transition-colors cursor-pointer tap-active disabled:opacity-50 ${
+                      className={`text-xs px-2.5 py-1.5 rounded-[4px] font-bold border transition-colors cursor-pointer tap-active disabled:opacity-50 ${
                         u.role === "admin"
                           ? "bg-white dark:bg-slate-900 border-nordic-border text-nordic-neutral hover:text-nordic-primary"
                           : "bg-nordic-primary border-nordic-primary text-white hover:bg-nordic-primary-hover"
@@ -278,7 +278,7 @@ export default function AdminUsersPage() {
                     <button
                       onClick={() => setCandidateToDelete(u)}
                       disabled={updatingId === u.id || deletingId === u.id}
-                      className="text-xs px-2.5 py-1.5 rounded-xl font-bold border border-nordic-error/30 text-nordic-error bg-nordic-error/5 hover:bg-nordic-error hover:text-white transition-colors cursor-pointer tap-active disabled:opacity-50"
+                      className="text-xs px-2.5 py-1.5 rounded-[4px] font-bold border border-nordic-error/30 text-nordic-error bg-nordic-error/5 hover:bg-nordic-error hover:text-white transition-colors cursor-pointer tap-active disabled:opacity-50"
                       title="Delete Candidate Profile"
                     >
                       Delete
@@ -290,7 +290,7 @@ export default function AdminUsersPage() {
           </div>
 
           {/* Desktop Table View */}
-          <div className="hidden md:block nordic-card rounded-xl overflow-hidden">
+          <div className="hidden md:block nordic-card rounded-[4px] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
@@ -350,7 +350,7 @@ export default function AdminUsersPage() {
                           <button
                             onClick={() => handleToggleRole(u)}
                             disabled={updatingId === u.id || deletingId === u.id}
-                            className={`text-[11px] px-2.5 py-1.5 rounded-xl font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
+                            className={`text-[11px] px-2.5 py-1.5 rounded-[4px] font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
                               u.role === "admin"
                                 ? "bg-white dark:bg-slate-900 border-nordic-border text-nordic-neutral hover:text-nordic-primary hover:border-nordic-primary"
                                 : "bg-nordic-primary border-nordic-primary text-white hover:bg-nordic-primary-hover"
@@ -366,7 +366,7 @@ export default function AdminUsersPage() {
                           <button
                             onClick={() => setCandidateToDelete(u)}
                             disabled={updatingId === u.id || deletingId === u.id}
-                            className="text-[11px] px-2.5 py-1.5 rounded-xl font-bold border border-nordic-error/30 text-nordic-error bg-nordic-error/5 hover:bg-nordic-error hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                            className="text-[11px] px-2.5 py-1.5 rounded-[4px] font-bold border border-nordic-error/30 text-nordic-error bg-nordic-error/5 hover:bg-nordic-error hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                             title="Delete Candidate Profile"
                           >
                             Delete
@@ -390,7 +390,7 @@ export default function AdminUsersPage() {
           aria-labelledby="delete-dialog-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-nordic-border rounded-xl shadow-xl overflow-hidden p-6 space-y-4">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-nordic-border rounded-[4px] shadow-xl overflow-hidden p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-nordic-error">
               <span className="text-xl">⚠️</span>
               <h2 id="delete-dialog-title" className="text-base font-bold text-nordic-text">
@@ -404,7 +404,7 @@ export default function AdminUsersPage() {
               (<span className="font-mono text-nordic-neutral">{candidateToDelete.email}</span>)?
             </p>
 
-            <div className="p-3 bg-nordic-bg border border-nordic-border rounded-xl text-[11px] text-nordic-neutral space-y-1">
+            <div className="p-3 bg-nordic-bg border border-nordic-border rounded-[4px] text-[11px] text-nordic-neutral space-y-1">
               <div>• Profile data, uploaded resume & ATS scores will be removed</div>
               <div>• {candidateToDelete.jobsCount} saved jobs & {candidateToDelete.applicationsCount} tracked applications will be deleted</div>
               <div>• This action cannot be reversed</div>
@@ -423,7 +423,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => handleDeleteCandidate(candidateToDelete)}
                 disabled={deletingId !== null}
-                className="h-9 px-4 bg-nordic-error text-white rounded-xl text-xs font-bold uppercase tracking-wide hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 bg-nordic-error text-white rounded-[4px] text-xs font-bold uppercase tracking-wide hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {deletingId ? "Deleting..." : "Permanently Delete"}
               </button>

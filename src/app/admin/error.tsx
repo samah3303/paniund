@@ -17,7 +17,7 @@ export default function AdminError({ error, reset }: AdminErrorProps) {
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-4 font-sans">
       <div className="w-full max-w-md saas-card p-6 sm:p-8 text-center space-y-5">
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-500/20 mx-auto flex items-center justify-center">
+        <div className="w-12 h-12 rounded-[4px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-500/20 mx-auto flex items-center justify-center">
           <AlertTriangle className="w-6 h-6" aria-hidden="true" />
         </div>
 
@@ -29,7 +29,7 @@ export default function AdminError({ error, reset }: AdminErrorProps) {
             Something went wrong while loading this admin view. Try refreshing the segment or return to the admin overview.
           </p>
           {error.digest && (
-            <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 px-2.5 py-1.5 rounded-lg">
+            <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 px-2.5 py-1.5 rounded-[4px]">
               Reference ID: {error.digest}
             </p>
           )}

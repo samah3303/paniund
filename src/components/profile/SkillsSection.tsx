@@ -17,7 +17,7 @@ export default function SkillsSection({
 }: SkillsSectionProps) {
   return (
     <div>
-      <h2 className="text-lg font-bold text-nordic-text border-b border-nordic-border pb-2 mb-4">
+      <h2 className="text-lg font-bold text-nordic-text border-b border-slate-200 dark:border-slate-800 pb-2 mb-4">
         Skills
       </h2>
 
@@ -33,22 +33,22 @@ export default function SkillsSection({
             }
           }}
           placeholder="Add a skill (e.g. React, TypeScript, Python)"
-          className="flex-1 h-11 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+          className="flex-1 h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
         />
         <button
           type="button"
           onClick={addSkill}
-          className="nordic-btn-yellow h-11 px-4 text-xs font-bold uppercase tracking-wide cursor-pointer"
+          className="nordic-btn-yellow h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-bold uppercase tracking-wide cursor-pointer rounded-[4px]"
         >
           + Add
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2 min-h-16 border border-nordic-border p-4 bg-nordic-bg rounded-xl">
+      <div className="flex flex-wrap gap-2 min-h-16 border border-slate-200 dark:border-slate-800 p-[var(--card-padding)] bg-nordic-bg rounded-[4px]">
         {skills.map((skill) => (
           <span
             key={skill}
-            className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-900 border border-nordic-border text-xs font-semibold rounded-xl text-nordic-text shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold rounded-[4px] text-nordic-text shadow-2xs transition-all duration-150 ease-out hover:border-cyan-500/50"
           >
             {skill}
             <button

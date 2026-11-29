@@ -303,7 +303,7 @@ export default function ApplicationTrackerPage() {
 
         <div className="flex items-center gap-2 text-xs">
           {responseRate >= 15 ? (
-            <span className="font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20 px-2.5 py-1 rounded-[4px] inline-flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Response rate outperforming industry avg (6%)</span>
             </span>
@@ -399,14 +399,14 @@ export default function ApplicationTrackerPage() {
                 onDragOver={(e) => handleDragOver(e, col.status)}
                 onDragLeave={(e) => handleDragLeave(e, col.status)}
                 onDrop={(e) => handleDrop(e, col.status)}
-                className={`bg-slate-50/70 dark:bg-slate-900/60 border rounded-2xl shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] flex-col min-h-[300px] md:min-h-[480px] transition-all duration-200 ${
+                className={`bg-slate-50/70 dark:bg-slate-900/60 border rounded-[4px] shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] flex-col min-h-[300px] md:min-h-[480px] transition-all duration-200 ${
                   isOver
                     ? "border-2 border-cyan-500 dark:border-cyan-400 bg-cyan-50/50 dark:bg-cyan-950/30 ring-2 ring-cyan-500/20"
                     : "border-slate-200/80 dark:border-white/10"
                 } ${isMatch ? "flex" : "hidden md:flex"}`}
               >
                 {/* Column Header */}
-                <div className="p-3.5 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 rounded-t-2xl flex items-center justify-between text-xs">
+                <div className="p-3.5 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 rounded-t-[4px] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
                     <span className={`w-2.5 h-2.5 rounded-full ${col.dot}`} aria-hidden="true" />
                     <span>{col.label}</span>
@@ -427,7 +427,7 @@ export default function ApplicationTrackerPage() {
 
                   {colApps.length === 0 ? (
                     <div
-                      className={`h-28 border border-dashed rounded-xl flex items-center justify-center text-xs text-center p-3 transition-colors ${
+                      className={`h-28 border border-dashed rounded-[4px] flex items-center justify-center text-xs text-center p-3 transition-colors ${
                         isOver
                           ? "border-cyan-500 bg-cyan-50/60 dark:bg-cyan-950/30 text-cyan-600 dark:text-cyan-400 font-semibold"
                           : "border-slate-300 dark:border-white/10 text-slate-400 dark:text-slate-500"
@@ -442,7 +442,7 @@ export default function ApplicationTrackerPage() {
                         draggable={true}
                         onDragStart={(e) => handleDragStart(e, app.id)}
                         onDragEnd={handleDragEnd}
-                        className={`border rounded-xl bg-white dark:bg-slate-900 p-3.5 md:p-3 hover:border-cyan-500/40 dark:hover:border-cyan-400/40 transition-all duration-200 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] group cursor-grab active:cursor-grabbing ${
+                        className={`border rounded-[4px] bg-white dark:bg-slate-900 p-3.5 md:p-3 hover:border-cyan-500/40 dark:hover:border-cyan-400/40 transition-all duration-200 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] group cursor-grab active:cursor-grabbing ${
                           draggingAppId === app.id
                             ? "opacity-40 scale-95 border-dashed border-cyan-500"
                             : justDroppedAppId === app.id
@@ -499,7 +499,7 @@ export default function ApplicationTrackerPage() {
                                   e.target.value as ApplicationStatus
                                 )
                               }
-                              className="min-h-[44px] md:min-h-[32px] text-xs border border-slate-200 dark:border-white/10 rounded-lg bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 cursor-pointer font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500 tap-active"
+                              className="min-h-[44px] md:min-h-[32px] text-xs border border-slate-200 dark:border-white/10 rounded-[4px] bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 cursor-pointer font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500 tap-active"
                             >
                               {APPLICATION_STATUSES.map((st) => (
                                 <option key={st.value} value={st.value}>
@@ -572,7 +572,7 @@ export default function ApplicationTrackerPage() {
               value={editingNotes}
               onChange={(e) => setEditingNotes(e.target.value)}
               placeholder="Add notes from interviews, questions asked, or salary discussed..."
-              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-[4px] text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
             />
           </div>
 

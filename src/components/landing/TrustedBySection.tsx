@@ -72,8 +72,8 @@ export default function TrustedBySection() {
               : "grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto"
           }`}
         >
-          <div className="saas-card p-6 sm:p-8 text-center">
-            <div className="text-3xl sm:text-4xl font-bold text-cyan-600 dark:text-cyan-400 tracking-tight">
+          <div className="saas-card p-6 sm:p-8 text-center transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400 tracking-tight">
               {stats.resumesAnalyzed.toLocaleString()}+
             </div>
             <div className="text-sm font-semibold text-slate-900 dark:text-slate-50 mt-2">
@@ -85,8 +85,8 @@ export default function TrustedBySection() {
           </div>
 
           {hasImprovement && (
-            <div className="saas-card p-6 sm:p-8 text-center">
-              <div className="text-3xl sm:text-4xl font-bold text-cyan-600 dark:text-cyan-400 tracking-tight">
+            <div className="saas-card p-6 sm:p-8 text-center transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+              <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400 tracking-tight">
                 +{stats.averageImprovement} points
               </div>
               <div className="text-sm font-semibold text-slate-900 dark:text-slate-50 mt-2">
@@ -98,8 +98,8 @@ export default function TrustedBySection() {
             </div>
           )}
 
-          <div className="saas-card p-6 sm:p-8 text-center">
-            <div className="text-3xl sm:text-4xl font-bold text-cyan-600 dark:text-cyan-400 tracking-tight">
+          <div className="saas-card p-6 sm:p-8 text-center transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400 tracking-tight">
               {stats.jobsTracked.toLocaleString()}+
             </div>
             <div className="text-sm font-semibold text-slate-900 dark:text-slate-50 mt-2">
@@ -147,7 +147,7 @@ export default function TrustedBySection() {
             ].map((t) => (
               <div
                 key={t.initials}
-                className="saas-card p-6 sm:p-7 flex flex-col justify-between"
+                className="saas-card p-6 sm:p-7 flex flex-col justify-between transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm"
               >
                 <div>
                   <div

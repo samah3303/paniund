@@ -21,7 +21,7 @@ export default function JobSearchTipsTile({ tips }: JobSearchTipsTileProps) {
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <span className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <Lightbulb className="w-4 h-4" aria-hidden="true" />
             </span>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -37,7 +37,7 @@ export default function JobSearchTipsTile({ tips }: JobSearchTipsTileProps) {
           {items.map((tip, idx) => (
             <div
               key={idx}
-              className="border border-slate-200/80 dark:border-white/10 p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 flex gap-3 items-start"
+              className="border border-slate-200/80 dark:border-white/10 p-3 rounded-[4px] bg-slate-50/70 dark:bg-slate-800/50 flex gap-3 items-start"
             >
               <CheckCircle2 className="w-4 h-4 text-cyan-500 dark:text-cyan-400 mt-0.5 shrink-0" aria-hidden="true" />
               <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">{tip}</p>

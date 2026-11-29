@@ -17,7 +17,7 @@ export default function SetupPasswordPage() {
       </div>
       <Suspense
         fallback={
-          <div className="min-h-[300px] w-full max-w-md flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl p-8 text-sm font-semibold text-slate-600 dark:text-slate-400">
+          <div className="min-h-[300px] w-full max-w-md flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] p-8 text-sm font-semibold text-slate-600 dark:text-slate-400">
             Loading...
           </div>
         }

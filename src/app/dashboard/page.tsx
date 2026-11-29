@@ -162,7 +162,7 @@ export default function DashboardPage() {
     return (
       <div className="space-y-4 sm:space-y-6" aria-busy="true" aria-label="Loading dashboard content">
         {/* Context-aware Hero Skeleton */}
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2.5">
             <Skeleton className="h-4 w-24 rounded-[2px]" />
             <Skeleton className="h-8 w-64 rounded-[4px]" />
@@ -175,7 +175,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 3-Step Checklist Skeleton */}
-        <div className="nordic-card rounded-2xl sm:rounded-[4px] p-5 sm:p-6 space-y-4">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-5 sm:p-6 space-y-4">
           <div className="flex justify-between items-center pb-3 border-b border-nordic-border">
             <div className="space-y-1">
               <Skeleton className="h-5 w-48 rounded-[2px]" />
@@ -185,7 +185,7 @@ export default function DashboardPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="p-3.5 border border-nordic-border rounded-xl sm:rounded-[4px] space-y-2">
+              <div key={i} className="p-3.5 border border-nordic-border rounded-[4px] sm:rounded-[4px] space-y-2">
                 <Skeleton className="w-6 h-6 rounded-full" />
                 <Skeleton className="h-4 w-3/4 rounded-[2px]" />
                 <Skeleton className="h-3 w-5/6 rounded-[2px]" />
@@ -298,7 +298,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Link
               href="/dashboard/profile"
-              className={`p-3.5 rounded-xl border transition-all tap-active flex items-start gap-3 ${
+              className={`p-3.5 rounded-[4px] border transition-all tap-active flex items-start gap-3 ${
                 hasResume
                   ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-500/30"
                   : "bg-white dark:bg-slate-800/60 border-cyan-500/50 dark:border-cyan-400/40 shadow-xs"
@@ -325,7 +325,7 @@ export default function DashboardPage() {
 
             <Link
               href="/dashboard/profile"
-              className={`p-3.5 rounded-xl border transition-all tap-active flex items-start gap-3 ${
+              className={`p-3.5 rounded-[4px] border transition-all tap-active flex items-start gap-3 ${
                 hasPreferences
                   ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-500/30"
                   : "bg-white dark:bg-slate-800/60 border-slate-200 dark:border-white/10 hover:border-cyan-500/50"
@@ -352,7 +352,7 @@ export default function DashboardPage() {
 
             <Link
               href="/dashboard/jobs"
-              className={`p-3.5 rounded-xl border transition-all tap-active flex items-start gap-3 ${
+              className={`p-3.5 rounded-[4px] border transition-all tap-active flex items-start gap-3 ${
                 hasApplied
                   ? "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-500/30"
                   : "bg-white dark:bg-slate-800/60 border-slate-200 dark:border-white/10 hover:border-cyan-500/50"

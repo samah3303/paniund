@@ -28,19 +28,19 @@ export default function ResumeSection({
   handleReanalyzeAts,
 }: ResumeSectionProps) {
   return (
-    <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <div className="nordic-card rounded-[4px] p-[var(--card-padding)] border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-[var(--gap-stack)] transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
       <div className="flex items-center gap-3.5 sm:gap-4">
         <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-full bg-nordic-primary text-nordic-secondary font-bold text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-sm border-2 border-nordic-secondary">
           {(name || email || "U").charAt(0).toUpperCase()}
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide">
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[4px] uppercase tracking-wide">
               <span className="w-1.5 h-1.5 rounded-full bg-nordic-primary" />
               Candidate Profile
             </div>
             {typeof atsScore === "number" && (
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-nordic-primary/10 border border-nordic-primary/30 text-nordic-primary text-[10px] font-bold rounded-[2px] font-mono">
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-nordic-primary/10 border border-nordic-primary/30 text-nordic-primary text-[10px] font-bold rounded-[4px] font-mono tabular-nums">
                 <span>ATS Score:</span>
                 <span className="font-extrabold">{atsScore}/100</span>
               </div>
@@ -72,7 +72,7 @@ export default function ResumeSection({
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={uploadingResume}
-          className="nordic-btn-secondary text-xs h-10 sm:h-11 px-3 sm:px-4 cursor-pointer disabled:opacity-50 tap-active font-bold"
+          className="nordic-btn-secondary text-xs h-[var(--btn-height)] px-[var(--btn-px)] cursor-pointer disabled:opacity-50 tap-active font-bold rounded-[4px]"
         >
           {uploadingResume ? "Uploading..." : "📄 New Resume"}
         </button>
@@ -80,7 +80,7 @@ export default function ResumeSection({
         <button
           onClick={handleReanalyzeAts}
           disabled={analyzingAts}
-          className="nordic-btn-primary text-xs h-10 sm:h-11 px-3 sm:px-4 cursor-pointer disabled:opacity-50 tap-active font-bold"
+          className="nordic-btn-primary text-xs h-[var(--btn-height)] px-[var(--btn-px)] cursor-pointer disabled:opacity-50 tap-active font-bold rounded-[4px]"
         >
           {analyzingAts ? "Scanning..." : "⚡ Scan Resume"}
         </button>

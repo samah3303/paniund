@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-[400px] flex items-center justify-center p-6 font-sans">
-          <div className="nordic-card max-w-md w-full p-6 sm:p-8 text-center space-y-4 rounded-2xl sm:rounded-[4px] border border-nordic-border shadow-lg">
+          <div className="nordic-card max-w-md w-full p-6 sm:p-8 text-center space-y-4 rounded-[4px] sm:rounded-[4px] border border-nordic-border shadow-lg">
             <div
               className="w-14 h-14 rounded-full bg-nordic-error/10 text-nordic-error mx-auto flex items-center justify-center font-bold text-2xl"
               aria-hidden="true"

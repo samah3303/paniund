@@ -58,7 +58,7 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="nordic-card rounded-2xl sm:rounded-xl p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
             <span className="w-2 h-2 rounded-full bg-nordic-primary" />
@@ -109,7 +109,7 @@ export default function AdminAnalyticsPage() {
 
       {/* Setup & Connection Drawer */}
       {showConfig && (
-        <div className="nordic-card rounded-2xl sm:rounded-xl p-5 sm:p-7 border border-nordic-border bg-white dark:bg-slate-900 space-y-6">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-5 sm:p-7 border border-nordic-border bg-white dark:bg-slate-900 space-y-6">
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -128,7 +128,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Quick Preview Form */}
-          <form onSubmit={handleApplyCustomUrl} className="p-4 bg-nordic-bg border border-nordic-border rounded-xl sm:rounded-xl space-y-3">
+          <form onSubmit={handleApplyCustomUrl} className="p-4 bg-nordic-bg border border-nordic-border rounded-[4px] sm:rounded-[4px] space-y-3">
             <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide">
               Live Preview / Test Share URL
             </label>
@@ -138,7 +138,7 @@ export default function AdminAnalyticsPage() {
                 value={customInput}
                 onChange={(e) => setCustomInput(e.target.value)}
                 placeholder="https://cloud.umami.is/share/YOUR_TOKEN/yourdomain.com"
-                className="flex-1 h-10 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-xs font-mono text-nordic-text placeholder:text-[#999999] focus:outline-none focus:border-nordic-primary"
+                className="flex-1 h-10 px-3.5 bg-white dark:bg-slate-900 border border-nordic-border rounded-[4px] text-xs font-mono text-nordic-text placeholder:text-[#999999] focus:outline-none focus:border-nordic-primary"
               />
               <button
                 type="submit"
@@ -164,7 +164,7 @@ export default function AdminAnalyticsPage() {
           {/* Step by step checklist */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Step 1 */}
-            <div className="p-4 border border-nordic-border rounded-xl sm:rounded-xl bg-[#FAFAFA] space-y-2">
+            <div className="p-4 border border-nordic-border rounded-[4px] sm:rounded-[4px] bg-[#FAFAFA] space-y-2">
               <div className="w-6 h-6 rounded-full bg-nordic-text text-white text-xs font-bold flex items-center justify-center">
                 1
               </div>
@@ -186,7 +186,7 @@ export default function AdminAnalyticsPage() {
             </div>
 
             {/* Step 2 */}
-            <div className="p-4 border border-nordic-border rounded-xl sm:rounded-xl bg-[#FAFAFA] space-y-2">
+            <div className="p-4 border border-nordic-border rounded-[4px] sm:rounded-[4px] bg-[#FAFAFA] space-y-2">
               <div className="w-6 h-6 rounded-full bg-nordic-text text-white text-xs font-bold flex items-center justify-center">
                 2
               </div>
@@ -199,7 +199,7 @@ export default function AdminAnalyticsPage() {
             </div>
 
             {/* Step 3 */}
-            <div className="p-4 border border-nordic-border rounded-xl sm:rounded-xl bg-[#FAFAFA] space-y-2">
+            <div className="p-4 border border-nordic-border rounded-[4px] sm:rounded-[4px] bg-[#FAFAFA] space-y-2">
               <div className="w-6 h-6 rounded-full bg-nordic-text text-white text-xs font-bold flex items-center justify-center">
                 3
               </div>
@@ -213,7 +213,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Env variable snippet */}
-          <div className="p-4 bg-nordic-text text-nordic-bg rounded-xl sm:rounded-xl space-y-2 font-mono text-xs">
+          <div className="p-4 bg-nordic-text text-nordic-bg rounded-[4px] sm:rounded-[4px] space-y-2 font-mono text-xs">
             <div className="flex items-center justify-between text-[11px] text-[#A0A0A0] font-sans">
               <span>Add these to your <code className="text-nordic-secondary">.env.local</code> file:</span>
               <button
@@ -240,7 +240,7 @@ NEXT_PUBLIC_UMAMI_SHARE_URL="https://cloud.umami.is/share/TOKEN/yourdomain.com"`
 
       {/* Embedded Dashboard View */}
       {shareUrl ? (
-        <div className="nordic-card rounded-2xl sm:rounded-xl overflow-hidden border border-nordic-border bg-white dark:bg-slate-900 shadow-xs">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] overflow-hidden border border-nordic-border bg-white dark:bg-slate-900 shadow-xs">
           <div className="h-10 bg-[#FAFAFA] border-b border-nordic-border px-4 flex items-center justify-between text-xs text-nordic-neutral">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -260,7 +260,7 @@ NEXT_PUBLIC_UMAMI_SHARE_URL="https://cloud.umami.is/share/TOKEN/yourdomain.com"`
         </div>
       ) : (
         <div className="saas-card p-8 sm:p-12 text-center border border-dashed border-slate-300 dark:border-white/15 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mx-auto flex items-center justify-center">
+          <div className="w-14 h-14 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mx-auto flex items-center justify-center">
             <BarChart3 className="w-7 h-7" aria-hidden="true" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">

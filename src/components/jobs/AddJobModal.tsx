@@ -145,9 +145,9 @@ export function AddJobModal({
       subtitle="Extract details automatically from a job link or fill out manually"
       maxWidth="2xl"
     >
-      <div className="space-y-5 sm:space-y-6">
+      <div className="space-y-[var(--gap-stack)]">
         {/* URL Fast Import */}
-        <div className="border border-slate-200 dark:border-white/10 p-4 bg-slate-50/70 dark:bg-slate-800/50 rounded-xl">
+        <div className="border border-slate-200 dark:border-slate-800 p-[var(--card-padding)] bg-slate-50/70 dark:bg-slate-800/50 rounded-[4px]">
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-2">
             Paste Job Link (LinkedIn, Indeed, or company site)
           </label>
@@ -158,13 +158,13 @@ export function AddJobModal({
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://boards.greenhouse.io/company/jobs/..."
               aria-label="Job posting URL"
-              className="saas-input flex-1 h-10 px-3 text-xs"
+              className="saas-input flex-1 h-[var(--input-height)] px-3 text-xs rounded-[4px]"
             />
             <button
               type="button"
               onClick={handleParseUrl}
               disabled={parsingUrl || !urlInput.trim()}
-              className="saas-btn-secondary h-10 px-4 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              className="saas-btn-secondary h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-semibold disabled:opacity-50 cursor-pointer rounded-[4px]"
             >
               {parsingUrl ? "Fetching..." : "Auto-Fill"}
             </button>
@@ -176,8 +176,8 @@ export function AddJobModal({
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="space-y-[var(--gap-stack)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--gap-stack)]">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                 Job Title *
@@ -188,7 +188,7 @@ export function AddJobModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Staff Software Engineer"
-                className="saas-input w-full h-10 px-3 text-sm"
+                className="saas-input w-full h-[var(--input-height)] px-3 text-sm rounded-[4px]"
               />
             </div>
             <div>
@@ -201,12 +201,12 @@ export function AddJobModal({
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="e.g. Spotify"
-                className="saas-input w-full h-10 px-3 text-sm"
+                className="saas-input w-full h-[var(--input-height)] px-3 text-sm rounded-[4px]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--gap-stack)]">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
                 Location
@@ -216,7 +216,7 @@ export function AddJobModal({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. Remote / Hybrid"
-                className="saas-input w-full h-10 px-3 text-sm"
+                className="saas-input w-full h-[var(--input-height)] px-3 text-sm rounded-[4px]"
               />
             </div>
             <div>
@@ -228,7 +228,7 @@ export function AddJobModal({
                 value={salary}
                 onChange={(e) => setSalary(e.target.value)}
                 placeholder="e.g. $180,000 - $220,000"
-                className="saas-input w-full h-10 px-3 text-sm font-mono"
+                className="saas-input w-full h-[var(--input-height)] px-3 text-sm font-mono tabular-nums rounded-[4px]"
               />
             </div>
             <div>
@@ -238,7 +238,7 @@ export function AddJobModal({
               <select
                 value={jobType}
                 onChange={(e) => setJobType(e.target.value)}
-                className="saas-input w-full h-10 px-3 text-sm"
+                className="saas-input w-full h-[var(--input-height)] px-3 text-sm rounded-[4px]"
               >
                 <option value="Full-time">Full-time</option>
                 <option value="Contract">Contract</option>
@@ -256,7 +256,7 @@ export function AddJobModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Paste the core responsibilities..."
-              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
             />
           </div>
 
@@ -269,15 +269,15 @@ export function AddJobModal({
               value={requirements}
               onChange={(e) => setRequirements(e.target.value)}
               placeholder="5+ years Go or TypeScript&#10;Cloud infrastructure in AWS&#10;Kubernetes in production"
-              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+              className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200/80 dark:border-white/10">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="saas-btn-outline h-10 px-4 text-xs font-semibold cursor-pointer"
+              className="saas-btn-outline h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-semibold cursor-pointer rounded-[4px]"
             >
               Cancel
             </button>
@@ -285,7 +285,7 @@ export function AddJobModal({
               type="submit"
               disabled={savingJob}
               aria-busy={savingJob}
-              className="saas-btn-primary h-10 px-6 text-xs font-semibold uppercase tracking-wide disabled:opacity-50 cursor-pointer"
+              className="saas-btn-primary h-[var(--btn-height)] px-6 text-xs font-semibold uppercase tracking-wide disabled:opacity-50 cursor-pointer rounded-[4px]"
             >
               {savingJob ? "Saving..." : "Save Job"}
             </button>

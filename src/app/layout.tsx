@@ -6,6 +6,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { DensityProvider } from "@/components/DensityProvider";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -108,10 +109,12 @@ export default function RootLayout({
           />
         )}
         <ThemeProvider>
-          <ErrorBoundary>
-            {children}
-            <PwaInstallPrompt />
-          </ErrorBoundary>
+          <DensityProvider>
+            <ErrorBoundary>
+              {children}
+              <PwaInstallPrompt />
+            </ErrorBoundary>
+          </DensityProvider>
         </ThemeProvider>
         <ServiceWorkerRegister />
       </body>

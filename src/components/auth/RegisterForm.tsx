@@ -73,7 +73,7 @@ export default function RegisterForm() {
   return (
     <div>
       {error && (
-        <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 p-3 rounded-xl text-xs font-medium flex items-center gap-2">
+        <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 p-3 rounded-[4px] text-xs font-medium flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" aria-hidden="true" />
           <span>{error}</span>
         </div>
@@ -182,7 +182,7 @@ export default function RegisterForm() {
             .
           </p>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-white/10 text-center">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-center">
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Already have an account?{" "}
               <Link

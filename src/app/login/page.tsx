@@ -16,14 +16,14 @@ function LoginFormSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
       <div>
-        <div className="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded mb-1.5" />
-        <div className="h-11 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl" />
+        <div className="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded-[4px] mb-1.5" />
+        <div className="h-11 w-full bg-slate-100 dark:bg-slate-800/60 rounded-[4px]" />
       </div>
       <div>
-        <div className="h-4 w-20 bg-slate-200 dark:bg-slate-800 rounded mb-1.5" />
-        <div className="h-11 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl" />
+        <div className="h-4 w-20 bg-slate-200 dark:bg-slate-800 rounded-[4px] mb-1.5" />
+        <div className="h-11 w-full bg-slate-100 dark:bg-slate-800/60 rounded-[4px]" />
       </div>
-      <div className="h-11 w-full bg-cyan-500/30 rounded-xl mt-2" />
+      <div className="h-11 w-full bg-cyan-500/30 rounded-[4px] mt-2" />
     </div>
   );
 }
@@ -52,7 +52,7 @@ export default async function LoginPage() {
       </div>
 
       {/* Login Card */}
-      <div className="w-full max-w-md flex-1 flex flex-col justify-between md:flex-initial md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-white/10 md:rounded-2xl md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
+      <div className="w-full max-w-md flex-1 flex flex-col justify-between md:flex-initial md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-slate-800 md:rounded-[4px] md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
         <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
         <div className="py-2 md:p-8 flex-1 flex flex-col justify-between">
@@ -70,7 +70,7 @@ export default async function LoginPage() {
           </Suspense>
         </div>
 
-        <div className="hidden md:block px-8 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200/80 dark:border-white/10 text-center text-xs text-slate-600 dark:text-slate-400">
+        <div className="hidden md:block px-8 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-600 dark:text-slate-400">
           Don&apos;t have an account?{" "}
           <Link
             href="/#dropzone"

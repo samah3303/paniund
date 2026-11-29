@@ -83,7 +83,7 @@ export default function LoginForm() {
   return (
     <div>
       {isResumeUploaded && (
-        <div className="mb-6 border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 p-3.5 rounded-xl text-xs font-medium flex items-start gap-2.5">
+        <div className="mb-6 border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 p-3.5 rounded-[4px] text-xs font-medium flex items-start gap-2.5">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" aria-hidden="true" />
           <div>
             <p className="font-semibold text-slate-900 dark:text-slate-100">
@@ -101,7 +101,7 @@ export default function LoginForm() {
       )}
 
       {isResetSuccess && (
-        <div className="mb-6 border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 p-3 rounded-xl text-xs font-medium flex items-center gap-2">
+        <div className="mb-6 border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 p-3 rounded-[4px] text-xs font-medium flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" aria-hidden="true" />
           <span>
             Your password has been successfully updated! Please sign in with your new credentials.
@@ -110,7 +110,7 @@ export default function LoginForm() {
       )}
 
       {error && (
-        <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 p-3 rounded-xl text-xs font-medium flex items-center gap-2">
+        <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 p-3 rounded-[4px] text-xs font-medium flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" aria-hidden="true" />
           <span>{error}</span>
         </div>
@@ -191,7 +191,7 @@ export default function LoginForm() {
 
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200 dark:border-white/10" />
+              <div className="w-full border-t border-slate-200 dark:border-slate-800" />
             </div>
             <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
               <span className="bg-white dark:bg-slate-900 px-2.5 text-slate-500 dark:text-slate-400 font-semibold">
@@ -210,7 +210,7 @@ export default function LoginForm() {
             <span>{demoLoading ? "Authenticating..." : "Explore Demo Workspace"}</span>
           </button>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-white/10 text-center">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-center">
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Don&apos;t have an account yet?{" "}
               <Link

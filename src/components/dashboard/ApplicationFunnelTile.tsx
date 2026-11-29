@@ -50,7 +50,7 @@ export default function ApplicationFunnelTile({
         {/* Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 gap-2 mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <div className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <TrendingUp className="w-4 h-4" aria-hidden="true" />
             </div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
@@ -81,7 +81,7 @@ export default function ApplicationFunnelTile({
 
         {/* 3 Core Funnel KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5">
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/10 rounded-xl flex flex-col justify-between">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/10 rounded-[4px] flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1 font-semibold">
               <span className="uppercase tracking-wider">Submitted</span>
               <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400" />
@@ -97,7 +97,7 @@ export default function ApplicationFunnelTile({
             </div>
           </div>
 
-          <div className="p-4 bg-cyan-50/40 dark:bg-cyan-950/20 border border-cyan-500/35 dark:border-cyan-400/30 rounded-xl flex flex-col justify-between shadow-xs">
+          <div className="p-4 bg-cyan-50/40 dark:bg-cyan-950/20 border border-cyan-500/35 dark:border-cyan-400/30 rounded-[4px] flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between text-xs font-semibold text-cyan-700 dark:text-cyan-300 mb-1">
               <span className="uppercase tracking-wider">Interview Rate</span>
               <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400" />
@@ -127,7 +127,7 @@ export default function ApplicationFunnelTile({
             </div>
           </div>
 
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/10 rounded-xl flex flex-col justify-between">
+          <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/10 rounded-[4px] flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1 font-semibold">
               <span className="uppercase tracking-wider">Offers Received</span>
               <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
@@ -145,7 +145,7 @@ export default function ApplicationFunnelTile({
         </div>
 
         {/* Visual Step-Down Funnel Graph */}
-        <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/10 rounded-xl mb-5 space-y-3">
+        <div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/10 rounded-[4px] mb-5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-slate-100">
             <span className="uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
               Visual Pipeline Progression
@@ -211,8 +211,8 @@ export default function ApplicationFunnelTile({
         </div>
 
         {/* Coaching Insight Box */}
-        <div className="p-4 bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-500/20 dark:border-cyan-400/20 rounded-xl flex items-start gap-3 text-xs">
-          <div className="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 shrink-0">
+        <div className="p-4 bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-500/20 dark:border-cyan-400/20 rounded-[4px] flex items-start gap-3 text-xs">
+          <div className="p-1.5 rounded-[4px] bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 shrink-0">
             <Lightbulb className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="space-y-1">

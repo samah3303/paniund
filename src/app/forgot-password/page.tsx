@@ -36,7 +36,7 @@ export default async function ForgotPasswordPage() {
       </div>
 
       {/* Card on Desktop / Edge-to-Edge Container on Mobile */}
-      <div className="w-full max-w-md flex-1 flex flex-col justify-between md:flex-initial md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-white/10 md:rounded-2xl md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
+      <div className="w-full max-w-md flex-1 flex flex-col justify-between md:flex-initial md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-slate-800 md:rounded-[4px] md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
         {/* Top Accent Bar (Desktop only) */}
         <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 

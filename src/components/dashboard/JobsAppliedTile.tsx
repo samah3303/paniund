@@ -26,7 +26,7 @@ export default function JobsAppliedTile({
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <div className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <Briefcase className="w-4 h-4" aria-hidden="true" />
             </div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
@@ -39,16 +39,16 @@ export default function JobsAppliedTile({
         </div>
 
         {/* Primary Count */}
-        <div className="flex items-baseline justify-between my-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200/80 dark:border-white/10">
+        <div className="flex items-baseline justify-between my-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-[4px] border border-slate-200/80 dark:border-white/10">
           <div>
-            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none font-mono">
+            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none font-mono tabular-nums">
               {totalApplied}
             </div>
             <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-2">
               Applications tracked
             </div>
           </div>
-          <div className="font-mono text-[11px] font-semibold px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-cyan-600 dark:text-cyan-400">
+          <div className="font-mono text-[11px] font-semibold px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-[4px] text-cyan-600 dark:text-cyan-400">
             BY STAGE
           </div>
         </div>
@@ -71,7 +71,7 @@ export default function JobsAppliedTile({
                     {st.label}
                   </span>
                 </div>
-                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                   {count}
                 </span>
               </div>

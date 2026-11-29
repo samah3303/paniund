@@ -100,6 +100,36 @@
     --elevation-1: var(--shadow-1);
     --elevation-2: var(--shadow-2);
     --elevation-3: var(--shadow-3);
+
+    /* Enterprise 4px Radius & Global Density Tokens */
+    --radius: 4px;
+    --radius-base: 4px;
+    --space-unit: 0.25rem;
+    --btn-height: 2.5rem;
+    --btn-px: 1.25rem;
+    --btn-py: 0.5rem;
+    --input-height: 2.5rem;
+    --card-padding: 1.25rem;
+    --table-cell-py: 0.75rem;
+    --gap-stack: 1rem;
+  }
+
+  [data-density="compact"] {
+    font-size: 0.9375rem;
+    --space-unit: 0.1875rem;
+    --btn-height: 2rem;
+    --btn-px: 0.75rem;
+    --btn-py: 0.375rem;
+    --input-height: 2rem;
+    --card-padding: 0.875rem;
+    --table-cell-py: 0.4375rem;
+    --gap-stack: 0.625rem;
+  }
+
+  [data-density="compact"] table th,
+  [data-density="compact"] table td {
+    padding-top: var(--table-cell-py);
+    padding-bottom: var(--table-cell-py);
   }
 
   .dark {
@@ -151,6 +181,36 @@
     --elevation-1: var(--shadow-1);
     --elevation-2: var(--shadow-2);
     --elevation-3: var(--shadow-3);
+
+    /* Enterprise 4px Radius & Global Density Tokens */
+    --radius: 4px;
+    --radius-base: 4px;
+    --space-unit: 0.25rem;
+    --btn-height: 2.5rem;
+    --btn-px: 1.25rem;
+    --btn-py: 0.5rem;
+    --input-height: 2.5rem;
+    --card-padding: 1.25rem;
+    --table-cell-py: 0.75rem;
+    --gap-stack: 1rem;
+  }
+
+  [data-density="compact"] {
+    font-size: 0.9375rem;
+    --space-unit: 0.1875rem;
+    --btn-height: 2rem;
+    --btn-px: 0.75rem;
+    --btn-py: 0.375rem;
+    --input-height: 2rem;
+    --card-padding: 0.875rem;
+    --table-cell-py: 0.4375rem;
+    --gap-stack: 0.625rem;
+  }
+
+  [data-density="compact"] table th,
+  [data-density="compact"] table td {
+    padding-top: var(--table-cell-py);
+    padding-bottom: var(--table-cell-py);
   }
 
   html {
@@ -208,7 +268,7 @@
   color: #FFFFFF;
   font-weight: 600;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow-accent);
   text-decoration: none;
   transition: top 0.15s ease-out;
@@ -308,14 +368,14 @@
 .saas-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
-  border-radius: 16px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow-1);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  transition: box-shadow 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out, background-color 0.15s ease-out;
 }
 .nordic-card:hover,
 .saas-card:hover {
   box-shadow: var(--shadow-2);
-  border-color: var(--border-cyan);
+  border-color: rgba(6, 182, 212, 0.5);
 }
 
 /* Buttons */
@@ -325,13 +385,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
-  padding: 0 20px;
+  height: var(--btn-height);
+  padding: 0 var(--btn-px);
   background-color: #06B6D4;
   color: #FFFFFF;
   font-weight: 600;
   font-size: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid transparent;
   box-shadow: var(--shadow-accent);
   cursor: pointer;
@@ -374,13 +434,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
-  padding: 0 20px;
+  height: var(--btn-height);
+  padding: 0 var(--btn-px);
   background-color: var(--bg-surface);
   color: var(--accent-primary);
   font-weight: 600;
   font-size: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-cyan);
   box-shadow: var(--shadow-1);
   cursor: pointer;
@@ -398,13 +458,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
-  padding: 0 20px;
+  height: var(--btn-height);
+  padding: 0 var(--btn-px);
   background-color: var(--accent-tint);
   color: var(--accent-active);
   font-weight: 600;
   font-size: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-cyan);
   box-shadow: var(--shadow-1);
   cursor: pointer;
@@ -431,13 +491,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
-  padding: 0 20px;
+  height: var(--btn-height);
+  padding: 0 var(--btn-px);
   background-color: var(--bg-surface);
   color: var(--text-primary);
   font-weight: 600;
   font-size: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-default);
   box-shadow: var(--shadow-1);
   cursor: pointer;
@@ -457,12 +517,12 @@
 /* Inputs */
 .nordic-input,
 .saas-input {
-  height: 42px;
+  height: var(--input-height);
   padding: 0 14px;
   background-color: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-size: 14px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
@@ -491,7 +551,7 @@
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
-  border-radius: 9999px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-default);
 }
 .nordic-chip-active {
@@ -522,9 +582,9 @@
 }
 
 /* Backward-compatibility bridge for previously hardcoded De Stijl classes */
-.destijl-border { border: 1px solid var(--border-default); border-radius: 12px; }
-.destijl-border-bold { border: 1.5px solid var(--accent-primary); border-radius: 12px; }
-.destijl-border-heavy { border: 1.5px solid var(--accent-primary); border-radius: 12px; }
+.destijl-border { border: 1px solid var(--border-default); border-radius: var(--radius); }
+.destijl-border-bold { border: 1.5px solid var(--accent-primary); border-radius: var(--radius); }
+.destijl-border-heavy { border: 1.5px solid var(--accent-primary); border-radius: var(--radius); }
 .destijl-shadow { box-shadow: var(--shadow-1); }
 .destijl-shadow-sm { box-shadow: var(--shadow-1); }
 .destijl-shadow-lg { box-shadow: var(--shadow-2); }
@@ -533,7 +593,7 @@
 .destijl-btn-primary {
   background-color: #06B6D4;
   color: #FFFFFF;
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-weight: 600;
   padding: 10px 20px;
   display: inline-flex;
@@ -559,7 +619,7 @@
   background-color: var(--bg-surface);
   color: var(--accent-primary);
   border: 1px solid var(--border-cyan);
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-weight: 600;
   padding: 10px 20px;
   display: inline-flex;
@@ -576,7 +636,7 @@
   background-color: var(--accent-tint);
   color: var(--accent-active);
   border: 1px solid var(--border-cyan);
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-weight: 600;
   padding: 10px 20px;
   display: inline-flex;
@@ -589,7 +649,7 @@
   background-color: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-weight: 600;
   padding: 10px 20px;
   display: inline-flex;
@@ -601,23 +661,28 @@
   background-color: var(--bg-canvas-secondary);
 }
 
-/* Custom Scrollbar */
+/* Ultra-thin, low-contrast enterprise scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas-secondary);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: var(--radius);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: rgba(148, 163, 184, 0.6);
 }
 
 /* Mobile Native App Enhancements */

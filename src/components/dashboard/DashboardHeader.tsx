@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
+import { DensityToggle } from "@/components/DensityProvider";
 import MobileTopBar from "./MobileTopBar";
 
 interface DashboardHeaderProps {
@@ -74,7 +75,7 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
             <Logo theme="auto" href="/dashboard" />
 
             {/* Quick search input (desktop only) */}
-            <div className="hidden lg:flex items-center bg-slate-50 dark:bg-slate-800/80 rounded-xl px-3.5 h-9 w-80 text-sm text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 focus-within:border-cyan-500 dark:focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-500/20 transition-all">
+            <div className="hidden lg:flex items-center bg-slate-50 dark:bg-slate-800/80 rounded-[4px] px-3.5 h-9 w-80 text-sm text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 focus-within:border-cyan-500 dark:focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-500/20 transition-all">
               <Search
                 className="w-4 h-4 text-slate-400 dark:text-slate-500 mr-2.5 shrink-0"
                 aria-hidden="true"
@@ -98,13 +99,14 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
           </div>
 
           {/* Actions & User Badge Right */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <DensityToggle />
             <ThemeToggle />
 
             {isAdmin && (
               <Link
                 href="/admin"
-                className="h-9 px-3 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 dark:border-cyan-400/25 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 text-xs font-semibold transition-all flex items-center gap-1.5 tap-active"
+                className="h-9 px-3 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 dark:border-cyan-400/25 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 hover:border-cyan-500/50 text-xs font-semibold transition-all duration-150 ease-out flex items-center gap-1.5 tap-active"
                 title="Admin Control Center"
                 aria-label="Admin Control Center"
               >
@@ -121,7 +123,7 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
             {/* Desktop User Info */}
             <Link
               href="/dashboard/profile"
-              className="hidden sm:flex items-center gap-2.5 px-2 py-1 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors"
+              className="hidden sm:flex items-center gap-2.5 px-2 py-1 rounded-[4px] hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors"
             >
               <span className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-cyan-600 dark:from-cyan-400 dark:to-cyan-500 text-white dark:text-[#090D16] font-bold text-xs flex items-center justify-center shadow-[0_2px_8px_rgba(6,182,212,0.3)]">
                 {userInitial}
@@ -139,7 +141,7 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
               aria-label="Sign out of account"
-              className="h-9 px-3 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-white/20 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all cursor-pointer tap-active flex items-center gap-1.5"
+              className="h-9 px-3 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-cyan-500/50 hover:shadow-sm text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all duration-150 ease-out cursor-pointer tap-active flex items-center gap-1.5"
             >
               <LogOut className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               <span>Sign Out</span>

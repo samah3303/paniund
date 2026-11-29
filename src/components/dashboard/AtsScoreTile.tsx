@@ -46,7 +46,7 @@ export default function AtsScoreTile({
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <div className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <Gauge className="w-4 h-4" aria-hidden="true" />
             </div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
@@ -59,9 +59,9 @@ export default function AtsScoreTile({
         </div>
 
         {/* Primary Score Readout */}
-        <div className="flex items-center justify-between my-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200/80 dark:border-white/10">
+        <div className="flex items-center justify-between my-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-[4px] border border-slate-200/80 dark:border-white/10">
           <div>
-            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none font-mono">
+            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none font-mono tabular-nums">
               {displayScore}
               <span className="text-lg font-normal text-slate-400 dark:text-slate-500">
                 /100
@@ -77,9 +77,9 @@ export default function AtsScoreTile({
           </div>
 
           <div
-            className={`w-16 h-14 rounded-xl flex flex-col items-center justify-center font-bold text-xs ${badge.bg} ${badge.text} shadow-xs shrink-0`}
+            className={`w-16 h-14 rounded-[4px] flex flex-col items-center justify-center font-bold text-xs ${badge.bg} ${badge.text} shadow-xs shrink-0`}
           >
-            <span className="text-base leading-none font-bold">{displayScore}%</span>
+            <span className="text-base leading-none font-bold font-mono tabular-nums">{displayScore}%</span>
             <span className="text-[9px] uppercase font-mono mt-1 tracking-wider">
               {badge.label}
             </span>

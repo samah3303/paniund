@@ -20,8 +20,8 @@ export default function ThemeToggle({
 
   const buttonSize =
     size === "sm"
-      ? "h-9 w-9 rounded-lg"
-      : "h-9 px-2.5 rounded-lg";
+      ? "h-9 w-9 rounded-[4px]"
+      : "h-9 px-2.5 rounded-[4px]";
 
   return (
     <button

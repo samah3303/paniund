@@ -46,7 +46,7 @@ export default function Toast({
       className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-[70] max-w-sm sm:max-w-md w-auto"
     >
       <div
-        className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-[0_20px_25px_-5px_rgba(15,23,42,0.18),0_8px_10px_-6px_rgba(15,23,42,0.1)] border text-xs sm:text-sm font-semibold transition-all ${bgStyles}`}
+        className={`flex items-center gap-3 px-4 py-3 rounded-[4px] shadow-[0_20px_25px_-5px_rgba(15,23,42,0.18),0_8px_10px_-6px_rgba(15,23,42,0.1)] border text-xs sm:text-sm font-semibold transition-all ${bgStyles}`}
       >
         <IconComponent className="w-4 h-4 shrink-0" aria-hidden="true" />
         <p className="flex-1 leading-snug">{message}</p>
@@ -55,7 +55,7 @@ export default function Toast({
             type="button"
             onClick={onClose}
             aria-label="Dismiss notification"
-            className="w-7 h-7 -mr-1 rounded-lg hover:bg-black/15 flex items-center justify-center transition-colors tap-active cursor-pointer"
+            className="w-7 h-7 -mr-1 rounded-[4px] hover:bg-black/15 flex items-center justify-center transition-colors tap-active cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

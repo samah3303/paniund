@@ -31,7 +31,7 @@ export default function NotFound() {
       {/* Main 404 Container */}
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md saas-card p-8 text-center space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mx-auto flex items-center justify-center">
+          <div className="w-14 h-14 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 mx-auto flex items-center justify-center">
             <Compass className="w-7 h-7" aria-hidden="true" />
           </div>
 

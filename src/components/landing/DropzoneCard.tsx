@@ -137,10 +137,10 @@ export default function DropzoneCard() {
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl transition-all p-6 sm:p-8 text-center cursor-pointer ${
+          className={`border-2 border-dashed rounded-[4px] transition-all duration-150 ease-out p-6 sm:p-8 text-center cursor-pointer ${
             dragging
               ? "border-cyan-500 bg-cyan-50/70 dark:border-cyan-400 dark:bg-cyan-950/30"
-              : "border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-slate-800/40 hover:border-cyan-500/60 dark:hover:border-cyan-400/50 hover:bg-cyan-50/30 dark:hover:bg-cyan-950/20"
+              : "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-cyan-500/50 dark:hover:border-cyan-400/50 hover:bg-cyan-50/30 dark:hover:bg-cyan-950/20 hover:shadow-sm"
           }`}
         >
           <input
@@ -152,7 +152,7 @@ export default function DropzoneCard() {
           />
 
           <div className="flex flex-col items-center justify-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 dark:border-cyan-400/25 flex items-center justify-center shadow-xs">
+            <div className="w-12 h-12 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 dark:border-cyan-400/25 flex items-center justify-center shadow-xs">
               <UploadCloud className="w-6 h-6" aria-hidden="true" />
             </div>
 
@@ -167,14 +167,14 @@ export default function DropzoneCard() {
 
             {uploading && (
               <div className="w-full max-w-xs mt-3">
-                <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div className="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-[4px] overflow-hidden">
                   <div
-                    className="h-full bg-cyan-500 dark:bg-cyan-400 rounded-full transition-all duration-200"
+                    className="h-full bg-cyan-500 dark:bg-cyan-400 rounded-[4px] transition-all duration-200"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
                 <span className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 mt-1.5 block">
-                  Analyzing resume... {progress}%
+                  Analyzing resume... <span className="font-mono tabular-nums">{progress}%</span>
                 </span>
               </div>
             )}
@@ -182,7 +182,7 @@ export default function DropzoneCard() {
             {needsEmail && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="mt-3 p-4 bg-white dark:bg-slate-900 border border-cyan-500/40 dark:border-cyan-400/40 rounded-xl text-left w-full max-w-md mx-auto shadow-xs"
+                className="mt-3 p-4 bg-white dark:bg-slate-900 border border-cyan-500/40 dark:border-cyan-400/40 rounded-[4px] text-left w-full max-w-md mx-auto shadow-xs"
               >
                 <div className="flex items-center gap-2 mb-2.5 text-slate-900 dark:text-slate-100 font-semibold text-xs">
                   <Mail className="w-4 h-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
@@ -220,7 +220,7 @@ export default function DropzoneCard() {
             {error && !needsEmail && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="mt-2.5 p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-xl text-xs font-medium flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-left"
+                className="mt-2.5 p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-500/30 rounded-[4px] text-xs font-medium flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-left"
               >
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function DropzoneCard() {
         </div>
 
         {/* Pricing Statement Banner */}
-        <div className="mt-3.5 p-3 bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-500/20 dark:border-cyan-400/20 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+        <div className="mt-3.5 p-3 bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-500/20 dark:border-cyan-400/20 rounded-[4px] flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" aria-hidden="true" />
             <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">

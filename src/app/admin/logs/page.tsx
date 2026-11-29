@@ -51,7 +51,7 @@ export default function AdminLogsPage() {
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="nordic-card rounded-2xl sm:rounded-xl p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
             <span className="w-2 h-2 rounded-full bg-nordic-primary" />
@@ -91,7 +91,7 @@ export default function AdminLogsPage() {
           <button
             key={tab.id}
             onClick={() => setFilterAction(tab.id)}
-            className={`h-10 px-4 rounded-xl sm:rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer tap-active whitespace-nowrap ${
+            className={`h-10 px-4 rounded-[4px] sm:rounded-[4px] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer tap-active whitespace-nowrap ${
               filterAction === tab.id
                 ? "bg-nordic-primary text-white"
                 : "bg-white dark:bg-slate-900 text-nordic-text-secondary border border-nordic-border hover:bg-nordic-bg"
@@ -106,11 +106,11 @@ export default function AdminLogsPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-20 border border-nordic-border bg-white dark:bg-slate-900 rounded-2xl sm:rounded-xl animate-pulse" />
+            <div key={i} className="h-20 border border-nordic-border bg-white dark:bg-slate-900 rounded-[4px] sm:rounded-[4px] animate-pulse" />
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <div className="nordic-card rounded-2xl sm:rounded-xl p-10 text-center space-y-2">
+        <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-10 text-center space-y-2">
           <h3 className="font-bold text-base text-nordic-text">No activity logs found</h3>
           <p className="text-xs text-nordic-neutral">Telemetry events will appear as candidates search for jobs.</p>
         </div>
@@ -122,7 +122,7 @@ export default function AdminLogsPage() {
             return (
               <div
                 key={log.id}
-                className="nordic-card rounded-xl sm:rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:border-nordic-primary transition-all"
+                className="nordic-card rounded-[4px] sm:rounded-[4px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:border-nordic-primary transition-all"
               >
                 <div className="flex items-start gap-3">
                   <div

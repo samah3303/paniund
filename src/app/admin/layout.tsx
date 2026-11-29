@@ -47,7 +47,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090D16] p-4 font-sans">
         <div className="saas-card max-w-md w-full p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 mx-auto flex items-center justify-center">
+          <div className="w-12 h-12 rounded-[4px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 mx-auto flex items-center justify-center">
             <XCircle className="w-6 h-6" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
@@ -124,7 +124,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             <Link
               href="/dashboard"
               aria-label="Return to candidate dashboard"
-              className="h-9 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 px-3 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 transition-colors flex items-center gap-1.5 tap-active"
+              className="h-9 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 px-3 rounded-[4px] border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800/80 transition-colors flex items-center gap-1.5 tap-active"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Candidate View</span>
@@ -134,7 +134,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
               aria-label="Sign out of admin portal"
-              className="h-9 px-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors cursor-pointer tap-active flex items-center gap-1.5"
+              className="h-9 px-3 rounded-[4px] bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors cursor-pointer tap-active flex items-center gap-1.5"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Exit</span>

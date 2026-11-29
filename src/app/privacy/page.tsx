@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans antialiased transition-colors duration-200">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-50 bg-white dark:bg-slate-900/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-[0_1px_3px_0_rgba(0,0,0,0.04)] pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex h-16 max-w-[1000px] items-center justify-between px-4 sm:px-6">
           <Logo theme="auto" size="sm" href="/" />
 
@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
             </Link>
             <Link
               href="/login"
-              className="saas-btn-primary h-8 px-3.5 inline-flex items-center text-xs font-semibold rounded-lg tap-active"
+              className="saas-btn-primary h-8 px-3.5 inline-flex items-center text-xs font-semibold rounded-[4px] tap-active"
             >
               Sign In
             </Link>
@@ -41,8 +41,8 @@ export default function PrivacyPolicyPage() {
         {/* Document Header Card */}
         <div className="saas-card overflow-hidden mb-8">
           <div className="h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
-          <div className="p-6 sm:p-10 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-slate-950/40">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 rounded-full text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 mb-3">
+          <div className="p-6 sm:p-10 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/20 rounded-[4px] text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 mb-3">
               <Lock className="w-3 h-3" aria-hidden="true" />
               <span>Privacy &amp; Data Stewardship</span>
             </div>
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           {/* Quick Summary Box */}
-          <div className="p-6 sm:p-8 bg-cyan-50/60 dark:bg-cyan-950/20 border-b border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <div className="p-6 sm:p-8 bg-cyan-50/60 dark:bg-cyan-950/20 border-b border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
             <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" aria-hidden="true" />
               <span>Our core privacy pledge in 3 sentences:</span>

@@ -113,7 +113,7 @@ function CompleteProfileContent() {
         <ThemeToggle size="sm" />
       </div>
 
-      <div className="w-full max-w-2xl bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-white/10 rounded-none md:rounded-2xl shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col">
+      <div className="w-full max-w-2xl bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-slate-800 rounded-none md:rounded-[4px] shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col">
         {/* Accent Bar (Desktop only) */}
         <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
@@ -128,7 +128,7 @@ function CompleteProfileContent() {
           </div>
 
           {error && (
-            <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-xl text-xs font-semibold">
+            <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-[4px] text-xs font-semibold">
               {error}
             </div>
           )}
@@ -189,7 +189,7 @@ function CompleteProfileContent() {
                   value={minSalary}
                   onChange={(e) => setMinSalary(e.target.value)}
                   placeholder="140000"
-                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm font-mono"
+                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm font-mono tabular-nums"
                 />
               </div>
 
@@ -202,7 +202,7 @@ function CompleteProfileContent() {
                   value={maxSalary}
                   onChange={(e) => setMaxSalary(e.target.value)}
                   placeholder="220000"
-                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm font-mono"
+                  className="saas-input w-full h-12 md:h-11 px-4 text-base md:text-sm font-mono tabular-nums"
                 />
               </div>
             </div>
@@ -236,7 +236,7 @@ function CompleteProfileContent() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2 min-h-12 border border-slate-200 dark:border-white/10 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <div className="flex flex-wrap gap-2 min-h-12 border border-slate-200 dark:border-slate-800 p-3 rounded-[4px] bg-slate-50 dark:bg-slate-950/60">
                 {skills.length === 0 ? (
                   <span className="text-xs text-slate-400 dark:text-slate-500 self-center">
                     No custom keywords added yet. Type a skill above and press Enter.
@@ -245,7 +245,7 @@ function CompleteProfileContent() {
                   skills.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-semibold rounded-lg text-slate-800 dark:text-slate-200 shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold rounded-[4px] text-slate-800 dark:text-slate-200 shadow-2xs transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm"
                     >
                       {skill}
                       <button
@@ -274,8 +274,8 @@ function CompleteProfileContent() {
           </form>
         </div>
 
-        <div className="border-t border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span>Step 2 of 2</span>
+        <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-mono tabular-nums">Step 2 of 2</span>
           <span className="font-semibold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1.5">
             <Target className="w-3.5 h-3.5" aria-hidden="true" />
             Calibration
@@ -284,12 +284,12 @@ function CompleteProfileContent() {
       </div>
 
       {/* Mobile Sticky Save Action Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10 z-40 pb-[max(12px,env(safe-area-inset-bottom,12px))] shadow-lg">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-40 pb-[max(12px,env(safe-area-inset-bottom,12px))] shadow-lg">
         <button
           type="submit"
           form="onboarding-form"
           disabled={saving}
-          className="saas-btn-primary w-full h-12 rounded-xl text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
+          className="saas-btn-primary w-full h-12 rounded-[4px] text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
         >
           <span>{saving ? "Saving preferences..." : "Launch Application Workspace"}</span>
           {!saving && <ArrowRight className="w-4 h-4" aria-hidden="true" />}

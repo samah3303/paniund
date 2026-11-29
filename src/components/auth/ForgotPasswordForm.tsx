@@ -50,7 +50,7 @@ export default function ForgotPasswordForm() {
   return (
     <div>
       {error && (
-        <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+        <div className="mb-6 border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 p-3.5 rounded-[4px] text-xs font-semibold flex items-center gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
@@ -58,7 +58,7 @@ export default function ForgotPasswordForm() {
 
       {submitted ? (
         <div className="space-y-5">
-          <div className="border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 p-4 rounded-xl text-xs font-semibold space-y-1.5">
+          <div className="border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 p-4 rounded-[4px] text-xs font-semibold space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-sm">
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Request Received</span>
@@ -72,7 +72,7 @@ export default function ForgotPasswordForm() {
 
           {/* Dev mode instant testing shortcut */}
           {devResetUrl && (
-            <div className="border border-cyan-500/25 bg-cyan-50 dark:bg-cyan-950/30 p-3.5 rounded-xl text-xs space-y-2">
+            <div className="border border-cyan-500/25 bg-cyan-50 dark:bg-cyan-950/30 p-3.5 rounded-[4px] text-xs space-y-2">
               <span className="font-semibold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider text-[10px] block">
                 Developer Quick Link (Dev Mode)
               </span>
@@ -128,7 +128,7 @@ export default function ForgotPasswordForm() {
               {loading ? "Sending..." : "Send Reset Link"}
             </button>
 
-            <div className="text-center pt-3 border-t border-slate-200/80 dark:border-white/10">
+            <div className="text-center pt-3 border-t border-slate-200 dark:border-slate-800">
               <Link
                 href="/login"
                 className="inline-flex items-center gap-1.5 text-xs text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"

@@ -34,9 +34,9 @@ export default function FollowUpTab({
       role="tabpanel"
       id="panel-followup"
       aria-labelledby="tab-followup"
-      className="space-y-6"
+      className="space-y-[var(--gap-stack)]"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-4">
+      <div className="sticky top-0 z-10 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-[var(--gap-stack)] border-b border-slate-200 dark:border-slate-800 pb-4 pt-1">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
             Follow-Up Email
@@ -51,7 +51,7 @@ export default function FollowUpTab({
             value={followupContext}
             aria-label="Follow-up email context"
             onChange={(e) => setFollowupContext(e.target.value)}
-            className="saas-input h-10 px-3 text-xs cursor-pointer"
+            className="saas-input h-[var(--input-height)] px-3 text-xs cursor-pointer rounded-[4px]"
           >
             <option value="post_interview">Thank You (After Interview)</option>
             <option value="status_check">Status Check (1-2 Weeks Later)</option>
@@ -69,7 +69,7 @@ export default function FollowUpTab({
               id="tone-select-followup"
               value={selectedTone}
               onChange={(e) => handleToneChange(e.target.value as GenerationTone)}
-              className="saas-input h-10 px-2.5 text-xs font-medium cursor-pointer"
+              className="saas-input h-[var(--input-height)] px-2.5 text-xs font-medium cursor-pointer rounded-[4px]"
               title="Tone for Follow-up Email"
             >
               <option value="professional">Professional (Default)</option>
@@ -84,7 +84,7 @@ export default function FollowUpTab({
             onClick={handleGenerateFollowup}
             disabled={generating}
             aria-busy={generating}
-            className="saas-btn-primary text-xs h-10 px-4 disabled:opacity-50 cursor-pointer font-semibold flex items-center gap-1.5"
+            className="saas-btn-primary text-xs h-[var(--btn-height)] px-[var(--btn-px)] disabled:opacity-50 cursor-pointer font-semibold flex items-center gap-1.5 rounded-[4px]"
           >
             {generating ? (
               <span>Writing...</span>
@@ -115,7 +115,7 @@ export default function FollowUpTab({
               onClick={() =>
                 copyToClipboard(followupEmail, "Follow-up email", "followup")
               }
-              className="saas-btn-secondary text-xs h-8 px-3.5 cursor-pointer font-semibold flex items-center gap-1.5"
+              className="saas-btn-secondary text-xs h-8 px-3.5 cursor-pointer font-semibold flex items-center gap-1.5 rounded-[4px]"
             >
               {copiedKey === "followup" ? (
                 <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
@@ -131,7 +131,7 @@ export default function FollowUpTab({
             rows={12}
             aria-label="Editable follow-up email"
             placeholder="Your follow-up email draft will appear here..."
-            className="w-full p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all resize-y shadow-inner"
+            className="w-full p-[var(--card-padding)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all resize-y shadow-inner"
           />
         </div>
       ) : (

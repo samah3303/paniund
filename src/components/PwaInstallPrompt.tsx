@@ -65,9 +65,9 @@ export default function PwaInstallPrompt() {
     <div
       role="banner"
       aria-label="Install mobile application"
-      className="fixed bottom-20 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm z-50 p-4 bg-nordic-text text-white rounded-2xl sm:rounded-[4px] shadow-2xl border border-white/10 flex items-center gap-3.5 animate-slide-up"
+      className="fixed bottom-20 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm z-50 p-4 bg-nordic-text text-white rounded-[4px] sm:rounded-[4px] shadow-2xl border border-white/10 flex items-center gap-3.5 animate-slide-up"
     >
-      <div className="w-10 h-10 rounded-xl sm:rounded-[4px] bg-nordic-secondary text-nordic-primary flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
+      <div className="w-10 h-10 rounded-[4px] sm:rounded-[4px] bg-nordic-secondary text-nordic-primary flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
         ⚡
       </div>
       <div className="flex-1 min-w-0">

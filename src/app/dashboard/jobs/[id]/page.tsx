@@ -12,8 +12,8 @@ import MatchAnalysis from "@/components/jobs/MatchAnalysis";
 const TabPanelFallback = () => (
   <div className="space-y-4 py-2" aria-busy="true" aria-label="Loading tab content">
     <Skeleton className="h-6 w-48 rounded-md" />
-    <Skeleton className="h-24 w-full rounded-xl" />
-    <Skeleton className="h-32 w-full rounded-xl" />
+    <Skeleton className="h-24 w-full rounded-[4px]" />
+    <Skeleton className="h-32 w-full rounded-[4px]" />
   </div>
 );
 
@@ -97,7 +97,7 @@ export default function JobDetailPage({ params }: PageProps) {
       />
 
       {/* Tab Panels */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8">
+      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8">
         {/* TAB 1: DETAILS */}
         {activeTab === "details" && (
           <div
@@ -182,14 +182,14 @@ export default function JobDetailPage({ params }: PageProps) {
       {/* Mobile Sticky Quick Action Bar */}
       <div className="md:hidden fixed bottom-[calc(56px+max(8px,env(safe-area-inset-bottom,8px)))] left-0 right-0 p-3 bg-white/95 backdrop-blur-xl border-t border-nordic-border/80 z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] flex items-center gap-2">
         {isApplied ? (
-          <div className="flex-1 h-12 bg-nordic-success/10 border border-nordic-success/30 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-nordic-success">
+          <div className="flex-1 h-12 bg-nordic-success/10 border border-nordic-success/30 rounded-[4px] flex items-center justify-center gap-2 text-xs font-bold text-nordic-success">
             <span>✓ Applied to {job.company || "Company"}</span>
           </div>
         ) : (
           <button
             onClick={handleMarkApplied}
             disabled={markingApplied}
-            className="flex-1 h-12 rounded-xl bg-nordic-primary text-white text-xs font-bold uppercase tracking-wider cursor-pointer tap-active flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+            className="flex-1 h-12 rounded-[4px] bg-nordic-primary text-white text-xs font-bold uppercase tracking-wider cursor-pointer tap-active flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
           >
             <span>✓</span>
             <span>{markingApplied ? "Marking..." : "Mark as Applied"}</span>
@@ -201,7 +201,7 @@ export default function JobDetailPage({ params }: PageProps) {
             href={job.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="h-12 px-4 rounded-xl bg-nordic-secondary text-nordic-text font-bold text-xs flex items-center justify-center gap-1 tap-active shrink-0 shadow-xs"
+            className="h-12 px-4 rounded-[4px] bg-nordic-secondary text-nordic-text font-bold text-xs flex items-center justify-center gap-1 tap-active shrink-0 shadow-xs"
           >
             <span>Apply ↗</span>
           </a>

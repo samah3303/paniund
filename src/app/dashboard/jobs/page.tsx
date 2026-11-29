@@ -278,7 +278,7 @@ export default function JobsPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Top Header */}
-      <div className="nordic-card rounded-2xl sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-nordic-secondary text-nordic-text text-[10px] font-bold rounded-[2px] uppercase tracking-wide mb-2 sm:mb-3">
             <span className="w-2 h-2 rounded-full bg-nordic-primary" />

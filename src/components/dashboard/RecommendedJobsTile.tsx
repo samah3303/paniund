@@ -23,7 +23,7 @@ export default function RecommendedJobsTile({ jobs }: RecommendedJobsTileProps) 
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
+            <span className="p-2 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400">
               <Target className="w-4 h-4" aria-hidden="true" />
             </span>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -36,7 +36,7 @@ export default function RecommendedJobsTile({ jobs }: RecommendedJobsTileProps) 
         </div>
 
         {displayJobs.length === 0 ? (
-          <div className="p-6 border border-dashed border-slate-300 dark:border-white/15 rounded-xl text-center text-xs my-4 text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40 leading-relaxed">
+          <div className="p-6 border border-dashed border-slate-300 dark:border-white/15 rounded-[4px] text-center text-xs my-4 text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40 leading-relaxed">
             No jobs added yet. Paste a job link or save a job to see your match score.
           </div>
         ) : (
@@ -45,7 +45,7 @@ export default function RecommendedJobsTile({ jobs }: RecommendedJobsTileProps) 
               <Link
                 key={job.id}
                 href={`/dashboard/jobs/${job.id}`}
-                className="block border border-slate-200/80 dark:border-white/10 p-3 rounded-xl hover:border-cyan-500/40 dark:hover:border-cyan-400/40 hover:shadow-[0_4px_12px_-2px_rgba(6,182,212,0.12)] transition-all bg-slate-50/70 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 group"
+                className="block border border-slate-200/80 dark:border-white/10 p-3 rounded-[4px] hover:border-cyan-500/40 dark:hover:border-cyan-400/40 hover:shadow-[0_4px_12px_-2px_rgba(6,182,212,0.12)] transition-all bg-slate-50/70 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 group"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="truncate pr-2">
@@ -57,7 +57,7 @@ export default function RecommendedJobsTile({ jobs }: RecommendedJobsTileProps) 
                     </span>
                   </div>
                   {job.matchScore !== null && (
-                    <span className="px-2 py-0.5 bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] font-mono text-[11px] font-bold rounded-md shrink-0">
+                    <span className="px-2 py-0.5 bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] font-mono tabular-nums text-[11px] font-bold rounded-[4px] shrink-0">
                       {job.matchScore}%
                     </span>
                   )}

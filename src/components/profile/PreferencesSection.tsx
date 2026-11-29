@@ -32,8 +32,8 @@ export default function PreferencesSection({
   setPrefExpLevel,
 }: PreferencesSectionProps) {
   return (
-    <div className="bg-[#F9FAFB] border border-nordic-border rounded-[6px] p-5 sm:p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-nordic-border pb-3">
+    <div className="bg-[#F9FAFB] dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-[4px] p-[var(--card-padding)] space-y-[var(--gap-stack)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-nordic-primary" />
@@ -45,7 +45,7 @@ export default function PreferencesSection({
             The AI Job Finder searches these platforms and locations automatically to match your profile.
           </p>
         </div>
-        <span className="text-[11px] font-bold text-nordic-primary bg-nordic-primary/10 px-2.5 py-1 rounded-[3px] self-start sm:self-auto">
+        <span className="text-[11px] font-bold text-nordic-primary bg-nordic-primary/10 px-2.5 py-1 rounded-[4px] self-start sm:self-auto">
           Used in AI Job Finder
         </span>
       </div>
@@ -91,10 +91,10 @@ export default function PreferencesSection({
                 key={plat.id}
                 type="button"
                 onClick={() => togglePlatform(plat.id)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                className={`p-3 rounded-[4px] border text-left transition-all duration-150 ease-out cursor-pointer flex flex-col justify-between ${
                   active
                     ? "bg-white dark:bg-slate-900 border-nordic-primary shadow-xs ring-1 ring-nordic-primary"
-                    : "bg-nordic-bg border-nordic-border opacity-60 hover:opacity-85"
+                    : "bg-nordic-bg border-slate-200 dark:border-slate-800 opacity-60 hover:opacity-85 hover:border-cyan-500/50"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
@@ -106,7 +106,7 @@ export default function PreferencesSection({
                     {plat.name}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[2px] ${
+                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] ${
                       active
                         ? "bg-nordic-primary text-white"
                         : "bg-nordic-border text-nordic-neutral"
@@ -154,10 +154,10 @@ export default function PreferencesSection({
                 type="button"
                 disabled={already}
                 onClick={() => addPrefLocation(sug)}
-                className={`text-[11px] px-2.5 py-1 rounded-[3px] border font-medium transition-colors shrink-0 whitespace-nowrap tap-active ${
+                className={`text-[11px] px-2.5 py-1 rounded-[4px] border font-medium transition-colors shrink-0 whitespace-nowrap tap-active ${
                   already
                     ? "bg-nordic-border/40 border-transparent text-[#999] cursor-default"
-                    : "bg-white dark:bg-slate-900 border-nordic-border text-nordic-text hover:border-nordic-primary hover:text-nordic-primary cursor-pointer"
+                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-nordic-text hover:border-nordic-primary hover:text-nordic-primary cursor-pointer"
                 }`}
               >
                 {already ? "✓ " : "+ "}
@@ -180,23 +180,23 @@ export default function PreferencesSection({
               }
             }}
             placeholder="Add custom location (e.g. Berlin, Germany or Worldwide)"
-            className="flex-1 h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+            className="flex-1 h-[var(--input-height)] px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
           />
           <button
             type="button"
             onClick={() => addPrefLocation()}
-            className="nordic-btn-yellow h-10 px-4 text-xs font-bold uppercase tracking-wide cursor-pointer"
+            className="nordic-btn-yellow h-[var(--btn-height)] px-[var(--btn-px)] text-xs font-bold uppercase tracking-wide cursor-pointer rounded-[4px]"
           >
             + Add
           </button>
         </div>
 
         {/* Active Location Chips */}
-        <div className="flex flex-wrap gap-2 min-h-12 border border-nordic-border p-3 bg-white dark:bg-slate-900 rounded-xl">
+        <div className="flex flex-wrap gap-2 min-h-12 border border-slate-200 dark:border-slate-800 p-3 bg-white dark:bg-slate-900 rounded-[4px]">
           {prefLocations.map((loc) => (
             <span
               key={loc}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-nordic-primary/5 border border-nordic-primary/30 text-xs font-bold text-nordic-primary rounded-xl"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-nordic-primary/5 border border-nordic-primary/30 text-xs font-bold text-nordic-primary rounded-[4px]"
             >
               📍 {loc}
               {prefLocations.length > 1 && (
@@ -214,7 +214,7 @@ export default function PreferencesSection({
       </div>
 
       {/* Work Mode & Desired Salary & Experience */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--gap-stack)] pt-2">
         <div>
           <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide mb-1.5">
             Work Mode
@@ -227,10 +227,10 @@ export default function PreferencesSection({
                   key={mode}
                   type="button"
                   onClick={() => toggleWorkMode(mode)}
-                  className={`text-xs px-3 py-2 rounded-xl border font-bold cursor-pointer transition-colors ${
+                  className={`text-xs px-3 py-2 rounded-[4px] border font-bold cursor-pointer transition-colors ${
                     active
                       ? "bg-nordic-primary text-white border-nordic-primary"
-                      : "bg-white dark:bg-slate-900 text-nordic-text-secondary border-nordic-border hover:border-nordic-text"
+                      : "bg-white dark:bg-slate-900 text-nordic-text-secondary border-slate-200 dark:border-slate-800 hover:border-cyan-500/50"
                   }`}
                 >
                   {mode}
@@ -249,7 +249,7 @@ export default function PreferencesSection({
             value={prefMinSalary}
             onChange={(e) => setPrefMinSalary(e.target.value)}
             placeholder="e.g. AED 25,000 / month or $120k"
-            className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+            className="w-full h-[var(--input-height)] px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm font-mono tabular-nums text-nordic-text focus:outline-none focus:border-nordic-primary"
           />
         </div>
 
@@ -260,7 +260,7 @@ export default function PreferencesSection({
           <select
             value={prefExpLevel}
             onChange={(e) => setPrefExpLevel(e.target.value)}
-            className="w-full h-10 px-3 bg-white dark:bg-slate-900 border border-nordic-border rounded-xl text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+            className="w-full h-[var(--input-height)] px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
           >
             <option value="Entry Level (0-2 yrs)">Entry Level (0-2 yrs)</option>
             <option value="Mid Level (3-5 yrs)">Mid Level (3-5 yrs)</option>

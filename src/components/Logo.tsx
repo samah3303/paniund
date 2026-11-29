@@ -49,7 +49,7 @@ export default function Logo({
     >
       {/* Paniund 'p' Monogram */}
       <div
-        className={`${iconDimensions} rounded-xl ${containerBg} flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105`}
+        className={`${iconDimensions} rounded-[4px] ${containerBg} flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105`}
       >
         <svg
           viewBox="0 0 512 512"
