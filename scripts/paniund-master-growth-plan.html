@@ -357,6 +357,46 @@
     left: 0;
   }
 
+  /* Staffing Cards Grid */
+  .staffing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 6px 0 8px 0;
+    page-break-inside: avoid;
+  }
+
+  .staffing-card {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #003399;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 7pt;
+  }
+
+  .staffing-card.lead {
+    border-left-color: #D4A800;
+  }
+
+  .staffing-title {
+    font-size: 7.5pt;
+    font-weight: 800;
+    color: #003399;
+    margin-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .staffing-card.lead .staffing-title {
+    color: #854D0E;
+  }
+
+  .staffing-salary {
+    color: #059669;
+    font-weight: 800;
+  }
+
   /* Page Break Utilities */
   .page-break {
     page-break-after: always;
@@ -392,10 +432,10 @@
     <h1 class="title">🏛️ Master Growth, Acquisition &amp; Market Domination Blueprint</h1>
     <div class="subtitle">Autonomous Career Command Center &amp; ATS Workspace — Scaling to 10,000+ Active Job Seekers</div>
     <div class="meta-grid">
-      <div class="meta-item"><strong>COORDINATION TEAM</strong>Strategic Swarm (`finance`, `growth`, `monetization`)</div>
+      <div class="meta-item"><strong>COORDINATION TEAM</strong>Strategic Swarm (`kerala_ops`, `growth`, `finance`)</div>
       <div class="meta-item"><strong>CORE MISSION</strong>Invert 75% ATS Rejection Rate</div>
-      <div class="meta-item"><strong>ROUND TARGET</strong>₹12 Lakhs (9-Mo Runway)</div>
-      <div class="meta-item"><strong>UNIT ECONOMICS</strong>LTV/CAC 10.3x · >92% Margin</div>
+      <div class="meta-item"><strong>ROUND TARGET</strong>₹7 Lakhs (9-Mo Runway)</div>
+      <div class="meta-item"><strong>UNIT ECONOMICS</strong>LTV/CAC 10.8x · >93% Margin</div>
     </div>
   </div>
 
@@ -410,17 +450,17 @@
       <div class="metric-label">Active Candidates (M8)</div>
     </div>
     <div class="metric-card green">
-      <div class="metric-value">> 92%</div>
+      <div class="metric-value">> 93%</div>
       <div class="metric-label">Gross Software Margin</div>
     </div>
     <div class="metric-card accent">
       <div class="metric-value">Month 4</div>
-      <div class="metric-label">Cashflow Break-Even (₹1.25L MRR)</div>
+      <div class="metric-label">Cashflow Break-Even (₹75k MRR)</div>
     </div>
   </div>
 
   <h2 class="section-title">🧭 1. Executive Summary &amp; Market Problem</h2>
-  <p>The modern job search is structurally asymmetric. Over <strong>75% of candidate resumes are filtered out</strong> by enterprise Applicant Tracking Systems (ATS) like Workday, Taleo, Greenhouse, and Lever before human hiring managers ever see them. Candidates face black-box algorithms while blindly submitting hundreds of applications into corporate black holes.</p>
+  <p>The Indian engineering and tech job market is undergoing a structural crisis. Over <strong>1.5 million engineering graduates enter the market annually</strong>, facing an asymmetric battle: enterprise Applicant Tracking Systems (ATS) like Workday, Taleo, Greenhouse, and Darwinbox <strong>silently filter out over 75% of resumes</strong> before a hiring manager ever views them.</p>
 
   <!-- INFOGRAPHIC 1: ARCHITECTURE FUNNEL SVG -->
   <div class="infographic-box">
@@ -464,7 +504,7 @@
       <text x="285" y="104" font-size="9" fill="#003399" font-weight="700">📊 Dimensional Gap Audit (0-100)</text>
 
       <rect x="275" y="120" width="210" height="28" rx="5" fill="#FFFFFF" stroke="#BFDBFE" />
-      <text x="285" y="138" font-size="9" fill="#003399" font-weight="700">🌍 GCC &amp; Global Portal Parsing</text>
+      <text x="285" y="138" font-size="8.5" fill="#003399" font-weight="700">🇮🇳 Native Indian Portals (Naukri/Internshala)</text>
 
       <rect x="275" y="154" width="210" height="28" rx="5" fill="#FFFFFF" stroke="#BFDBFE" />
       <text x="285" y="172" font-size="9" fill="#003399" font-weight="700">🤖 24/7 n8n Radar &amp; Email Mover</text>
@@ -528,7 +568,7 @@
         <td><span class="tag-red">N/A</span></td>
       </tr>
       <tr>
-        <td><strong>GCC Hubs (Bayt.com &amp; NaukriGulf)</strong></td>
+        <td><strong>Native Indian Portals (Naukri, Internshala, Wellfound)</strong></td>
         <td><span class="tag-green">Native 1-Click</span></td>
         <td><span class="tag-red">Unsupported</span></td>
         <td><span class="tag-red">Unsupported</span></td>
@@ -589,8 +629,8 @@
       <p style="font-size: 7pt; margin: 0; color: #475569;">Eliminates candidate search fatigue. Runs background cron matching, parses incoming recruiter interview invitations, and advances CRM cards hands-free.</p>
     </div>
     <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #059669; padding: 8px; border-radius: 6px;">
-      <strong style="color: #065F46; font-size: 8pt; display: block; margin-bottom: 2px;">3. Regional Beachhead Moat</strong>
-      <p style="font-size: 7pt; margin: 0; color: #475569;">Deeply integrated into Indian tech corridors (Bengaluru, Hyderabad, Pune with ₹199/₹499 UPI pricing) and high-salary expat hubs (Bayt &amp; NaukriGulf in Dubai/Riyadh).</p>
+      <strong style="color: #065F46; font-size: 8pt; display: block; margin-bottom: 2px;">3. Kerala Beachhead &amp; India Moat</strong>
+      <p style="font-size: 7pt; margin: 0; color: #475569;">100% focused on India: Kerala tech corridor anchor (150+ KTU/CUSAT colleges, Infopark) scaling into Bengaluru, Hyderabad, and Pune with native UPI micro-pricing (₹199/₹499).</p>
     </div>
   </div>
 
@@ -638,13 +678,13 @@
   <h3 class="subsection-title">Viral Content Series Formats</h3>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
     <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px; border-radius: 6px;">
-      <strong style="color: #003399; font-size: 8pt;">Series A: "Roasting Bad Resumes" (TikTok/Shorts)</strong>
-      <p style="font-size: 7pt; margin-top: 2px; margin-bottom: 0;"><strong>The Hook:</strong> <em>"Bro put 'Hardworking coffee enthusiast' under summary... Workday sent this straight to the furnace in 0.4s."</em><br>
-      <strong>Transformation:</strong> Show paniund 1-click upgrade converting duties into quantifiable business metrics (₹1.4 Cr saved, 38% latency drop).</p>
+      <strong style="color: #003399; font-size: 8pt;">Series A: "Roasting Bad Resumes" (Reels / Shorts)</strong>
+      <p style="font-size: 7pt; margin-top: 2px; margin-bottom: 0;"><strong>Bilingual Hook (Malayalam + English):</strong> <em>"Bro applied to Infopark with 'Hardworking fresher, fast learner'... Darwinbox rejected this in 0.2s."</em><br>
+      <strong>Transformation:</strong> Show paniund 1-click upgrade converting vague bullets into quantifiable metrics (₹1.4 Cr impact, 38% latency drop).</p>
     </div>
     <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px; border-radius: 6px;">
       <strong style="color: #003399; font-size: 8pt;">Series B: "ATS Teardowns" (LinkedIn / IG)</strong>
-      <p style="font-size: 7pt; margin-top: 2px; margin-bottom: 0;"><strong>Visual:</strong> Low score proof (34/100) -&gt; Slide 2-4 reveals 3 hidden killers (tables merging columns, missing Llama/PyTorch tokens) -&gt; Slide 5: The clean 94/100 version with actionable checklist.</p>
+      <p style="font-size: 7pt; margin-top: 2px; margin-bottom: 0;"><strong>Visual:</strong> Low score proof (34/100) -&gt; Slide 2-4 reveals 3 hidden killers (tables merging columns, missing Darwinbox tokens) -&gt; Slide 5: The clean 94/100 version with actionable checklist.</p>
     </div>
   </div>
 
@@ -660,27 +700,27 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>TikTok / Reels</strong></td>
+        <td><strong>IG Reels / Shorts</strong></td>
         <td>5x / Week</td>
-        <td>Resume Roast Short (&lt; 45s) with live parser breakdown</td>
+        <td>Bilingual Resume Roast (&lt; 45s) with live parser breakdown</td>
         <td>"Get roasted free at paniund.com/roast"</td>
       </tr>
       <tr>
-        <td><strong>LinkedIn</strong></td>
+        <td><strong>LinkedIn India</strong></td>
         <td>3x / Week</td>
-        <td>PDF Carousels: "How Workday Parses 2-Column Resumes"</td>
+        <td>PDF Carousels: "How Darwinbox &amp; Workday Parse Fresher Resumes"</td>
         <td>"Download the 98/100 ATS template"</td>
       </tr>
       <tr>
-        <td><strong>YouTube Shorts</strong></td>
-        <td>5x / Week</td>
-        <td>Side-by-side: "Before vs After paniund AI bullet rewrite"</td>
-        <td>Link in bio for ₹199 Sprint Pass</td>
+        <td><strong>Campus Workshops</strong></td>
+        <td>2x / Week</td>
+        <td>Live KTU/CUSAT TPO clinics: "Beat Campus Placement ATS"</td>
+        <td>Sign up free · ₹199 Sprint Pass discount</td>
       </tr>
       <tr>
-        <td><strong>Reddit (r/resumes)</strong></td>
-        <td>3x / Week</td>
-        <td>Value-first manual audits with detailed parsing diagnostic</td>
+        <td><strong>Reddit &amp; Telegram</strong></td>
+        <td>4x / Week</td>
+        <td>Value-first audits in r/developersIndia, r/Kerala &amp; 100xDevs</td>
         <td>Karma authority building &amp; organic DM inflow</td>
       </tr>
     </tbody>
@@ -840,45 +880,45 @@
     </svg>
   </div>
 
-  <h2 class="section-title">🗺️ 6. Phased Geographic Expansion Roadmap</h2>
-  <p>Rather than burning budget competing head-to-head in Silicon Valley first, <strong>paniund expands through high-converting expat &amp; tech corridors:</strong></p>
+  <h2 class="section-title">🗺️ 6. Phased Geographic Expansion Roadmap (100% India Focus)</h2>
+  <p>Rather than burning capital on fragmented global markets, <strong>paniund executes a disciplined, hub-by-hub Indian expansion:</strong></p>
 
   <!-- INFOGRAPHIC 5: GEO EXPANSION TIMELINE SVG -->
   <div class="infographic-box">
     <div class="infographic-header">
-      <span>INFOGRAPHIC 6.1: FOUR-STAGE REGIONAL ROLLOUT TIMELINE</span>
-      <span style="font-weight: 500; font-size: 7.5pt; color: #64748B;">GCC -&gt; India -&gt; North America -&gt; Global</span>
+      <span>INFOGRAPHIC 6.1: FOUR-STAGE INDIA REGIONAL ROLLOUT TIMELINE</span>
+      <span style="font-weight: 500; font-size: 7.5pt; color: #64748B;">Kerala Beachhead -&gt; South Hubs -&gt; West &amp; North -&gt; Pan-India Scale</span>
     </div>
     <svg viewBox="0 0 760 130" xmlns="http://www.w3.org/2000/svg">
       <line x1="30" y1="65" x2="730" y2="65" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
 
       <circle cx="70" cy="65" r="13" fill="#003399" />
       <text x="70" y="70" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">P1</text>
-      <rect x="15" y="8" width="110" height="38" rx="5" fill="#F1F5F9" stroke="#93C5FD" />
-      <text x="70" y="23" font-size="7.5" font-weight="700" fill="#003399" text-anchor="middle">PHASE 1: GCC BEACH</text>
-      <text x="70" y="35" font-size="6.5" fill="#475569" text-anchor="middle">UAE, KSA (Bayt / NaukriGulf)</text>
+      <rect x="15" y="8" width="115" height="38" rx="5" fill="#F1F5F9" stroke="#93C5FD" />
+      <text x="72" y="23" font-size="7.5" font-weight="700" fill="#003399" text-anchor="middle">PHASE 1: KERALA BEACH</text>
+      <text x="72" y="35" font-size="6.5" fill="#475569" text-anchor="middle">Kochi, TVM, Cyberpark, KTU</text>
       <text x="70" y="92" font-size="7" font-weight="600" fill="#64748B" text-anchor="middle">Weeks 1 - 4</text>
 
       <circle cx="270" cy="65" r="13" fill="#003399" />
       <text x="270" y="70" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">P2</text>
       <rect x="210" y="8" width="120" height="38" rx="5" fill="#F1F5F9" stroke="#93C5FD" />
-      <text x="270" y="23" font-size="7.5" font-weight="700" fill="#003399" text-anchor="middle">PHASE 2: INDIA TECH</text>
-      <text x="270" y="35" font-size="6.5" fill="#475569" text-anchor="middle">Bengaluru, Hyd (₹499 PPP)</text>
+      <text x="270" y="23" font-size="7.5" font-weight="700" fill="#003399" text-anchor="middle">PHASE 2: SOUTH HUBS</text>
+      <text x="270" y="35" font-size="6.5" fill="#475569" text-anchor="middle">Bengaluru, Hyd, Chennai</text>
       <text x="270" y="92" font-size="7" font-weight="600" fill="#64748B" text-anchor="middle">Weeks 5 - 8</text>
 
       <circle cx="490" cy="65" r="13" fill="#003399" />
       <text x="490" y="70" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">P3</text>
       <rect x="425" y="8" width="130" height="38" rx="5" fill="#F1F5F9" stroke="#93C5FD" />
-      <text x="490" y="23" font-size="7.5" font-weight="700" fill="#003399" text-anchor="middle">PHASE 3: US / UK / CAN</text>
-      <text x="490" y="35" font-size="6.5" fill="#475569" text-anchor="middle">Workday/Greenhouse Tech</text>
-      <text x="490" y="92" font-size="7" font-weight="600" fill="#64748B" text-anchor="middle">Weeks 9 - 14</text>
+      <text x="490" y="23" font-size="7.5" font-weight="700" fill="#003399" text-anchor="middle">PHASE 3: WEST &amp; NORTH</text>
+      <text x="490" y="35" font-size="6.5" fill="#475569" text-anchor="middle">Pune, Mumbai, Delhi-NCR</text>
+      <text x="490" y="92" font-size="7" font-weight="600" fill="#64748B" text-anchor="middle">Weeks 9 - 12</text>
 
       <circle cx="690" cy="65" r="13" fill="#059669" />
       <text x="690" y="70" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">P4</text>
       <rect x="630" y="8" width="120" height="38" rx="5" fill="#ECFDF5" stroke="#A7F3D0" />
-      <text x="690" y="23" font-size="7.5" font-weight="700" fill="#065F46" text-anchor="middle">PHASE 4: GLOBAL OPEN</text>
-      <text x="690" y="35" font-size="6.5" fill="#047857" text-anchor="middle">Multilingual + Autonomous</text>
-      <text x="690" y="92" font-size="7" font-weight="600" fill="#059669" text-anchor="middle">Weeks 15+</text>
+      <text x="690" y="23" font-size="7.5" font-weight="700" fill="#065F46" text-anchor="middle">PHASE 4: PAN-INDIA</text>
+      <text x="690" y="35" font-size="6.5" fill="#047857" text-anchor="middle">National Campus &amp; TPO SaaS</text>
+      <text x="690" y="92" font-size="7" font-weight="600" fill="#059669" text-anchor="middle">Weeks 13+</text>
     </svg>
   </div>
 
@@ -896,24 +936,24 @@
     <tbody>
       <tr>
         <td><strong>Day 30 (Foundation)</strong></td>
-        <td>500 Candidates</td>
-        <td>75 Passes</td>
-        <td>₹25,000+</td>
-        <td>DeepSeek micro-inference, unpdf client parser, Razorpay UPI 1-click, viral /roast tool.</td>
+        <td>600 Candidates</td>
+        <td>50 Passes</td>
+        <td>₹20,000+</td>
+        <td>2 Kerala core staff onboarded, DeepSeek-V3 routing, Razorpay UPI 1-click, viral /roast tool.</td>
       </tr>
       <tr>
-        <td><strong>Day 60 (Break-Even!)</strong></td>
-        <td>2,500 Candidates</td>
-        <td>320 Passes</td>
-        <td style="color: #059669; font-weight: 700;">₹1,25,000+ (B/E)</td>
-        <td>15+ Campus placement tie-ups, 100xDevs / Telegram seeding, 500+ SEO pages.</td>
+        <td><strong>Day 60 (Campus Inflow)</strong></td>
+        <td>2,200 Candidates</td>
+        <td>100 Passes</td>
+        <td>₹45,000+</td>
+        <td>25+ KTU/CUSAT placement partnerships, Malayalam/English Reels, 500+ SEO pages.</td>
       </tr>
       <tr>
-        <td><strong>Day 90 (Scale Velocity)</strong></td>
-        <td>10,000 Candidates</td>
-        <td>1,150 Passes</td>
-        <td style="color: #003399; font-weight: 700;">₹3,80,000+</td>
-        <td>Alumni Career Mode (₹99/mo), institutional campus licenses, Bayt &amp; Naukri extension.</td>
+        <td><strong>Month 4 (Break-Even!)</strong></td>
+        <td>4,500+ Candidates</td>
+        <td>160 Passes</td>
+        <td style="color: #059669; font-weight: 700;">₹75,000+ (B/E)</td>
+        <td>Net Cashflow Break-even! Alumni Career Mode (₹99/mo), Naukri &amp; Internshala extension.</td>
       </tr>
     </tbody>
   </table>
@@ -922,100 +962,132 @@
   <div class="page-break"></div>
 
   <!-- ================= PAGE 6: INVESTMENT REQUIREMENTS & CAPITAL ALLOCATION ================= -->
-  <h2 class="section-title">🏛️ 8. Lean Investment Requirements &amp; Capital Allocation (₹12 Lakhs Micro-Budget)</h2>
+  <h2 class="section-title">🏛️ 8. Lean Investment &amp; Kerala Staffing Model (₹7 Lakhs Micro-Budget)</h2>
   
   <!-- Round Highlights Strip -->
   <div class="metrics-strip">
     <div class="metric-card">
-      <div class="metric-value">₹12,00,000</div>
-      <div class="metric-label">Target Micro-Capital Raise</div>
+      <div class="metric-value">₹7,00,000</div>
+      <div class="metric-label">Target Micro-Capital Ask</div>
     </div>
     <div class="metric-card accent">
       <div class="metric-value">9 Months</div>
       <div class="metric-label">Lean Runway to Break-Even</div>
     </div>
     <div class="metric-card green">
-      <div class="metric-value">10.3x</div>
-      <div class="metric-label">Blended LTV / CAC Ratio</div>
+      <div class="metric-value">2 Kerala Hires</div>
+      <div class="metric-label">Core Team (₹40k/mo Payroll)</div>
     </div>
     <div class="metric-card accent">
       <div class="metric-value">Month 4</div>
-      <div class="metric-label">Cashflow Break-Even (₹1.25L MRR)</div>
+      <div class="metric-label">Cashflow Break-Even (₹75k MRR)</div>
     </div>
   </div>
 
-  <div class="callout callout-highlight" style="margin-bottom: 8px;">
-    <strong>Lean Strategic Thesis:</strong> paniund is deploying an ultra-lean <strong>₹12,00,000 INR (₹12 Lakhs) micro-budget</strong> for a 9-month runway. With ultra-disciplined monthly burn (₹80k–₹110k/mo), the business achieves <strong>Net Cashflow Break-Even at Month 4 (₹1,25,000 MRR)</strong>, crosses 10,000 candidates at Month 8 (₹3,80,000 MRR), and reaches ₹7,50,000+ MRR by Month 12, preserving ₹35.0 Lakhs in liquid cash surplus.
+  <!-- Kerala Core Staffing Cards -->
+  <div class="staffing-grid">
+    <div class="staffing-card">
+      <div class="staffing-title">
+        <span>ROLE 1: FULL-STACK / AI JUNIOR DEV</span>
+        <span class="staffing-salary">₹22,000 / mo</span>
+      </div>
+      <div style="color: #475569; font-size: 6.8pt; line-height: 1.35;">
+        <strong>Location:</strong> Kochi / Calicut (Hybrid) · <strong>Annual:</strong> ~₹2.64 Lakhs<br>
+        <strong>Ownership:</strong> Chrome MV3 extension updates, n8n workflows, DeepSeek-V3 routing, rapid bug fixes &amp; portal scraper maintenance (Naukri/Internshala).
+      </div>
+    </div>
+    <div class="staffing-card lead">
+      <div class="staffing-title">
+        <span>ROLE 2: CAMPUS COMMUNITY &amp; GROWTH LEAD</span>
+        <span class="staffing-salary">₹18,000 / mo</span>
+      </div>
+      <div style="color: #475569; font-size: 6.8pt; line-height: 1.35;">
+        <strong>Location:</strong> Kerala-based (Bilingual: Malayalam + English) · <strong>Annual:</strong> ~₹2.16 Lakhs<br>
+        <strong>Ownership:</strong> 150+ KTU/CUSAT placement partnerships, Student Ambassador network, campus resume clinics &amp; viral localized Reels.
+      </div>
+    </div>
   </div>
 
   <!-- INFOGRAPHIC 8.1: CAPITAL ALLOCATION BREAKDOWN SVG -->
   <div class="infographic-box">
     <div class="infographic-header">
-      <span>INFOGRAPHIC 8.1: CAPITAL ALLOCATION BREAKDOWN (₹12 LAKHS MICRO-BUDGET)</span>
-      <span style="font-weight: 500; font-size: 7.5pt; color: #003399;">9-Month Lean Runway Allocation</span>
+      <span>INFOGRAPHIC 8.1: CAPITAL ALLOCATION BREAKDOWN (₹7 LAKHS MICRO-BUDGET)</span>
+      <span style="font-weight: 500; font-size: 7.5pt; color: #003399;">9-Month Lean Runway · 2 Kerala Core Hires</span>
     </div>
     <svg viewBox="0 0 760 185" xmlns="http://www.w3.org/2000/svg">
       <!-- Donut Chart Left (cx=120, cy=92, r=58, stroke-width=28) -->
       <!-- Circumference C = 2 * PI * 58 = 364.42 -->
       <!-- 
-        Segment 1 (Product & AI 40%): len = 145.77, offset = 0
-        Segment 2 (Organic Growth 35%): len = 127.55, offset = -145.77
-        Segment 3 (Payment & Compliance 15%): len = 54.66, offset = -273.32
-        Segment 4 (Buffer 10%): len = 36.44, offset = -327.98
+        Segment 1 (Kerala Salaries 52%): len = 189.50, offset = 0
+        Segment 2 (Cloud & AI 18%): len = 65.60, offset = -189.50
+        Segment 3 (Campus Growth 18%): len = 65.60, offset = -255.10
+        Segment 4 (Payment & Legal 7%): len = 25.51, offset = -320.70
+        Segment 5 (Contingency 5%): len = 18.22, offset = -346.21
       -->
       <g transform="rotate(-90 120 92)">
         <circle cx="120" cy="92" r="58" fill="none" stroke="#F1F5F9" stroke-width="28" />
         <circle cx="120" cy="92" r="58" fill="none" stroke="#003399" stroke-width="28"
-                stroke-dasharray="145.77 364.42" stroke-dashoffset="0" />
+                stroke-dasharray="189.50 364.42" stroke-dashoffset="0" />
+        <circle cx="120" cy="92" r="58" fill="none" stroke="#0284C7" stroke-width="28"
+                stroke-dasharray="65.60 364.42" stroke-dashoffset="-189.50" />
         <circle cx="120" cy="92" r="58" fill="none" stroke="#D4A800" stroke-width="28"
-                stroke-dasharray="127.55 364.42" stroke-dashoffset="-145.77" />
+                stroke-dasharray="65.60 364.42" stroke-dashoffset="-255.10" />
         <circle cx="120" cy="92" r="58" fill="none" stroke="#059669" stroke-width="28"
-                stroke-dasharray="54.66 364.42" stroke-dashoffset="-273.32" />
+                stroke-dasharray="25.51 364.42" stroke-dashoffset="-320.70" />
         <circle cx="120" cy="92" r="58" fill="none" stroke="#475569" stroke-width="28"
-                stroke-dasharray="36.44 364.42" stroke-dashoffset="-327.98" />
+                stroke-dasharray="18.22 364.42" stroke-dashoffset="-346.21" />
       </g>
       <!-- Donut Hole Content -->
       <circle cx="120" cy="92" r="43" fill="#FFFFFF" />
-      <text x="120" y="86" fill="#002266" font-size="13" font-weight="800" text-anchor="middle">₹12,00,000</text>
+      <text x="120" y="86" fill="#002266" font-size="13" font-weight="800" text-anchor="middle">₹7,00,000</text>
       <text x="120" y="97" fill="#64748B" font-size="6.5" font-weight="700" letter-spacing="1" text-anchor="middle">MICRO-BUDGET</text>
       <text x="120" y="108" fill="#059669" font-size="6" font-weight="700" text-anchor="middle">9-MO RUNWAY</text>
 
-      <!-- Right Side: 4 Allocation Category Panels -->
-      <!-- Panel 1: Product, Cloud & AI Inference (40%) -->
-      <rect x="245" y="6" width="505" height="39" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
-      <rect x="245" y="6" width="5" height="39" rx="2.5" fill="#003399" />
-      <text x="258" y="20" font-size="8.5" font-weight="800" fill="#003399">PRODUCT, CLOUD &amp; AI INFERENCE ENGINE</text>
-      <text x="740" y="20" font-size="9" font-weight="800" fill="#003399" text-anchor="end">₹4,80,000 · 40%</text>
-      <rect x="258" y="24" width="477" height="4" rx="2" fill="#E2E8F0" />
-      <rect x="258" y="24" width="191" height="4" rx="2" fill="#003399" />
-      <text x="258" y="38" font-size="6.5" fill="#475569">DeepSeek-V3 &amp; Groq Llama 3.3 micro-routing · unpdf kerning parser · Oracle Cloud/VPS · Chrome MV3 clipper</text>
+      <!-- Right Side: 5 Allocation Category Panels -->
+      <!-- Panel 1: Kerala Core Staff Salaries (52%) -->
+      <rect x="245" y="4" width="505" height="32" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+      <rect x="245" y="4" width="5" height="32" rx="2.5" fill="#003399" />
+      <text x="258" y="16" font-size="8" font-weight="800" fill="#003399">2 KERALA CORE STAFF SALARIES (9 MONTHS)</text>
+      <text x="740" y="16" font-size="8.5" font-weight="800" fill="#003399" text-anchor="end">₹3,64,000 · 52%</text>
+      <rect x="258" y="20" width="477" height="3.5" rx="1.75" fill="#E2E8F0" />
+      <rect x="258" y="20" width="248" height="3.5" rx="1.75" fill="#003399" />
+      <text x="258" y="31" font-size="6.5" fill="#475569">Full-Stack AI Dev (₹22k/mo) + Campus Lead (₹18k/mo) · Combined ₹40k/mo lean payroll</text>
 
-      <!-- Panel 2: Organic Growth (35%) -->
-      <rect x="245" y="50" width="505" height="39" rx="5" fill="#FFFDF0" stroke="#FDE047" stroke-width="1" />
-      <rect x="245" y="50" width="5" height="39" rx="2.5" fill="#D4A800" />
-      <text x="258" y="64" font-size="8.5" font-weight="800" fill="#854D0E">ORGANIC &amp; ZERO-AD GROWTH ENGINE</text>
-      <text x="740" y="64" font-size="9" font-weight="800" fill="#B45309" text-anchor="end">₹4,20,000 · 35%</text>
-      <rect x="258" y="68" width="477" height="4" rx="2" fill="#FEF08A" />
-      <rect x="258" y="68" width="167" height="4" rx="2" fill="#D4A800" />
-      <text x="258" y="82" font-size="6.5" fill="#713F12">Campus placement partnerships (25+ colleges) · 100xDevs / Telegram / Reddit seeding · viral /roast · 500+ SEO pages</text>
+      <!-- Panel 2: Cloud & AI Inference (18%) -->
+      <rect x="245" y="40" width="505" height="32" rx="4" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1" />
+      <rect x="245" y="40" width="5" height="32" rx="2.5" fill="#0284C7" />
+      <text x="258" y="52" font-size="8" font-weight="800" fill="#0369A1">CLOUD INFRASTRUCTURE &amp; AI INFERENCE ENGINE</text>
+      <text x="740" y="52" font-size="8.5" font-weight="800" fill="#0284C7" text-anchor="end">₹1,26,000 · 18%</text>
+      <rect x="258" y="56" width="477" height="3.5" rx="1.75" fill="#E0F2FE" />
+      <rect x="258" y="56" width="86" height="3.5" rx="1.75" fill="#0284C7" />
+      <text x="258" y="67" font-size="6.5" fill="#475569">DeepSeek-V3 micro-tokens (~₹0.12/scan) · Neon serverless Postgres · Hetzner VPS &amp; Redis</text>
 
-      <!-- Panel 3: Payment & Compliance (15%) -->
-      <rect x="245" y="94" width="505" height="39" rx="5" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1" />
-      <rect x="245" y="94" width="5" height="39" rx="2.5" fill="#059669" />
-      <text x="258" y="108" font-size="8.5" font-weight="800" fill="#065F46">INDIAN PAYMENT STACK &amp; COMPLIANCE</text>
-      <text x="740" y="108" font-size="9" font-weight="800" fill="#059669" text-anchor="end">₹1,80,000 · 15%</text>
-      <rect x="258" y="112" width="477" height="4" rx="2" fill="#DCFCE7" />
-      <rect x="258" y="112" width="72" height="4" rx="2" fill="#059669" />
-      <text x="258" y="126" font-size="6.5" fill="#047857">Razorpay &amp; Cashfree UPI 1-click &amp; AutoPay · Pvt Ltd incorporation · GST registration &amp; CA retainer · DPDP compliance</text>
+      <!-- Panel 3: Campus Growth & Workshops (18%) -->
+      <rect x="245" y="76" width="505" height="32" rx="4" fill="#FFFDF0" stroke="#FDE047" stroke-width="1" />
+      <rect x="245" y="76" width="5" height="32" rx="2.5" fill="#D4A800" />
+      <text x="258" y="88" font-size="8" font-weight="800" fill="#854D0E">CAMPUS GROWTH, TPO KITS &amp; STUDENT WORKSHOPS</text>
+      <text x="740" y="88" font-size="8.5" font-weight="800" fill="#B45309" text-anchor="end">₹1,26,000 · 18%</text>
+      <rect x="258" y="92" width="477" height="3.5" rx="1.75" fill="#FEF08A" />
+      <rect x="258" y="92" width="86" height="3.5" rx="1.75" fill="#D4A800" />
+      <text x="258" y="103" font-size="6.5" fill="#713F12">150+ KTU/CUSAT placement tie-ups · Student Ambassador rewards · Live ATS resume clinics</text>
 
-      <!-- Panel 4: Working Capital Buffer (10%) -->
-      <rect x="245" y="138" width="505" height="39" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
-      <rect x="245" y="138" width="5" height="39" rx="2.5" fill="#475569" />
-      <text x="258" y="152" font-size="8.5" font-weight="800" fill="#334155">WORKING CAPITAL RESERVE &amp; BUFFER</text>
-      <text x="740" y="152" font-size="9" font-weight="800" fill="#334155" text-anchor="end">₹1,20,000 · 10%</text>
-      <rect x="258" y="156" width="477" height="4" rx="2" fill="#E2E8F0" />
-      <rect x="258" y="156" width="48" height="4" rx="2" fill="#475569" />
-      <text x="258" y="170" font-size="6.5" fill="#475569">Liquid emergency buffer for sudden cloud/API traffic surges, server scaling, or unexpected operational costs</text>
+      <!-- Panel 4: Payment Stack & Legal (7%) -->
+      <rect x="245" y="112" width="505" height="32" rx="4" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1" />
+      <rect x="245" y="112" width="5" height="32" rx="2.5" fill="#059669" />
+      <text x="258" y="124" font-size="8" font-weight="800" fill="#065F46">PAYMENT STACK, INCORPORATION &amp; COMPLIANCE</text>
+      <text x="740" y="124" font-size="8.5" font-weight="800" fill="#059669" text-anchor="end">₹49,000 · 7%</text>
+      <rect x="258" y="128" width="477" height="3.5" rx="1.75" fill="#DCFCE7" />
+      <rect x="258" y="128" width="33" height="3.5" rx="1.75" fill="#059669" />
+      <text x="258" y="139" font-size="6.5" fill="#047857">Razorpay &amp; Cashfree UPI setup · MSME Udyam, Pvt Ltd/LLP structuring &amp; GST compliance</text>
+
+      <!-- Panel 5: Working Capital Buffer (5%) -->
+      <rect x="245" y="148" width="505" height="32" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+      <rect x="245" y="148" width="5" height="32" rx="2.5" fill="#475569" />
+      <text x="258" y="160" font-size="8" font-weight="800" fill="#334155">WORKING CAPITAL CONTINGENCY BUFFER</text>
+      <text x="740" y="160" font-size="8.5" font-weight="800" fill="#334155" text-anchor="end">₹35,000 · 5%</text>
+      <rect x="258" y="164" width="477" height="3.5" rx="1.75" fill="#E2E8F0" />
+      <rect x="258" y="164" width="24" height="3.5" rx="1.75" fill="#475569" />
+      <text x="258" y="175" font-size="6.5" fill="#475569">Emergency operational cushion for sudden traffic spikes or server infrastructure scaling</text>
     </svg>
   </div>
 
@@ -1031,28 +1103,34 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Product, Cloud &amp; AI Inference</strong></td>
-        <td>₹4,80,000</td>
-        <td>40%</td>
-        <td>• Micro-Cost AI Inference: DeepSeek-V3 &amp; Groq Llama 3.3 routing delivering sub-100ms ATS extraction at fractions of a paisa.<br>• Lean Infrastructure: Oracle Cloud Always-Free tier + Hetzner budget VPS, Neon Postgres serverless, Upstash Redis, domain &amp; SSL.<br>• Parser Hardening: Mozilla PDF.js &amp; unpdf kerning parsing cascade for 99.2% extraction accuracy.<br>• Chrome MV3 Extension updates for LinkedIn, Naukri, Bayt, NaukriGulf, and Greenhouse 1-click scraping.</td>
+        <td><strong>Kerala Core Staff Salaries (9 Mo)</strong></td>
+        <td>₹3,64,000</td>
+        <td>52%</td>
+        <td>• <strong>Full-Stack / AI Dev (₹22,000/mo):</strong> Chrome MV3 updates, n8n workflows, DeepSeek routing, fast bug fixes.<br>• <strong>Campus Growth Lead (₹18,000/mo):</strong> 150+ KTU/CUSAT placement partnerships, Student Ambassadors, viral Reels, campus clinics.</td>
       </tr>
       <tr>
-        <td><strong>Organic &amp; Zero-Ad Growth</strong></td>
-        <td>₹4,20,000</td>
-        <td>35%</td>
-        <td>• Campus Placement Partnerships: Direct placement cell/TPO tie-ups across 25+ engineering colleges converting to blitz passes.<br>• Developer Community Seeding: Strategic organic engagement in 100xDevs, Telegram tech groups, and Reddit r/developersIndia.<br>• Scaled micro-tool infrastructure for viral paniund.com/roast sharing cards and Instagram Reels/Shorts.<br>• Deployment of 500+ Programmatic SEO landing pages for Indian &amp; global ATS job roles.</td>
+        <td><strong>Cloud &amp; AI Inference Engine</strong></td>
+        <td>₹1,26,000</td>
+        <td>18%</td>
+        <td>• <strong>Micro-Cost AI Inference:</strong> DeepSeek-V3 micro-tokens (~₹0.10–₹0.15/scan), sub-100ms extraction.<br>• <strong>Lean Infrastructure:</strong> Neon Postgres serverless, Hetzner budget VPS, Upstash Redis, domain, SSL &amp; telemetry.</td>
       </tr>
       <tr>
-        <td><strong>Indian Payment Stack &amp; Compliance</strong></td>
-        <td>₹1,80,000</td>
-        <td>15%</td>
-        <td>• Razorpay &amp; Cashfree UPI integration with instant 1-click QR and UPI AutoPay recurring subscription mandates.<br>• Indian Private Limited incorporation, GST registration, professional CA retainer, MSME Udyam certification.<br>• Terms of Service, GDPR, and Indian Digital Personal Data Protection (DPDP) Act compliance.</td>
+        <td><strong>Campus Growth &amp; Workshops</strong></td>
+        <td>₹1,26,000</td>
+        <td>18%</td>
+        <td>• <strong>Placement Cell Kits:</strong> Promotional materials and collateral for 50+ college TPOs across Kerala &amp; South tech hubs.<br>• <strong>Student Ambassador Rewards:</strong> Performance incentives for campus leads driving paid pass activations.<br>• <strong>Campus Resume Clinics:</strong> Live and hybrid ATS optimization workshops.</td>
       </tr>
       <tr>
-        <td><strong>Working Capital Reserve &amp; Buffer</strong></td>
-        <td>₹1,20,000</td>
-        <td>10%</td>
-        <td>• Liquid emergency contingency buffer for sudden cloud/API traffic surges, server scaling, or unexpected operating costs.</td>
+        <td><strong>Payment Stack &amp; Compliance</strong></td>
+        <td>₹49,000</td>
+        <td>7%</td>
+        <td>• <strong>Payment Setup:</strong> Razorpay &amp; Cashfree UPI integration with instant QR &amp; UPI AutoPay.<br>• <strong>Regulatory &amp; Tax:</strong> MSME Udyam registration, Pvt Ltd / LLP structuring, GST compliance, and terms of service.</td>
+      </tr>
+      <tr>
+        <td><strong>Working Capital Contingency Buffer</strong></td>
+        <td>₹35,000</td>
+        <td>5%</td>
+        <td>• Emergency liquidity cushion for unforeseen cloud surges, API usage spikes, or operational exigencies.</td>
       </tr>
     </tbody>
   </table>
@@ -1063,13 +1141,13 @@
   <!-- ================= PAGE 7: FINANCIAL MODEL & INVESTOR ROI ================= -->
   <h2 class="section-title">📊 9. 12-Month Pro-Forma Financial Model &amp; Rapid Break-Even</h2>
   
-  <p><strong>paniund achieves operational net cashflow break-even at Month 4</strong> (₹1,25,000 gross revenue vs ₹85,000 operating expenses), generating self-sustaining monthly profits and ending Year 1 with <strong>₹35.0 Lakhs in liquid cash surplus</strong>.</p>
+  <p><strong>paniund achieves operational net cashflow break-even at Month 4</strong> (₹75,000 gross revenue vs ₹60,000 operating expenses), generating self-sustaining monthly profits and ending Year 1 with <strong>₹25.5 Lakhs in liquid cash surplus</strong>.</p>
 
   <!-- INFOGRAPHIC 8.2: 12-MONTH RUNWAY & MILESTONES -->
   <div class="infographic-box">
     <div class="infographic-header">
       <span>INFOGRAPHIC 9.1: 12-MONTH RUNWAY, CASH PROFILE &amp; FUNDED MILESTONES</span>
-      <span style="font-weight: 700; font-size: 7.5pt; color: #D4A800;">⭐ Cashflow Break-Even at Month 4 (₹1.25L MRR)</span>
+      <span style="font-weight: 700; font-size: 7.5pt; color: #D4A800;">⭐ Cashflow Break-Even at Month 4 (₹75,000 MRR)</span>
     </div>
     <svg viewBox="0 0 760 148" xmlns="http://www.w3.org/2000/svg">
       <rect x="10" y="8" width="740" height="135" rx="7" fill="#F8FAFC" stroke="#E2E8F0" />
@@ -1078,34 +1156,34 @@
       <rect x="18" y="16" width="172" height="84" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
       <rect x="18" y="16" width="172" height="19" rx="5" fill="#003399" />
       <rect x="18" y="30" width="172" height="5" fill="#003399" />
-      <text x="104" y="29" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">M1–M2: FOUNDATION &amp; UPI</text>
+      <text x="104" y="29" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">M1–M2: FOUNDATION &amp; TEAM</text>
       <text x="25" y="47" font-size="7" font-weight="700" fill="#003399">🎯 DeepSeek-V3 &amp; unpdf Live</text>
-      <text x="25" y="58" font-size="6.5" fill="#475569">• Razorpay UPI 1-Click QR</text>
-      <text x="25" y="69" font-size="6.5" fill="#475569">• Viral paniund.com/roast</text>
-      <text x="25" y="81" font-size="7" font-weight="700" fill="#059669">📈 ₹25k MRR · 500 Candidates</text>
-      <text x="25" y="93" font-size="6.5" fill="#64748B">Cash: ₹10.6L (Burn ₹80k/mo)</text>
+      <text x="25" y="58" font-size="6.5" fill="#475569">• 2 Kerala Core Hires Onboarded</text>
+      <text x="25" y="69" font-size="6.5" fill="#475569">• Razorpay UPI 1-Click QR</text>
+      <text x="25" y="81" font-size="7" font-weight="700" fill="#059669">📈 ₹20k MRR · 500 Candidates</text>
+      <text x="25" y="93" font-size="6.5" fill="#64748B">Cash: ₹6.28L (Burn ₹55k/mo)</text>
 
       <!-- Q2 (Months 3-4) BREAK-EVEN! -->
       <rect x="198" y="16" width="172" height="84" rx="5" fill="#FFFDF0" stroke="#FDE047" stroke-width="2" />
       <rect x="198" y="16" width="172" height="19" rx="5" fill="#D4A800" />
       <rect x="198" y="30" width="172" height="5" fill="#D4A800" />
       <text x="284" y="29" fill="#0F172A" font-size="8" font-weight="800" text-anchor="middle">M3–M4: BREAK-EVEN (M4)</text>
-      <text x="205" y="47" font-size="7" font-weight="800" fill="#B45309">⭐ Month 4: Break-Even (₹1.25L)</text>
-      <text x="205" y="58" font-size="6.5" fill="#713F12">• 2,500 Active Candidates</text>
-      <text x="205" y="69" font-size="6.5" fill="#713F12">• 15+ Campus Placement Cells</text>
-      <text x="205" y="81" font-size="7" font-weight="800" fill="#059669">🚀 Net Cashflow Positive (+₹31.5k)</text>
-      <text x="205" y="93" font-size="6.5" fill="#854D0E">Cash: ₹10.2L (Trough / Cashflow+)</text>
+      <text x="205" y="47" font-size="7" font-weight="800" fill="#B45309">⭐ Month 4: Break-Even (₹75k)</text>
+      <text x="205" y="58" font-size="6.5" fill="#713F12">• 2,200 Active Candidates</text>
+      <text x="205" y="69" font-size="6.5" fill="#713F12">• 25+ KTU/CUSAT Placement Cells</text>
+      <text x="205" y="81" font-size="7" font-weight="800" fill="#059669">🚀 Net Cashflow Positive (+₹10.2k)</text>
+      <text x="205" y="93" font-size="6.5" fill="#854D0E">Cash: ₹6.12L (Trough / Cashflow+)</text>
 
       <!-- Q3 (Months 5-8) -->
       <rect x="378" y="16" width="178" height="84" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
       <rect x="378" y="16" width="178" height="19" rx="5" fill="#003399" />
       <rect x="378" y="30" width="178" height="5" fill="#003399" />
-      <text x="467" y="29" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">M5–M8: 10K CANDIDATES</text>
-      <text x="385" y="47" font-size="7" font-weight="700" fill="#003399">🏆 Cross 10,000 Candidates</text>
-      <text x="385" y="58" font-size="6.5" fill="#475569">• Month 8: ₹3.8L+ MRR</text>
-      <text x="385" y="69" font-size="6.5" fill="#475569">• ₹2.5L+ Net Monthly Profit</text>
+      <text x="467" y="29" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">M5–M8: REGIONAL SCALE</text>
+      <text x="385" y="47" font-size="7" font-weight="700" fill="#003399">🏆 Cross 9,200 Candidates</text>
+      <text x="385" y="58" font-size="6.5" fill="#475569">• Month 8: ₹2.80L MRR</text>
+      <text x="385" y="69" font-size="6.5" fill="#475569">• ₹1.84L+ Net Monthly Profit</text>
       <text x="385" y="81" font-size="7" font-weight="700" fill="#059669">📈 500+ Programmatic SEO Pages</text>
-      <text x="385" y="93" font-size="6.5" fill="#64748B">Cash: ₹17.2L (Strong Accumulation)</text>
+      <text x="385" y="93" font-size="6.5" fill="#64748B">Cash: ₹11.2L (Strong Accumulation)</text>
 
       <!-- Q4 (Months 9-12) -->
       <rect x="564" y="16" width="174" height="84" rx="5" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5" />
@@ -1113,23 +1191,23 @@
       <rect x="564" y="30" width="174" height="5" fill="#059669" />
       <text x="651" y="29" fill="#FFFFFF" font-size="8" font-weight="800" text-anchor="middle">M9–M12: CATEGORY DOMINANCE</text>
       <text x="571" y="47" font-size="7" font-weight="700" fill="#065F46">💎 Bootstrapped Cash Cow</text>
-      <text x="571" y="58" font-size="6.5" fill="#475569">• 24,000 Active Candidates</text>
+      <text x="571" y="58" font-size="6.5" fill="#475569">• 21,000 Active Candidates</text>
       <text x="571" y="69" font-size="6.5" fill="#475569">• Alumni Career Mode (₹99/mo)</text>
-      <text x="571" y="81" font-size="7" font-weight="700" fill="#059669">📈 ₹7.5L+ MRR (₹90L Run-rate)</text>
-      <text x="571" y="93" font-size="7" font-weight="700" fill="#003399">💰 ₹35.0L Surplus Preserved</text>
+      <text x="571" y="81" font-size="7" font-weight="700" fill="#059669">📈 ₹6.00L+ MRR (₹72L Run-Rate)</text>
+      <text x="571" y="93" font-size="7" font-weight="700" fill="#003399">💰 ₹25.5L Surplus Preserved</text>
 
       <!-- Cash Runway Trajectory Ribbon -->
       <rect x="18" y="108" width="720" height="25" rx="4" fill="#EFF6FF" stroke="#BFDBFE" />
       <text x="26" y="124" font-size="7.5" font-weight="800" fill="#003399">CASH PROFILE:</text>
-      <text x="110" y="124" font-size="7" fill="#334155">M0: <strong>₹12.0L</strong> (Raise)</text>
-      <path d="M 170 121 L 195 121" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arrow-sm)" />
-      <text x="205" y="124" font-size="7" fill="#334155">M2: <strong>₹10.6L</strong></text>
-      <path d="M 255 121 L 280 121" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arrow-sm)" />
-      <text x="290" y="124" font-size="7" fill="#D4A800" font-weight="700">M4 Trough: <strong>₹10.2L (B/E)</strong></text>
-      <path d="M 390 121 L 415 121" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arrow-sm)" />
-      <text x="425" y="124" font-size="7" fill="#059669" font-weight="700">M8: <strong>₹17.2L</strong></text>
-      <path d="M 480 121 L 505 121" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-green)" />
-      <text x="515" y="124" font-size="7" fill="#059669" font-weight="800">M12 Year-End: <strong>₹35.0 Lakhs Liquid Cash Surplus (Self-Sustaining!)</strong></text>
+      <text x="110" y="124" font-size="7" fill="#334155">M0: <strong>₹7.0L</strong> (Ask)</text>
+      <path d="M 160 121 L 185 121" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arrow-sm)" />
+      <text x="195" y="124" font-size="7" fill="#334155">M2: <strong>₹6.28L</strong></text>
+      <path d="M 245 121 L 270 121" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arrow-sm)" />
+      <text x="280" y="124" font-size="7" fill="#D4A800" font-weight="700">M4 Trough: <strong>₹6.12L (B/E)</strong></text>
+      <path d="M 380 121 L 405 121" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arrow-sm)" />
+      <text x="415" y="124" font-size="7" fill="#059669" font-weight="700">M8: <strong>₹11.2L</strong></text>
+      <path d="M 470 121 L 495 121" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-green)" />
+      <text x="505" y="124" font-size="7" fill="#059669" font-weight="800">M12 Year-End: <strong>₹25.5 Lakhs Liquid Cash Surplus (Self-Sustaining!)</strong></text>
 
       <defs>
         <marker id="arrow-sm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
@@ -1162,110 +1240,110 @@
         <td><strong>Registered Users</strong></td>
         <td>1,200</td>
         <td style="background: #FFFDF0; font-weight: 700;">4,500</td>
-        <td>9,800</td>
-        <td>18,000</td>
-        <td>28,500</td>
-        <td>42,000</td>
-        <td>42,000</td>
+        <td>9,000</td>
+        <td>16,500</td>
+        <td>25,000</td>
+        <td>36,000</td>
+        <td>36,000</td>
         <td>—</td>
       </tr>
       <tr>
         <td><strong>Active Candidates</strong></td>
         <td>500</td>
-        <td style="background: #FFFDF0; font-weight: 700;">2,500</td>
-        <td>5,500</td>
-        <td>10,000</td>
-        <td>16,000</td>
-        <td>24,000</td>
-        <td>24,000</td>
+        <td style="background: #FFFDF0; font-weight: 700;">2,200</td>
+        <td>4,800</td>
+        <td>9,200</td>
+        <td>14,500</td>
+        <td>21,000</td>
+        <td>21,000</td>
         <td>—</td>
       </tr>
       <tr>
         <td><strong>Paid Pass Customers</strong></td>
-        <td>75</td>
-        <td style="background: #FFFDF0; font-weight: 700;">320</td>
-        <td>680</td>
-        <td>1,150</td>
-        <td>1,750</td>
-        <td>2,550</td>
-        <td>7,850</td>
+        <td>45</td>
+        <td style="background: #FFFDF0; font-weight: 700;">160</td>
+        <td>360</td>
+        <td>650</td>
+        <td>1,020</td>
+        <td>1,500</td>
+        <td>4,500</td>
         <td>—</td>
       </tr>
       <tr>
         <td><strong>Blended ARPU</strong></td>
-        <td>₹333</td>
-        <td style="background: #FFFDF0; font-weight: 700;">₹390</td>
-        <td>₹353</td>
-        <td>₹330</td>
-        <td>₹308</td>
-        <td>₹294</td>
-        <td>₹335</td>
+        <td>₹444</td>
+        <td style="background: #FFFDF0; font-weight: 700;">₹468</td>
+        <td>₹444</td>
+        <td>₹430</td>
+        <td>₹411</td>
+        <td>₹400</td>
+        <td>₹425</td>
         <td>—</td>
       </tr>
       <tr>
         <td><strong>Gross Revenue (MRR)</strong></td>
-        <td>₹25,000</td>
-        <td style="background: #FFFDF0; font-weight: 800; color: #059669;">₹1,25,000</td>
-        <td>₹2,40,000</td>
-        <td>₹3,80,000</td>
-        <td>₹5,40,000</td>
-        <td>₹7,50,000</td>
-        <td>₹32,60,000</td>
-        <td>₹90.0L</td>
+        <td>₹20,000</td>
+        <td style="background: #FFFDF0; font-weight: 800; color: #059669;">₹75,000</td>
+        <td>₹1,60,000</td>
+        <td>₹2,80,000</td>
+        <td>₹4,20,000</td>
+        <td>₹6,00,000</td>
+        <td>₹23,40,000</td>
+        <td>₹72.0L</td>
       </tr>
       <tr>
         <td><strong>COGS (Cloud + AI)</strong></td>
-        <td>₹1,800</td>
-        <td style="background: #FFFDF0;">₹8,500</td>
-        <td>₹16,000</td>
-        <td>₹25,000</td>
-        <td>₹35,000</td>
-        <td>₹48,000</td>
-        <td>₹2,15,000</td>
-        <td>₹5.8L</td>
+        <td>₹1,200</td>
+        <td style="background: #FFFDF0;">₹4,800</td>
+        <td>₹10,500</td>
+        <td>₹18,000</td>
+        <td>₹27,000</td>
+        <td>₹38,000</td>
+        <td>₹1,48,000</td>
+        <td>₹4.6L</td>
       </tr>
       <tr>
         <td><strong>Gross Margin (%)</strong></td>
-        <td>92.8%</td>
-        <td style="background: #FFFDF0; font-weight: 700; color: #059669;">93.2%</td>
-        <td>93.3%</td>
+        <td>94.0%</td>
+        <td style="background: #FFFDF0; font-weight: 700; color: #059669;">93.6%</td>
         <td>93.4%</td>
         <td>93.5%</td>
         <td>93.6%</td>
-        <td>93.4%</td>
-        <td>93.6%</td>
+        <td>93.7%</td>
+        <td>93.7%</td>
+        <td>93.7%</td>
       </tr>
       <tr>
         <td><strong>Operating Expenses</strong></td>
-        <td>₹80,000</td>
-        <td style="background: #FFFDF0;">₹85,000</td>
-        <td>₹95,000</td>
+        <td>₹55,000</td>
+        <td style="background: #FFFDF0;">₹60,000</td>
+        <td>₹68,000</td>
+        <td>₹78,000</td>
+        <td>₹88,000</td>
         <td>₹1,05,000</td>
-        <td>₹1,15,000</td>
-        <td>₹1,35,000</td>
-        <td>₹12,45,000</td>
-        <td>₹16.2L</td>
+        <td>₹8,60,000</td>
+        <td>₹12.6L</td>
       </tr>
       <tr>
         <td><strong>Net Monthly Cashflow</strong></td>
-        <td>-₹56,800</td>
-        <td style="background: #FFFDF0; font-weight: 800; color: #003399;">+₹31,500</td>
-        <td style="color: #059669; font-weight: 700;">+₹1,29,000</td>
-        <td style="color: #059669; font-weight: 700;">+₹2,50,000</td>
-        <td style="color: #059669; font-weight: 700;">+₹3,90,000</td>
-        <td style="color: #059669; font-weight: 700;">+₹5,67,000</td>
-        <td style="color: #059669; font-weight: 700;">+₹18,00,000</td>
-        <td style="color: #059669; font-weight: 700;">+₹68.0L</td>
+        <td>-₹36,200</td>
+        <td style="background: #FFFDF0; font-weight: 800; color: #003399;">+₹10,200</td>
+        <td style="color: #059669; font-weight: 700;">+₹81,500</td>
+        <td style="color: #059669; font-weight: 700;">+₹1,84,000</td>
+        <td style="color: #059669; font-weight: 700;">+₹3,05,000</td>
+        <td style="color: #059669; font-weight: 700;">+₹4,57,000</td>
+        <td style="color: #059669; font-weight: 700;">+₹13,32,000</td>
+        <td style="color: #059669; font-weight: 700;">+₹54.8L</td>
       </tr>
       <tr>
         <td><strong>Ending Cash Reserves</strong></td>
-        <td>₹10.6L</td>
-        <td style="background: #FFFDF0; font-weight: 800; color: #B45309;">₹10.2L (Low)</td>
-        <td>₹12.5L</td>
-        <td style="font-weight: 700; color: #059669;">₹17.2L</td>
-        <td style="font-weight: 700; color: #059669;">₹24.5L</td>
-        <td style="font-weight: 800; color: #059669;">₹35.0L</td>
-        <td style="font-weight: 800; color: #059669;">₹35.0 Lakhs</td>
+        <td>₹6.28L</td>
+        <td style="background: #FFFDF0; font-weight: 800; color: #B45309;">₹6.12L (Low)</td>
+        <td>₹7.45L</td>
+        <td style="font-weight: 700; color: #059669;">₹11.2L</td>
+        <td style="font-weight: 700; color: #059669;">₹16.8L</td>
+        <td style="font-weight: 800; color: #059669;">₹25.5L</td>
+        <td style="font-weight: 800; color: #059669;">₹25.5 Lakhs</td>
         <td>Surplus</td>
       </tr>
     </tbody>
@@ -1284,31 +1362,31 @@
     <tbody>
       <tr>
         <td><strong>Customer Acquisition Cost (CAC)</strong></td>
-        <td><span class="tag-green">₹95 (Blended)</span></td>
+        <td><span class="tag-green">₹85 (Blended)</span></td>
         <td>₹500 – ₹1,500</td>
-        <td>Campus placement tie-ups (₹150) + zero-cost organic SEO &amp; viral roasts (₹0–₹35).</td>
+        <td>Campus placement tie-ups (₹140) + zero-cost organic SEO &amp; viral roasts (₹0–₹30).</td>
       </tr>
       <tr>
         <td><strong>Customer Lifetime Value (LTV)</strong></td>
-        <td><span class="tag-green">₹980</span></td>
+        <td><span class="tag-green">₹920</span></td>
         <td>₹400 – ₹600</td>
-        <td>Initial pass (₹390) + 45% repeat/upgrade (₹395) + post-hire Career Capital retention (₹195).</td>
+        <td>Initial pass (₹390) + 40% repeat/upgrade (₹350) + post-hire Career Capital retention (₹180).</td>
       </tr>
       <tr>
         <td><strong>LTV / CAC Ratio</strong></td>
-        <td><span class="tag-green">10.3x Multiple</span></td>
+        <td><span class="tag-green">10.8x Multiple</span></td>
         <td>&gt; 3.0x Healthy</td>
-        <td>Elite 10.3x multiple proves extreme capital efficiency across Indian engineering colleges.</td>
+        <td>Elite 10.8x multiple proves extreme capital efficiency across Indian engineering colleges.</td>
       </tr>
       <tr>
         <td><strong>Cash Payback Period</strong></td>
-        <td><span class="tag-green">Instant (&lt; 15 Days)</span></td>
+        <td><span class="tag-green">Instant (&lt; 10 Days)</span></td>
         <td>6 – 12 Months</td>
         <td>Instant UPI QR &amp; AutoPay checkout eliminates credit card payment collection lag.</td>
       </tr>
       <tr>
         <td><strong>Gross Software Margin</strong></td>
-        <td><span class="tag-green">> 92%</span></td>
+        <td><span class="tag-green">> 93%</span></td>
         <td>70% – 75%</td>
         <td>Client-side `unpdf` zero-cost parsing + low-token DeepSeek routing insulate against AI inflation.</td>
       </tr>
@@ -1319,14 +1397,14 @@
   <div class="callout callout-green" style="margin-top: 8px;">
     <strong style="color: #065F46;">🏆 Strategic Defensibility &amp; Liquidity Horizons:</strong>
     <span style="font-size: 7.5pt; color: #047857;">
-      With cashflow break-even achieved at Month 4 and ₹35.0 Lakhs in cash surplus by Year-End, paniund maintains total financial independence: scale profitably as a high-margin cash cow generating ₹65L+ annual profit, or execute strategic HR-tech acquisition (Info Edge/Naukri.com, Unstop, Instahyre) within a 3–5 year horizon.
+      With cashflow break-even achieved at Month 4 and ₹25.5 Lakhs in cash surplus by Year-End, paniund maintains total financial independence: scale profitably as a high-margin cash cow generating ₹50L+ annual profit, or execute strategic HR-tech acquisition (Info Edge/Naukri.com, Unstop, Instahyre) within a 3–5 year horizon.
     </span>
   </div>
 
   <!-- Document Footer -->
   <div class="doc-footer">
     <span>paniund — Autonomous Career Command Center</span>
-    <span>Confidential Lean Pre-Seed Growth Blueprint · ₹12 Lakhs Model · November 2026</span>
+    <span>Confidential Lean Pre-Seed Growth Blueprint · ₹7 Lakhs Kerala Model · November 2026</span>
     <span>https://paniund.com</span>
   </div>
 
