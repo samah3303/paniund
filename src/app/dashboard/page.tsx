@@ -3,8 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { RefreshCw, Sparkles, CheckCircle2, LayoutDashboard, AlertTriangle } from "lucide-react";
-import { UserProfile, DashboardStats } from "@/types";
-import { unwrapApiData } from "@/hooks/apiClient";
+import { UserProfile, DashboardStats, JobListing } from "@/types";
+import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
 import AtsScoreTile from "@/components/dashboard/AtsScoreTile";
 import ProfileSummaryTile from "@/components/dashboard/ProfileSummaryTile";
 import JobsAppliedTile from "@/components/dashboard/JobsAppliedTile";
@@ -49,11 +49,11 @@ export default function DashboardPage() {
       ]);
 
       if (profRes.ok) {
-        const pData = await profRes.json();
+        const pData = unwrapApiData<UserProfile>(await profRes.json());
         setProfile(pData);
       }
       if (statsRes.ok) {
-        const sData = await statsRes.json();
+        const sData = unwrapApiData<DashboardStats>(await statsRes.json());
         setStats(sData);
       }
 
@@ -88,7 +88,7 @@ export default function DashboardPage() {
         try {
           const userJobsRes = await fetch("/api/jobs");
           if (userJobsRes.ok) {
-            const userJobs = await userJobsRes.json();
+            const userJobs = unwrapApiData<JobListing[]>(await userJobsRes.json());
             if (Array.isArray(userJobs)) {
               matchedJobList = [...userJobs]
                 .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0))
@@ -134,7 +134,7 @@ export default function DashboardPage() {
       const res = await fetch("/api/resume/analyze", { method: "POST" });
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || "Analysis failed");
+        throw new Error(getApiErrorMessage(errJson, "Analysis failed"));
       }
       await loadData();
       setToastMessage({

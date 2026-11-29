@@ -5,6 +5,7 @@ import "./globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import MobileSplashScreen from "@/components/MobileSplashScreen";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { DensityProvider } from "@/components/DensityProvider";
 
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "paniund",
   },
   icons: {
@@ -110,6 +111,7 @@ export default function RootLayout({
         )}
         <ThemeProvider>
           <DensityProvider>
+            <MobileSplashScreen />
             <ErrorBoundary>
               {children}
               <PwaInstallPrompt />

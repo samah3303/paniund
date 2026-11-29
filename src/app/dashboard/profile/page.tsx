@@ -1,6 +1,11 @@
 "use client";
 
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { SlidersHorizontal, ShieldCheck } from "lucide-react";
 import { useProfile } from "@/hooks/useProfile";
+import ThemeToggle from "@/components/ThemeToggle";
+import { DensityToggle } from "@/components/DensityProvider";
 import { ProfileSectionSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import Toast from "@/components/ui/Toast";
 import ResumeSection from "@/components/profile/ResumeSection";
@@ -14,6 +19,11 @@ import EducationSection from "@/components/profile/EducationSection";
 import AccountSection from "@/components/profile/AccountSection";
 
 export default function ProfilePage() {
+  const { data: session } = useSession();
+  const userRole = (session?.user as { role?: string } | undefined)?.role;
+  const isAdmin =
+    userRole === "admin" || session?.user?.email === "demo@paniund.com";
+
   const {
     profile,
     loading,
@@ -124,6 +134,77 @@ export default function ProfilePage() {
 
       {/* Account & Session Management (Admin Access & Sign Out) */}
       <AccountSection />
+
+      {/* Appearance & Workspace Preferences */}
+      <section
+        aria-labelledby="appearance-workspace-heading"
+        className="saas-card rounded-[4px] border border-slate-200 dark:border-slate-800 p-4.5 sm:p-6 space-y-4 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-[4px] bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center">
+              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2
+                id="appearance-workspace-heading"
+                className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-50 tracking-tight"
+              >
+                Appearance &amp; Workspace
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Customize theme, layout density, and workspace shortcuts.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+            <div>
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                Color Theme
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Light or Obsidian dark
+              </div>
+            </div>
+            <ThemeToggle size="sm" />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 p-3 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+            <div>
+              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                Layout Density
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Comfortable or Compact
+              </div>
+            </div>
+            <DensityToggle size="sm" />
+          </div>
+
+          {isAdmin && (
+            <div className="flex items-center justify-between gap-3 p-3 rounded-[4px] border border-cyan-500/25 bg-cyan-50/60 dark:bg-cyan-950/30">
+              <div>
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  Admin Control Center
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Users, logs &amp; analytics
+                </div>
+              </div>
+              <Link
+                href="/admin"
+                className="h-8 px-3 rounded-[4px] bg-cyan-500 dark:bg-cyan-400 text-white dark:text-[#090D16] hover:bg-cyan-600 dark:hover:bg-cyan-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out tap-active shrink-0"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Open Admin</span>
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Main Form Card */}
       <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8">

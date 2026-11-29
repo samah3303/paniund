@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "AI-powered ATS resume optimization, application tracking, and candidate intelligence platform.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#F5F5F5",
-    theme_color: "#003399",
+    background_color: "#090D16",
+    theme_color: "#06B6D4",
     orientation: "portrait-primary",
     icons: [
       {

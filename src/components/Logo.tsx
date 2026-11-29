@@ -79,7 +79,7 @@ export default function Logo({
             </span>
             {tagText && (
               <span
-                className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none ${tagColor}`}
+                className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[4px] leading-none ${tagColor}`}
               >
                 {tagText}
               </span>

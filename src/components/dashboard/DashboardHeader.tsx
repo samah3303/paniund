@@ -15,7 +15,6 @@ import {
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { DensityToggle } from "@/components/DensityProvider";
-import MobileTopBar from "./MobileTopBar";
 
 interface DashboardHeaderProps {
   user?: {
@@ -60,15 +59,10 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
   const isAdmin = user?.role === "admin" || user?.email === "demo@paniund.com";
 
   return (
-    <>
-      {/* Native Mobile Sticky Top App Bar */}
-      <MobileTopBar user={user} />
-
-      {/* Desktop Header */}
-      <header
-        className="hidden md:block sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45)] transition-colors duration-200"
-        role="banner"
-      >
+    <header
+      className="hidden md:block sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45)] transition-colors duration-200"
+      role="banner"
+    >
         <div className="flex h-16 items-center justify-between px-6 lg:px-8 max-w-[1400px] mx-auto w-full">
           {/* Logo & Search Left */}
           <div className="flex items-center gap-6">
@@ -189,6 +183,5 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
           </div>
         </nav>
       </header>
-    </>
   );
 }

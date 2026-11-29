@@ -3,8 +3,9 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { Plus, Sparkles, AlertTriangle, RefreshCw } from "lucide-react";
-import { JobListing, JobPreferences } from "@/types";
+import { JobListing, JobPreferences, UserProfile } from "@/types";
 import { useDebounce } from "@/hooks/useDebounce";
+import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
 import { JobCardSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import Toast from "@/components/ui/Toast";
@@ -59,9 +60,10 @@ export default function JobsPage() {
         filter === "bookmarked" ? "/api/jobs?bookmarked=true" : "/api/jobs";
       const res = await fetch(url);
       if (!res.ok) {
-        throw new Error(`Failed to fetch jobs (${res.status})`);
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(getApiErrorMessage(errJson, `Failed to fetch jobs (${res.status})`));
       }
-      const data = await res.json();
+      const data = unwrapApiData<JobListing[]>(await res.json());
       setJobs(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to load jobs", err);
@@ -86,7 +88,7 @@ export default function JobsPage() {
     try {
       const res = await fetch("/api/profile");
       if (res.ok) {
-        const data = await res.json();
+        const data = unwrapApiData<UserProfile>(await res.json());
         const targetRole =
           (Array.isArray(data.targetRoles) && data.targetRoles.length > 0 && data.targetRoles[0]) ||
           (Array.isArray(data.experience) && data.experience[0]?.title) ||

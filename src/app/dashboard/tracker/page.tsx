@@ -3,12 +3,13 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Calendar, Flame, GripVertical, Kanban, Plus } from "lucide-react";
+import { AlertTriangle, ArrowRight, Calendar, Flame, GripVertical, Kanban, Plus, RefreshCw } from "lucide-react";
 import {
   ApplicationEntry,
   ApplicationStatus,
   APPLICATION_STATUSES,
 } from "@/types";
+import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
 import { TrackerColumnSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import Toast from "@/components/ui/Toast";
@@ -18,6 +19,7 @@ const Modal = dynamic(() => import("@/components/ui/Modal"), { ssr: false });
 export default function ApplicationTrackerPage() {
   const [applications, setApplications] = useState<ApplicationEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [mobileColumn, setMobileColumn] = useState<string>("all");
   const [activeAppModal, setActiveAppModal] = useState<ApplicationEntry | null>(
     null
@@ -39,15 +41,24 @@ export default function ApplicationTrackerPage() {
   const loadApplications = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const res = await fetch("/api/applications");
-      if (res.ok) {
-        const data = await res.json();
-        setApplications(data);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(
+          getApiErrorMessage(errJson, `Failed to load applications (${res.status})`)
+        );
       }
+      const raw = await res.json();
+      const data = unwrapApiData<ApplicationEntry[]>(raw);
+      setApplications(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to load applications", err);
+      const msg =
+        err instanceof Error ? err.message : "Failed to load tracked applications.";
+      setLoadError(msg);
       setToastMessage({
-        text: "Failed to load tracked applications.",
+        text: msg,
         type: "error",
       });
     } finally {
@@ -90,7 +101,8 @@ export default function ApplicationTrackerPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Server rejected status transition");
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(getApiErrorMessage(errJson, "Server rejected status transition"));
       }
     } catch (err) {
       // 2. Rollback on failure
@@ -98,7 +110,7 @@ export default function ApplicationTrackerPage() {
         prev.map((a) => (a.id === appId ? { ...a, status: oldStatus } : a))
       );
       setToastMessage({
-        text: "Could not update application status. Reverted.",
+        text: err instanceof Error ? err.message : "Could not update application status. Reverted.",
         type: "error",
       });
       console.error("Failed to update status", err);
@@ -170,7 +182,8 @@ export default function ApplicationTrackerPage() {
       });
 
       if (res.ok) {
-        const updated = await res.json();
+        const raw = await res.json();
+        const updated = unwrapApiData<ApplicationEntry>(raw);
         setApplications((prev) =>
           prev.map((a) => (a.id === updated.id ? updated : a))
         );
@@ -180,7 +193,8 @@ export default function ApplicationTrackerPage() {
           type: "success",
         });
       } else {
-        throw new Error("Failed to save changes");
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(getApiErrorMessage(errJson, "Failed to save changes"));
       }
     } catch (err) {
       setToastMessage({
@@ -368,6 +382,27 @@ export default function ApplicationTrackerPage() {
           );
         })}
       </div>
+
+      {/* Error Banner */}
+      {loadError && !loading && (
+        <div
+          role="alert"
+          className="saas-card border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 text-sm text-rose-700 dark:text-rose-300">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadApplications}
+            className="saas-btn-outline h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
 
       {/* Kanban Board Container */}
       {loading ? (

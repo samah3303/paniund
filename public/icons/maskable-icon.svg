@@ -1,8 +1,14 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" fill="#003399"/>
+  <defs>
+    <linearGradient id="cyanGradMask" x1="144" y1="116" x2="368" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#090D16"/>
   <g transform="translate(144, 116)">
-    <rect x="24" y="24" width="44" height="240" rx="12" fill="#FFDA1A"/>
-    <path d="M68 24C122 24 164 66 164 120C164 174 122 216 68 216H48V172H68C98 172 120 148 120 120C120 92 98 68 68 68H48V24H68Z" fill="#FFDA1A"/>
-    <circle cx="196" cy="200" r="16" fill="#FFDA1A"/>
+    <rect x="24" y="24" width="44" height="240" rx="8" fill="url(#cyanGradMask)"/>
+    <path d="M68 24C122 24 164 66 164 120C164 174 122 216 68 216H48V172H68C98 172 120 148 120 120C120 92 98 68 68 68H48V24H68Z" fill="url(#cyanGradMask)"/>
+    <circle cx="196" cy="200" r="16" fill="#22D3EE"/>
   </g>
 </svg>
