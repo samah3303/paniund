@@ -8,4 +8,5 @@ class StorageKeys {
   static const String apiBaseUrlOverride = "pnd_api_base_url_override";
   static const String cachedApplications = "pnd_cached_applications";
   static const String cachedProfile = "pnd_cached_profile";
+  static const String themeMode = "pnd_theme_mode";
 }

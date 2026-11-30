@@ -11,6 +11,42 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 });
 
 class ApiClient {
+  static const Duration aiReceiveTimeout = Duration(seconds: 60);
+
+  static Options aiOptions([Options? base]) {
+    return (base ?? Options()).copyWith(receiveTimeout: aiReceiveTimeout);
+  }
+
+  /// Unwraps `{ "success": true, "data": <T> }` envelopes while preserving
+  /// raw JSON endpoints (`/api/dashboard/stats`, `/api/user/api-token`,
+  /// `/api/extension/clip`).
+  static dynamic unwrapData(dynamic raw) {
+    if (raw is Map && raw['success'] == true && raw.containsKey('data')) {
+      return raw['data'];
+    }
+    return raw;
+  }
+
+  /// Extracts a human-readable error message from `{ success: false, error: { message } }`,
+  /// `{ error: "..." }`, or `{ message: "..." }`, falling back to [fallback].
+  static String extractErrorMessage(
+    dynamic raw, [
+    String fallback = 'Request failed',
+  ]) {
+    if (raw is Map) {
+      final error = raw['error'];
+      if (error is Map) {
+        final msg = error['message']?.toString().trim();
+        if (msg != null && msg.isNotEmpty) return msg;
+      } else if (error is String && error.trim().isNotEmpty) {
+        return error.trim();
+      }
+      final topMsg = raw['message']?.toString().trim();
+      if (topMsg != null && topMsg.isNotEmpty) return topMsg;
+    }
+    return fallback;
+  }
+
   late final Dio dio;
 
   ApiClient({

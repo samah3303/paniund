@@ -76,12 +76,12 @@ export async function POST(request: Request) {
     const targetRoles = parseStringArray(profile?.targetRoles ?? null);
     const skills = parseStringArray(profile?.skills ?? null);
 
-    let experience: Array<{ title?: string; location?: string }> = [];
+    let experience: Array<{ title?: string; company?: string; location?: string; duration?: string }> = [];
     if (profile?.experience) {
       try {
         const parsed: unknown = JSON.parse(profile.experience);
         experience = Array.isArray(parsed)
-          ? (parsed as Array<{ title?: string; location?: string }>)
+          ? (parsed as Array<{ title?: string; company?: string; location?: string; duration?: string }>)
           : [];
       } catch {
         experience = [];
@@ -110,12 +110,14 @@ export async function POST(request: Request) {
       experience[0]?.title ||
       "Professional";
 
+    // Pass full candidate profile context for semantic ATS scoring
     const formattedJobs = await fetchAiJobs({
       role: candidateRole,
       location: preferredLoc,
       skills,
       preferences: prefs,
       summary: profile?.summary,
+      experience,
     });
 
     await prisma.activityLog.create({
@@ -136,7 +138,12 @@ export async function POST(request: Request) {
       {
         query: `${candidateRole} in ${preferredLoc}`,
         totalFound: formattedJobs.length,
-        jobs: formattedJobs,
+        jobs: formattedJobs.map((job) => ({
+          ...job,
+          matchedSkills: job.matchedSkills,
+          missingSkills: job.missingSkills,
+          fitReason: job.fitReason,
+        })),
       },
       200,
       { headers: rateLimitHeaders(rl) },

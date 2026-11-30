@@ -19,13 +19,17 @@ class JobClipPreviewSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(shareIntentControllerProvider);
     final job = state.clippedJob;
+    final isDark = NordicColors.isDark(context);
+    final surfaceColor = NordicColors.surfaceOf(context);
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.scoreLow;
+    final secondaryColor = NordicColors.textSecondaryOf(context);
 
     if (state.isAnalyzing) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
-        decoration: const BoxDecoration(
-          color: NordicColors.surfaceWhite,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: const SafeArea(
           top: false,
@@ -44,22 +48,22 @@ class JobClipPreviewSheet extends ConsumerWidget {
     if (state.errorMessage != null && job == null) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-        decoration: const BoxDecoration(
-          color: NordicColors.surfaceWhite,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SafeArea(
           top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, color: NordicColors.scoreLow, size: 42),
+              Icon(Icons.error_outline_rounded, color: errorColor, size: 42),
               const SizedBox(height: 12),
               Text("Could Not Clip Listing", style: NordicTypography.h3),
               const SizedBox(height: 6),
               Text(
                 state.errorMessage!,
-                style: NordicTypography.bodySmall,
+                style: NordicTypography.bodySmallMuted(context),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -80,11 +84,18 @@ class JobClipPreviewSheet extends ConsumerWidget {
 
     if (job == null) return const SizedBox.shrink();
 
+    final scoreColor = NordicColors.getScoreColor(job.matchScore, isDark: isDark);
+    final badgeBg = isDark ? NordicColors.darkSurfaceElevated : NordicColors.yellowLight;
+    final badgeBorder = isDark
+        ? NordicColors.darkAccentCyan.withValues(alpha: 0.4)
+        : NordicColors.yellowHover.withValues(alpha: 0.5);
+    final badgeFg = isDark ? NordicColors.darkAccentCyan : NordicColors.primaryHover;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      decoration: const BoxDecoration(
-        color: NordicColors.surfaceWhite,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SafeArea(
         top: false,
@@ -99,7 +110,7 @@ class JobClipPreviewSheet extends ConsumerWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: NordicColors.borderSubtle,
+                    color: isDark ? NordicColors.darkBorderSubtle : NordicColors.borderSubtle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -113,28 +124,28 @@ class JobClipPreviewSheet extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: NordicColors.yellowLight,
+                      color: badgeBg,
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: NordicColors.yellowHover.withOpacity(0.5)),
+                      border: Border.all(color: badgeBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.share_rounded, size: 12, color: NordicColors.navyDark),
+                        Icon(Icons.share_rounded, size: 12, color: badgeFg),
                         const SizedBox(width: 4),
                         Text(
                           "Clipped from ${job.source}",
                           style: GoogleFonts.jetBrainsMono(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: NordicColors.navyDark,
+                            color: badgeFg,
                           ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20, color: NordicColors.textMuted),
+                    icon: Icon(Icons.close_rounded, size: 20, color: secondaryColor),
                     onPressed: () {
                       ref.read(shareIntentControllerProvider.notifier).reset();
                       Navigator.pop(context);
@@ -148,14 +159,14 @@ class JobClipPreviewSheet extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                 job.company,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: NordicColors.textMuted),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: secondaryColor),
               ),
               const SizedBox(height: 16),
 
               // ATS Match Score Gauge
               NordicCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                leftAccentColor: NordicColors.getScoreColor(job.matchScore),
+                leftAccentColor: scoreColor,
                 child: Row(
                   children: [
                     AtsScoreMeter(
@@ -176,13 +187,13 @@ class JobClipPreviewSheet extends ConsumerWidget {
                                     ? "Moderate Compatibility"
                                     : "High ATS Risk",
                             style: NordicTypography.h3.copyWith(
-                              color: NordicColors.getScoreColor(job.matchScore),
+                              color: scoreColor,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             "Based on active skills and experience in your primary resume.",
-                            style: NordicTypography.bodySmall,
+                            style: NordicTypography.bodySmallMuted(context),
                           ),
                         ],
                       ),
@@ -219,7 +230,9 @@ class JobClipPreviewSheet extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text("Saved '${job.title}' to Applied pipeline!"),
-                        backgroundColor: NordicColors.navy,
+                        backgroundColor: isDark
+                            ? NordicColors.darkSurfaceElevated
+                            : NordicColors.primary,
                       ),
                     );
                   }

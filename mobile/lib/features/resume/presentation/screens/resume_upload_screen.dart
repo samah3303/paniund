@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import '../../../../core/theme/nordic_colors.dart';
 import '../../../../core/theme/nordic_typography.dart';
 import '../../../../shared/widgets/nordic_button.dart';
 import '../../../../shared/widgets/nordic_card.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../controllers/resume_controller.dart';
 
 class ResumeUploadScreen extends ConsumerStatefulWidget {
@@ -29,10 +31,17 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'docx', 'doc', 'txt'],
+        withData: true,
       );
 
       if (result != null && result.files.isNotEmpty) {
         final file = result.files.first;
+        if (file.size <= 0) {
+          setState(() {
+            _localError = "Selected file is empty.";
+          });
+          return;
+        }
         if (file.size > 10 * 1024 * 1024) {
           setState(() {
             _localError = "File must be under 10MB in size.";
@@ -51,20 +60,34 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
   }
 
   Future<void> _handleUpload() async {
-    if (_selectedFile == null || _selectedFile!.path == null) {
+    if (_selectedFile == null) {
       setState(() {
         _localError = "Please select a resume file first.";
       });
       return;
     }
 
+    final bytes = _selectedFile!.bytes;
+    final path = kIsWeb ? null : _selectedFile!.path;
+
+    if ((bytes == null || bytes.isEmpty) && (path == null || path.isEmpty)) {
+      setState(() {
+        _localError = "Unable to read the selected resume file.";
+      });
+      return;
+    }
+
     final success = await ref.read(resumeControllerProvider.notifier).uploadResume(
-          filePath: _selectedFile!.path!,
+          filePath: path,
+          fileBytes: bytes,
           fileName: _selectedFile!.name,
         );
 
     if (success && mounted) {
-      context.pushReplacement(RouteNames.resumeAudit);
+      await ref.read(profileControllerProvider.notifier).load();
+      if (mounted) {
+        context.pushReplacement(RouteNames.resumeAudit);
+      }
     }
   }
 
@@ -77,9 +100,15 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
   @override
   Widget build(BuildContext context) {
     final resumeState = ref.watch(resumeControllerProvider);
+    final isDark = NordicColors.isDark(context);
+    final accentColor = NordicColors.accentOf(context);
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.error;
+    final errorBg =
+        isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg;
+    final borderColor = NordicColors.borderOf(context);
 
     return Scaffold(
-      backgroundColor: NordicColors.canvasLight,
+      backgroundColor: NordicColors.canvasOf(context),
       appBar: AppBar(
         title: const Text("Upload Resume"),
         leading: IconButton(
@@ -96,7 +125,7 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
             const SizedBox(height: 6),
             Text(
               "Upload your existing resume (PDF, DOCX, TXT) to get an immediate algorithm compatibility score and keyword breakdown.",
-              style: NordicTypography.bodySmall,
+              style: NordicTypography.bodySmallMuted(context),
             ),
             const SizedBox(height: 24),
 
@@ -104,15 +133,15 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: NordicColors.scoreLowBg,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: NordicColors.scoreLow.withOpacity(0.3)),
+                  color: errorBg,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: errorColor.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   _localError ?? resumeState.errorMessage!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: NordicColors.scoreLow,
+                    color: errorColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -124,12 +153,13 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
             GestureDetector(
               onTap: resumeState.isUploading ? null : _pickFile,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
                 decoration: BoxDecoration(
-                  color: NordicColors.surfaceWhite,
-                  borderRadius: BorderRadius.circular(12),
+                  color: NordicColors.surfaceOf(context),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                    color: _selectedFile != null ? NordicColors.navy : NordicColors.borderLight,
+                    color: _selectedFile != null ? accentColor : borderColor,
                     width: _selectedFile != null ? 1.5 : 1,
                   ),
                 ),
@@ -138,18 +168,29 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: _selectedFile != null ? NordicColors.yellowLight : const Color(0xFFF0F4FA),
+                        color: _selectedFile != null
+                            ? (isDark
+                                ? NordicColors.darkAccentCyan
+                                    .withValues(alpha: 0.16)
+                                : NordicColors.yellowLight)
+                            : (isDark
+                                ? NordicColors.darkSurfaceElevated
+                                : NordicColors.surfaceSecondary),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        _selectedFile != null ? Icons.description_rounded : Icons.cloud_upload_outlined,
+                        _selectedFile != null
+                            ? Icons.description_rounded
+                            : Icons.cloud_upload_outlined,
                         size: 36,
-                        color: _selectedFile != null ? NordicColors.navyDark : NordicColors.navy,
+                        color: accentColor,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      _selectedFile != null ? _selectedFile!.name : "Select or Browse Resume",
+                      _selectedFile != null
+                          ? _selectedFile!.name
+                          : "Select or Browse Resume",
                       style: NordicTypography.h3,
                       textAlign: TextAlign.center,
                     ),
@@ -158,19 +199,23 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
                       _selectedFile != null
                           ? _formatFileSize(_selectedFile!.size)
                           : "Supports PDF, DOCX, DOC, or TXT (Max 10MB)",
-                      style: NordicTypography.bodySmall,
+                      style: NordicTypography.bodySmallMuted(context),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: NordicColors.navy,
-                        side: const BorderSide(color: NordicColors.navy),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        foregroundColor: accentColor,
+                        side: BorderSide(color: accentColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                       onPressed: resumeState.isUploading ? null : _pickFile,
                       icon: const Icon(Icons.folder_open_rounded, size: 18),
-                      label: Text(_selectedFile != null ? "Change File" : "Browse Files"),
+                      label: Text(
+                        _selectedFile != null ? "Change File" : "Browse Files",
+                      ),
                     ),
                   ],
                 ),
@@ -187,13 +232,18 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "Analyzing Document & Extracting Keywords...",
-                          style: NordicTypography.h3.copyWith(fontSize: 13),
+                        Expanded(
+                          child: Text(
+                            "Analyzing Document & Extracting Keywords...",
+                            style: NordicTypography.h3.copyWith(fontSize: 13),
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           "${(resumeState.uploadProgress * 100).toInt()}%",
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: NordicColors.navy),
+                          style: NordicTypography.scoreSmall.copyWith(
+                            color: accentColor,
+                          ),
                         ),
                       ],
                     ),
@@ -202,8 +252,12 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
                       borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: resumeState.uploadProgress,
-                        backgroundColor: NordicColors.borderLight,
-                        valueColor: const AlwaysStoppedAnimation<Color>(NordicColors.yellow),
+                        backgroundColor: borderColor,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          isDark
+                              ? NordicColors.darkAccentCyan
+                              : NordicColors.yellow,
+                        ),
                         minHeight: 8,
                       ),
                     ),
@@ -219,7 +273,9 @@ class _ResumeUploadScreenState extends ConsumerState<ResumeUploadScreen> {
               variant: NordicButtonVariant.primary,
               fullWidth: true,
               isLoading: resumeState.isUploading,
-              onPressed: _selectedFile != null && !resumeState.isUploading ? _handleUpload : null,
+              onPressed: _selectedFile != null && !resumeState.isUploading
+                  ? _handleUpload
+                  : null,
             ),
           ],
         ),

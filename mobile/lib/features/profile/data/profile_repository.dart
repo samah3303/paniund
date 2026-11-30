@@ -18,26 +18,42 @@ class ProfileRepository {
   Future<ApiResponse<ProfileModel>> getProfile() async {
     try {
       final response = await _apiClient.get(ApiEndpoints.profile);
-      final profile = ProfileModel.fromJson(response.data as Map<String, dynamic>);
+      final raw = ApiClient.unwrapData(response.data);
+      final map = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
+      final profile = ProfileModel.fromJson(map);
       return ApiResponse.success(profile);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to load profile';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to load profile',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
     }
   }
 
-  Future<ApiResponse<ProfileModel>> updateProfile(Map<String, dynamic> data) async {
+  Future<ApiResponse<ProfileModel>> updateProfile(
+    Map<String, dynamic> data,
+  ) async {
     try {
       final response = await _apiClient.put(
         ApiEndpoints.profile,
         data: data,
       );
-      final profile = ProfileModel.fromJson(response.data as Map<String, dynamic>);
+      final raw = ApiClient.unwrapData(response.data);
+      final map = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
+      final profile = ProfileModel.fromJson(map);
       return ApiResponse.success(profile);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to update profile';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to update profile',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -51,7 +67,10 @@ class ProfileRepository {
       final token = data['apiToken'] as String? ?? "";
       return ApiResponse.success(token);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to fetch API token';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to fetch API token',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -65,7 +84,10 @@ class ProfileRepository {
       final token = data['apiToken'] as String? ?? "";
       return ApiResponse.success(token);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to regenerate API token';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to regenerate API token',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());

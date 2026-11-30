@@ -19,6 +19,7 @@ class ApiEndpoints {
   // Authentication
   static const String mobileLogin = "/api/auth/mobile/login";
   static const String mobileRegister = "/api/auth/mobile/register";
+  static const String forgotPassword = "/api/auth/forgot-password";
 
   // Profile & Candidate
   static const String profile = "/api/profile";
@@ -35,6 +36,8 @@ class ApiEndpoints {
   static const String jobsMatch = "/api/jobs/match";
   static const String jobsParseUrl = "/api/jobs/parse-url";
   static const String jobsAiSearch = "/api/jobs/ai-search";
+  static const String jobsRadar = "/api/jobs/radar";
+  static const String extensionClip = "/api/extension/clip";
 
   // Applications
   static const String applications = "/api/applications";

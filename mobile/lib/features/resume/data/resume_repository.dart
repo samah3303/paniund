@@ -19,10 +19,17 @@ class ResumeRepository {
   Future<ApiResponse<ProfileModel>> getProfile() async {
     try {
       final response = await _apiClient.get(ApiEndpoints.profile);
-      final profile = ProfileModel.fromJson(response.data as Map<String, dynamic>);
+      final raw = ApiClient.unwrapData(response.data);
+      final map = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
+      final profile = ProfileModel.fromJson(map);
       return ApiResponse.success(profile);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to fetch candidate profile.';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to fetch candidate profile.',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -30,34 +37,77 @@ class ResumeRepository {
   }
 
   Future<ApiResponse<({ProfileModel profile, AtsAuditModel audit})>> uploadResume({
-    required String filePath,
+    String? filePath,
+    List<int>? fileBytes,
     required String fileName,
     ProgressCallback? onSendProgress,
   }) async {
     try {
-      final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(
+      final MultipartFile multipartFile;
+      if (fileBytes != null && fileBytes.isNotEmpty) {
+        multipartFile = MultipartFile.fromBytes(
+          fileBytes,
+          filename: fileName,
+        );
+      } else if (filePath != null && filePath.isNotEmpty) {
+        multipartFile = await MultipartFile.fromFile(
           filePath,
           filename: fileName,
-        ),
+        );
+      } else {
+        return ApiResponse.error('No resume file data available.');
+      }
+
+      final formData = FormData.fromMap({
+        'file': multipartFile,
       });
 
       final response = await _apiClient.dio.post(
         ApiEndpoints.resumeUpload,
         data: formData,
+        options: ApiClient.aiOptions(),
         onSendProgress: onSendProgress,
       );
 
-      final data = response.data as Map<String, dynamic>;
-      final profileData = data['profile'] as Map<String, dynamic>? ?? {};
-      final analysisData = data['analysis'] as Map<String, dynamic>? ?? {};
+      final raw = ApiClient.unwrapData(response.data);
+      final data = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
+      final rawProfile = data['profile'];
+      final profileData = rawProfile is Map
+          ? Map<String, dynamic>.from(rawProfile)
+          : <String, dynamic>{};
+
+      if (data['userId'] is String && (data['userId'] as String).isNotEmpty) {
+        profileData['id'] = data['userId'];
+      }
+      if (profileData['email'] == null && data['email'] != null) {
+        profileData['email'] = data['email'];
+      }
+      if (profileData['name'] == null && data['name'] != null) {
+        profileData['name'] = data['name'];
+      }
 
       final profile = ProfileModel.fromJson(profileData);
-      final audit = AtsAuditModel.fromJson(analysisData);
+
+      final rawAnalysis = data['analysis'];
+      final AtsAuditModel audit;
+      if (rawAnalysis is Map) {
+        audit = AtsAuditModel.fromJson(Map<String, dynamic>.from(rawAnalysis));
+      } else {
+        audit = AtsAuditModel.fromProfileData(
+          atsScore: profile.atsScore,
+          atsBreakdown: profile.atsBreakdown,
+          recommendations: profile.recommendations,
+        );
+      }
 
       return ApiResponse.success((profile: profile, audit: audit));
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to upload and parse resume.';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to upload and parse resume.',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -66,12 +116,21 @@ class ResumeRepository {
 
   Future<ApiResponse<AtsAuditModel>> analyzeCurrentResume() async {
     try {
-      final response = await _apiClient.post(ApiEndpoints.resumeAnalyze);
-      final data = response.data as Map<String, dynamic>;
+      final response = await _apiClient.post(
+        ApiEndpoints.resumeAnalyze,
+        options: ApiClient.aiOptions(),
+      );
+      final raw = ApiClient.unwrapData(response.data);
+      final data = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : <String, dynamic>{};
       final audit = AtsAuditModel.fromJson(data);
       return ApiResponse.success(audit);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ?? e.message ?? 'Failed to re-analyze resume.';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to re-analyze resume.',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());

@@ -12,53 +12,76 @@ class StatusPill extends StatelessWidget {
     this.onTap,
   });
 
-  static ({Color fg, Color bg, String label}) getStatusMeta(String rawStatus) {
+  static ({Color fg, Color bg, String label}) getStatusMeta(
+    String rawStatus, {
+    bool isDark = false,
+  }) {
     final s = rawStatus.toLowerCase().trim();
     switch (s) {
       case "saved":
       case "wishlist":
+        final fg = isDark ? NordicColors.darkTextSecondary : NordicColors.statusSaved;
         return (
-          fg: NordicColors.statusSaved,
-          bg: const Color(0xFFF3F4F6),
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFF3F4F6),
           label: "Saved",
         );
       case "applied":
+        final fg = isDark ? NordicColors.darkAccentCyan : NordicColors.statusApplied;
         return (
-          fg: NordicColors.statusApplied,
-          bg: const Color(0xFFE0F2FE),
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFE0F2FE),
           label: "Applied",
         );
       case "screening":
+      case "phone_screen":
       case "review":
+        final fg = isDark ? const Color(0xFFA78BFA) : NordicColors.statusScreening;
         return (
-          fg: NordicColors.statusScreening,
-          bg: const Color(0xFFF3E8FF),
-          label: "Screening",
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFF3E8FF),
+          label: s == "phone_screen" ? "Phone Screen" : "Screening",
         );
       case "interviewing":
       case "interview":
+      case "tech_screen":
+        final fg = isDark ? NordicColors.darkWarning : NordicColors.statusInterviewing;
         return (
-          fg: NordicColors.statusInterviewing,
-          bg: const Color(0xFFFEF3C7),
-          label: "Interviewing",
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFFEF3C7),
+          label: s == "tech_screen" ? "Tech Screen" : "Interviewing",
         );
       case "offer":
       case "offered":
+      case "accepted":
+        final fg = isDark ? NordicColors.darkSuccess : NordicColors.statusOffer;
         return (
-          fg: NordicColors.statusOffer,
-          bg: const Color(0xFFDCFCE7),
-          label: "Offer",
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFDCFCE7),
+          label: s == "accepted" ? "Accepted" : "Offer",
         );
       case "rejected":
+      case "declined":
+        final fg = isDark ? NordicColors.darkError : NordicColors.statusRejected;
         return (
-          fg: NordicColors.statusRejected,
-          bg: const Color(0xFFFEE2E2),
-          label: "Rejected",
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFFEE2E2),
+          label: s == "declined" ? "Declined" : "Rejected",
+        );
+      case "archived":
+        final fg = isDark ? NordicColors.darkTextMuted : NordicColors.neutral;
+        return (
+          fg: fg,
+          bg: isDark ? fg.withValues(alpha: 0.14) : const Color(0xFFF3F4F6),
+          label: "Archived",
         );
       default:
+        final fg = isDark ? NordicColors.darkTextSecondary : NordicColors.textSecondary;
         return (
-          fg: NordicColors.textMuted,
-          bg: NordicColors.borderLight,
+          fg: fg,
+          bg: isDark
+              ? NordicColors.darkSurfaceElevated
+              : NordicColors.borderDefault,
           label: rawStatus,
         );
     }
@@ -66,14 +89,18 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = getStatusMeta(status);
+    final isDark = NordicColors.isDark(context);
+    final meta = getStatusMeta(status, isDark: isDark);
 
     Widget pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: meta.bg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: meta.fg.withOpacity(0.25), width: 1),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: meta.fg.withValues(alpha: isDark ? 0.35 : 0.25),
+          width: 1,
+        ),
       ),
       child: Text(
         meta.label,

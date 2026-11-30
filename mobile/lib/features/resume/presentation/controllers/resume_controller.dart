@@ -78,7 +78,8 @@ class ResumeController extends StateNotifier<ResumeState> {
   }
 
   Future<bool> uploadResume({
-    required String filePath,
+    String? filePath,
+    List<int>? fileBytes,
     required String fileName,
   }) async {
     state = state.copyWith(
@@ -89,6 +90,7 @@ class ResumeController extends StateNotifier<ResumeState> {
 
     final res = await _repository.uploadResume(
       filePath: filePath,
+      fileBytes: fileBytes,
       fileName: fileName,
       onSendProgress: (sent, total) {
         if (total > 0) {
@@ -99,11 +101,29 @@ class ResumeController extends StateNotifier<ResumeState> {
     );
 
     if (res.success && res.data != null) {
+      var hydratedProfile = res.data!.profile;
+      var hydratedAudit = res.data!.audit;
+
+      // Reload full profile so atsBreakdown, recommendations, targetRoles,
+      // and preferences omitted by POST /api/resume/upload are populated.
+      final fullRes = await _repository.getProfile();
+      if (fullRes.success && fullRes.data != null) {
+        hydratedProfile = fullRes.data!;
+        final fromFull = AtsAuditModel.fromProfileData(
+          atsScore: hydratedProfile.atsScore,
+          atsBreakdown: hydratedProfile.atsBreakdown,
+          recommendations: hydratedProfile.recommendations,
+        );
+        if (fromFull.overallScore > 0 || hydratedAudit.overallScore == 0) {
+          hydratedAudit = fromFull;
+        }
+      }
+
       state = state.copyWith(
         isUploading: false,
         uploadProgress: 1.0,
-        profile: res.data!.profile,
-        audit: res.data!.audit,
+        profile: hydratedProfile,
+        audit: hydratedAudit,
       );
       return true;
     } else {
@@ -121,9 +141,22 @@ class ResumeController extends StateNotifier<ResumeState> {
     final res = await _repository.analyzeCurrentResume();
 
     if (res.success && res.data != null) {
+      final audit = res.data!;
+      final updatedProfile = state.profile?.copyWith(
+        atsScore: audit.overallScore,
+        recommendations: audit.recommendations,
+        atsBreakdown: {
+          'keywordScore': audit.keywordScore,
+          'formatScore': audit.formatScore,
+          'impactScore': audit.impactScore,
+          'quantificationScore': audit.quantificationScore,
+          'details': audit.details,
+        },
+      );
       state = state.copyWith(
         isLoading: false,
-        audit: res.data,
+        audit: audit,
+        profile: updatedProfile,
       );
     } else {
       state = state.copyWith(

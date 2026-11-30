@@ -36,7 +36,7 @@ class AiGeneratorRepository {
       },
     );
 
-    final data = res.data as Map<String, dynamic>;
+    final data = ApiClient.unwrapData(res.data) as Map<String, dynamic>;
     return data['id'] as String;
   }
 
@@ -55,15 +55,17 @@ class AiGeneratorRepository {
           'jobId': effectiveJobId,
           'tone': request.toneString,
         },
+        options: ApiClient.aiOptions(),
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final content = data['content'] as String? ?? data['coverLetter'] as String? ?? "";
       return ApiResponse.success(content);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to generate cover letter';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to generate cover letter',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -85,15 +87,17 @@ class AiGeneratorRepository {
           'jobId': effectiveJobId,
           'tone': request.toneString,
         },
+        options: ApiClient.aiOptions(),
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final content = data['content'] as String? ?? data['resumeUpdates'] as String? ?? "";
       return ApiResponse.success(content);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to optimize resume bullets';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to optimize resume bullets',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -116,15 +120,17 @@ class AiGeneratorRepository {
           'messageType': request.linkedinMessageType ?? "connection_request",
           'tone': request.toneString,
         },
+        options: ApiClient.aiOptions(),
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final content = data['content'] as String? ?? data['message'] as String? ?? "";
       return ApiResponse.success(content);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to draft LinkedIn outreach';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to draft LinkedIn outreach',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -147,15 +153,17 @@ class AiGeneratorRepository {
           'context': request.followupContext ?? "post_interview",
           'tone': request.toneString,
         },
+        options: ApiClient.aiOptions(),
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final content = data['content'] as String? ?? data['email'] as String? ?? "";
       return ApiResponse.success(content);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to draft follow-up email';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to draft follow-up email',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());

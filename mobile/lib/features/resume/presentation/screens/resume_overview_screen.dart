@@ -21,9 +21,12 @@ class ResumeOverviewScreen extends ConsumerWidget {
     final resumeState = ref.watch(resumeControllerProvider);
     final audit = resumeState.audit;
     final profile = resumeState.profile;
+    final isDark = NordicColors.isDark(context);
+    final accentColor = NordicColors.accentOf(context);
 
     if (resumeState.isLoading && audit == null) {
       return Scaffold(
+        backgroundColor: NordicColors.canvasOf(context),
         appBar: AppBar(title: const Text("ATS Resume Audit")),
         body: const LoadingIndicator(message: "Loading ATS analysis..."),
       );
@@ -31,6 +34,7 @@ class ResumeOverviewScreen extends ConsumerWidget {
 
     if (audit == null || audit.overallScore == 0) {
       return Scaffold(
+        backgroundColor: NordicColors.canvasOf(context),
         appBar: AppBar(title: const Text("ATS Resume Audit")),
         body: Center(
           child: Padding(
@@ -38,13 +42,17 @@ class ResumeOverviewScreen extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.description_outlined, size: 56, color: NordicColors.textMuted),
+                Icon(
+                  Icons.description_outlined,
+                  size: 56,
+                  color: NordicColors.textSecondaryOf(context),
+                ),
                 const SizedBox(height: 16),
                 Text("No Resume Uploaded", style: NordicTypography.h2),
                 const SizedBox(height: 6),
                 Text(
                   "Upload your resume to receive a comprehensive ATS match audit and algorithmic optimization tips.",
-                  style: NordicTypography.bodySmall,
+                  style: NordicTypography.bodySmallMuted(context),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -61,14 +69,15 @@ class ResumeOverviewScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: NordicColors.canvasLight,
+      backgroundColor: NordicColors.canvasOf(context),
       appBar: AppBar(
         title: const Text("ATS Audit Report"),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: "Re-analyze",
-            onPressed: () => ref.read(resumeControllerProvider.notifier).reAnalyze(),
+            onPressed: () =>
+                ref.read(resumeControllerProvider.notifier).reAnalyze(),
           ),
         ],
       ),
@@ -80,7 +89,10 @@ class ResumeOverviewScreen extends ConsumerWidget {
             // Master ATS Score Gauge Card
             NordicCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-              leftAccentColor: NordicColors.getScoreColor(audit.overallScore),
+              leftAccentColor: NordicColors.getScoreColor(
+                audit.overallScore,
+                isDark: isDark,
+              ),
               child: Column(
                 children: [
                   AtsScoreMeter(
@@ -90,22 +102,34 @@ class ResumeOverviewScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   if (profile?.resumeFileName != null)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0F4FA),
-                        borderRadius: BorderRadius.circular(6),
+                        color: isDark
+                            ? NordicColors.darkSurfaceElevated
+                            : NordicColors.surfaceSecondary,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: NordicColors.borderOf(context),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.attach_file_rounded, size: 14, color: NordicColors.navy),
+                          Icon(
+                            Icons.attach_file_rounded,
+                            size: 14,
+                            color: accentColor,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             profile!.resumeFileName!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: NordicColors.navy,
+                              color: accentColor,
                             ),
                           ),
                         ],
@@ -125,34 +149,38 @@ class ResumeOverviewScreen extends ConsumerWidget {
                   DimensionalScoreBar(
                     label: "Domain Keywords & Coverage",
                     score: audit.keywordScore,
-                    weightDescription: "35% of overall score • Industry-specific terminology",
+                    weightDescription:
+                        "35% of overall score • Industry-specific terminology",
                     icon: Icons.key_rounded,
                   ),
                   const SizedBox(height: 14),
-                  const Divider(),
+                  Divider(color: NordicColors.borderOf(context)),
                   const SizedBox(height: 14),
                   DimensionalScoreBar(
                     label: "Structural & Format Compliance",
                     score: audit.formatScore,
-                    weightDescription: "25% of overall score • Parser readability & standard headers",
+                    weightDescription:
+                        "25% of overall score • Parser readability & standard headers",
                     icon: Icons.view_headline_rounded,
                   ),
                   const SizedBox(height: 14),
-                  const Divider(),
+                  Divider(color: NordicColors.borderOf(context)),
                   const SizedBox(height: 14),
                   DimensionalScoreBar(
                     label: "Action Verbs & Seniority Impact",
                     score: audit.impactScore,
-                    weightDescription: "25% of overall score • Dynamic verbs & leadership syntax",
+                    weightDescription:
+                        "25% of overall score • Dynamic verbs & leadership syntax",
                     icon: Icons.bolt_rounded,
                   ),
                   const SizedBox(height: 14),
-                  const Divider(),
+                  Divider(color: NordicColors.borderOf(context)),
                   const SizedBox(height: 14),
                   DimensionalScoreBar(
                     label: "Quantification & Measurable Metrics",
                     score: audit.quantificationScore,
-                    weightDescription: r"15% of overall score • Data-backed results ($/%, counts)",
+                    weightDescription:
+                        r"15% of overall score • Data-backed results ($/%, counts)",
                     icon: Icons.query_stats_rounded,
                   ),
                 ],
@@ -160,19 +188,59 @@ class ResumeOverviewScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
 
+            // Key ATS Observations (`audit.details`)
+            if (audit.details.isNotEmpty) ...[
+              Text("Key ATS Observations", style: NordicTypography.h3),
+              const SizedBox(height: 10),
+              NordicCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: audit.details.map((obs) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Icon(
+                              Icons.insights_rounded,
+                              size: 15,
+                              color: accentColor,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              obs,
+                              style: NordicTypography.bodyMedium.copyWith(
+                                fontSize: 13,
+                                color: NordicColors.textPrimaryOf(context),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+
             // Actionable Recommendations
             if (audit.recommendations.isNotEmpty) ...[
               Text("Prioritized Recommendations", style: NordicTypography.h3),
               const SizedBox(height: 10),
               ...audit.recommendations.asMap().entries.map(
-                (entry) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: RecommendationCard(
-                    text: entry.value,
-                    index: entry.key,
+                    (entry) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: RecommendationCard(
+                        text: entry.value,
+                        index: entry.key,
+                      ),
+                    ),
                   ),
-                ),
-              ),
               const SizedBox(height: 10),
             ],
 

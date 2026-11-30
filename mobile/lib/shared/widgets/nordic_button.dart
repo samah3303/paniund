@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/nordic_colors.dart';
 
 enum NordicButtonVariant {
@@ -25,47 +26,76 @@ class NordicButton extends StatelessWidget {
     this.isLoading = false,
     this.icon,
     this.fullWidth = false,
-    this.height = 46.0,
+    this.height = 44.0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
     Color backgroundColor;
     Color foregroundColor;
     BorderSide borderSide = BorderSide.none;
 
     switch (variant) {
       case NordicButtonVariant.primary:
-        backgroundColor = NordicColors.yellow;
-        foregroundColor = NordicColors.textDark;
+        backgroundColor =
+            isDark ? NordicColors.darkAccentCyan : NordicColors.yellow;
+        foregroundColor =
+            isDark ? NordicColors.darkCanvas : NordicColors.textPrimary;
         break;
       case NordicButtonVariant.navy:
-        backgroundColor = NordicColors.navy;
-        foregroundColor = NordicColors.textInverse;
+        backgroundColor =
+            isDark ? NordicColors.darkSurfaceElevated : NordicColors.primary;
+        foregroundColor =
+            isDark ? NordicColors.darkTextPrimary : NordicColors.textInverse;
+        if (isDark) {
+          borderSide = BorderSide(
+            color: NordicColors.darkAccentCyan.withValues(alpha: 0.45),
+            width: 1,
+          );
+        }
         break;
       case NordicButtonVariant.outline:
         backgroundColor = Colors.transparent;
-        foregroundColor = NordicColors.navy;
-        borderSide = const BorderSide(color: NordicColors.navy, width: 1.5);
+        foregroundColor =
+            isDark ? NordicColors.darkAccentCyan : NordicColors.primary;
+        borderSide = BorderSide(
+          color: isDark ? NordicColors.darkAccentCyan : NordicColors.primary,
+          width: 1.5,
+        );
         break;
       case NordicButtonVariant.ghost:
         backgroundColor = Colors.transparent;
-        foregroundColor = NordicColors.navy;
+        foregroundColor =
+            isDark ? NordicColors.darkAccentCyan : NordicColors.primary;
         break;
     }
+
+    final isDisabled = onPressed == null || isLoading;
+    final disabledForegroundColor =
+        isDark ? NordicColors.darkTextMuted : NordicColors.neutral;
+    final effectiveForegroundColor =
+        isDisabled ? disabledForegroundColor : foregroundColor;
 
     final buttonStyle = ElevatedButton.styleFrom(
       backgroundColor: backgroundColor,
       foregroundColor: foregroundColor,
       elevation: variant == NordicButtonVariant.primary ? 1 : 0,
-      shadowColor: Colors.black.withOpacity(0.1),
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      shadowColor: Colors.black.withValues(alpha: isDark ? 0.35 : 0.1),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(4),
         side: borderSide,
       ),
-      disabledBackgroundColor: NordicColors.borderLight,
-      disabledForegroundColor: NordicColors.textLight,
+      disabledBackgroundColor:
+          isDark ? NordicColors.darkSurfaceElevated : NordicColors.borderDefault,
+      disabledForegroundColor: disabledForegroundColor,
+    );
+
+    final labelStyle = GoogleFonts.notoSans(
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+      color: effectiveForegroundColor,
     );
 
     Widget content;
@@ -75,7 +105,7 @@ class NordicButton extends StatelessWidget {
         width: 20,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
+          valueColor: AlwaysStoppedAnimation<Color>(effectiveForegroundColor),
         ),
       );
     } else if (icon != null) {
@@ -83,14 +113,17 @@ class NordicButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          icon!,
+          IconTheme.merge(
+            data: IconThemeData(color: effectiveForegroundColor),
+            child: icon!,
+          ),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: foregroundColor,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: labelStyle,
             ),
           ),
         ],
@@ -98,11 +131,9 @@ class NordicButton extends StatelessWidget {
     } else {
       content = Text(
         label,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: foregroundColor,
-        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: labelStyle,
       );
     }
 

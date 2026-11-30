@@ -20,9 +20,10 @@ class JobClipperRepository {
       final response = await _apiClient.post(
         ApiEndpoints.jobsParseUrl,
         data: {'url': url.trim()},
+        options: ApiClient.aiOptions(),
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final parsed = ClippedJobModel.fromParsedJson(
         json: data,
         url: url,
@@ -30,9 +31,10 @@ class JobClipperRepository {
 
       return ApiResponse.success(parsed);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to scrape job URL';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to scrape job URL',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -51,9 +53,9 @@ class JobClipperRepository {
   }) async {
     try {
       final response = await _apiClient.post(
-        '/api/extension/clip',
+        ApiEndpoints.extensionClip,
         data: {
-          'url': url.trim(),
+          'sourceUrl': url.trim(),
           'title': title.trim(),
           'company': company.trim(),
           if (location != null && location.isNotEmpty) 'location': location.trim(),
@@ -65,7 +67,7 @@ class JobClipperRepository {
         },
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final clipped = ClippedJobModel.fromClipApiResponse(
         json: data,
         url: url,
@@ -73,9 +75,10 @@ class JobClipperRepository {
 
       return ApiResponse.success(clipped, 201);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to clip job to pipeline';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to clip job to pipeline',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());

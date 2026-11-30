@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, Check, CheckCircle2, Sparkles, ExternalLink } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { JobListing, JobPreferences } from "@/types";
 import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
@@ -18,6 +19,9 @@ export interface AiJobItem {
   sourceUrl: string;
   source: string;
   matchScore: number;
+  matchedSkills?: string[];
+  missingSkills?: string[];
+  fitReason?: string;
 }
 
 interface AiJobSearchModalProps {
@@ -40,6 +44,7 @@ export function AiJobSearchModal({
   onJobSaved,
   onShowToast,
 }: AiJobSearchModalProps) {
+  const router = useRouter();
   const [promptDraft, setAiPrompt] = useState<string | null>(null);
   const [locationDraft, setAiLocation] = useState<string | null>(null);
   const aiPrompt = promptDraft ?? (profileSummary?.role || "");
@@ -53,8 +58,10 @@ export function AiJobSearchModal({
   const [aiJobs, setAiJobs] = useState<AiJobItem[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [savingAiIndex, setSavingAiIndex] = useState<number | null>(null);
+  const [tailoringAiIndex, setTailoringAiIndex] = useState<number | null>(null);
   const [savingAll, setSavingAll] = useState(false);
   const [savedAiIndices, setSavedAiIndices] = useState<Set<number>>(new Set());
+  const [savedJobs, setSavedJobs] = useState<Map<number, JobListing>>(new Map());
 
   const handleRunAiSearch = async () => {
     if (!aiPrompt.trim()) {
@@ -66,6 +73,7 @@ export function AiJobSearchModal({
     setAiSearchError("");
     setAiJobs([]);
     setSavedAiIndices(new Set());
+    setSavedJobs(new Map());
 
     try {
       const res = await fetch("/api/jobs/ai-search", {
@@ -102,7 +110,7 @@ export function AiJobSearchModal({
     }
   };
 
-  const handleSaveAiJob = async (jobItem: AiJobItem, index: number) => {
+  const handleSaveAiJob = async (jobItem: AiJobItem, index: number): Promise<JobListing | null> => {
     setSavingAiIndex(index);
     try {
       const res = await fetch("/api/jobs", {
@@ -127,15 +135,64 @@ export function AiJobSearchModal({
         throw new Error(errData.error || "Failed to save job");
       }
 
-      const saved = await res.json();
+      const rawJson = await res.json();
+      const saved = unwrapApiData<JobListing>(rawJson);
       onJobSaved(saved);
       setSavedAiIndices((prev) => new Set(prev).add(index));
+      setSavedJobs((prev) => new Map(prev).set(index, saved));
       onShowToast(`Saved "${jobItem.title}" to your jobs!`, "success");
+      return saved;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save job";
       onShowToast(msg, "error");
+      return null;
     } finally {
       setSavingAiIndex(null);
+    }
+  };
+
+  const handleSaveAndTailor = async (jobItem: AiJobItem, index: number) => {
+    setTailoringAiIndex(index);
+    try {
+      let savedJob = savedJobs.get(index);
+      if (!savedJob) {
+        const res = await fetch("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: jobItem.title,
+            company: jobItem.company,
+            location: jobItem.location,
+            salary: jobItem.salary,
+            jobType: jobItem.jobType,
+            description: jobItem.description,
+            requirements: jobItem.requirements,
+            sourceUrl: jobItem.sourceUrl,
+            source: jobItem.source || "ai_search",
+            matchScore: jobItem.matchScore,
+          }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "Failed to save job");
+        }
+
+        const rawJson = await res.json();
+        savedJob = unwrapApiData<JobListing>(rawJson);
+        onJobSaved(savedJob);
+        setSavedAiIndices((prev) => new Set(prev).add(index));
+        setSavedJobs((prev) => new Map(prev).set(index, savedJob!));
+      }
+
+      onShowToast(`Saved "${jobItem.title}"! Opening resume tailor...`, "success");
+      onClose();
+      router.push(`/dashboard/jobs/${savedJob.id}?tab=resume`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to save job for tailoring";
+      onShowToast(msg, "error");
+    } finally {
+      setTailoringAiIndex(null);
     }
   };
 
@@ -165,9 +222,11 @@ export function AiJobSearchModal({
             }),
           });
           if (res.ok) {
-            const saved = await res.json();
+            const rawJson = await res.json();
+            const saved = unwrapApiData<JobListing>(rawJson);
             onJobSaved(saved);
             setSavedAiIndices((prev) => new Set(prev).add(i));
+            setSavedJobs((prev) => new Map(prev).set(i, saved));
             count++;
           }
         }
@@ -376,6 +435,7 @@ export function AiJobSearchModal({
               {aiJobs.map((j, idx) => {
                 const isSaved = savedAiIndices.has(idx);
                 const isSaving = savingAiIndex === idx;
+                const isTailoring = tailoringAiIndex === idx;
 
                 const sourceBadge =
                   j.source?.toLowerCase().includes("naukri")
@@ -423,38 +483,120 @@ export function AiJobSearchModal({
                         {j.salary && <span className="font-mono tabular-nums">💰 {j.salary}</span>}
                         <span>🏷️ {j.jobType || "Full-time"}</span>
                       </div>
-                    </div>
 
-                    <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                      {j.sourceUrl ? (
-                        <a
-                          href={j.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs font-bold text-nordic-primary hover:underline flex items-center gap-1"
-                        >
-                          View Listing on {sourceBadge.name} ↗
-                        </a>
-                      ) : (
-                        <span className="text-xs text-nordic-neutral">Portal Listing</span>
+                      {/* AI Fit Reason */}
+                      {j.fitReason && (
+                        <div className="mt-3 p-2.5 rounded-[4px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs leading-relaxed">
+                          <div className="flex items-center gap-1.5 font-bold text-nordic-text mb-1">
+                            <Sparkles className="w-3.5 h-3.5 text-nordic-primary shrink-0" aria-hidden="true" />
+                            <span>AI Fit Assessment</span>
+                          </div>
+                          <p className="text-nordic-text-secondary">{j.fitReason}</p>
+                        </div>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleSaveAiJob(j, idx)}
-                        disabled={isSaved || isSaving}
-                        className={`h-[var(--btn-height)] px-[var(--btn-px)] rounded-[4px] text-xs font-bold transition-all cursor-pointer ${
-                          isSaved
-                            ? "bg-nordic-success text-white cursor-default"
-                            : "nordic-btn-yellow"
-                        }`}
-                      >
-                        {isSaving
-                          ? "Saving..."
-                          : isSaved
-                          ? "✓ Saved to My Jobs"
-                          : "+ Save to My Jobs"}
-                      </button>
+                      {/* Matched & Missing Skills Badges */}
+                      {((j.matchedSkills && j.matchedSkills.length > 0) ||
+                        (j.missingSkills && j.missingSkills.length > 0)) && (
+                        <div className="mt-3 space-y-2">
+                          {j.matchedSkills && j.matchedSkills.length > 0 && (
+                            <div>
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1 flex items-center gap-1">
+                                <Check className="w-3 h-3" aria-hidden="true" />
+                                <span>Matched Skills ({j.matchedSkills.length})</span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {j.matchedSkills.map((skill, sIdx) => (
+                                  <span
+                                    key={sIdx}
+                                    className="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                                  >
+                                    {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {j.missingSkills && j.missingSkills.length > 0 && (
+                            <div>
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1">
+                                <span>Missing Skills / Gaps ({j.missingSkills.length})</span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {j.missingSkills.map((skill, sIdx) => (
+                                  <span
+                                    key={sIdx}
+                                    className="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
+                                  >
+                                    + {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {j.sourceUrl ? (
+                          <a
+                            href={j.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-bold text-nordic-primary hover:underline flex items-center gap-1"
+                          >
+                            <span>View Listing on {sourceBadge.name}</span>
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-nordic-neutral">Portal Listing</span>
+                        )}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          Verified Opening
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveAiJob(j, idx)}
+                          disabled={isSaved || isSaving || isTailoring}
+                          className={`h-[var(--btn-height)] px-3 rounded-[4px] text-xs font-bold transition-all cursor-pointer ${
+                            isSaved
+                              ? "bg-nordic-success text-white cursor-default"
+                              : "nordic-btn-yellow"
+                          }`}
+                        >
+                          {isSaving
+                            ? "Saving..."
+                            : isSaved
+                            ? "✓ Saved to My Jobs"
+                            : "+ Save Job"}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSaveAndTailor(j, idx)}
+                          disabled={isSaving || isTailoring}
+                          className="nordic-btn-primary h-[var(--btn-height)] px-3.5 rounded-[4px] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        >
+                          {isTailoring ? (
+                            <>
+                              <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              <span>Tailoring...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Save &amp; Tailor Resume</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );

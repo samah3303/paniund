@@ -74,6 +74,8 @@ class _AddApplicationModalState extends State<AddApplicationModal> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+
     return Container(
       padding: EdgeInsets.only(
         left: 20,
@@ -81,9 +83,9 @@ class _AddApplicationModalState extends State<AddApplicationModal> {
         top: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      decoration: const BoxDecoration(
-        color: NordicColors.surfaceWhite,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: NordicColors.surfaceOf(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SafeArea(
         top: false,
@@ -99,7 +101,7 @@ class _AddApplicationModalState extends State<AddApplicationModal> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: NordicColors.borderSubtle,
+                      color: isDark ? NordicColors.darkBorderSubtle : NordicColors.borderSubtle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -109,7 +111,7 @@ class _AddApplicationModalState extends State<AddApplicationModal> {
                 const SizedBox(height: 4),
                 Text(
                   "Log a new role in your job search CRM.",
-                  style: NordicTypography.bodySmall,
+                  style: NordicTypography.bodySmallMuted(context),
                 ),
                 const SizedBox(height: 18),
 
@@ -117,12 +119,15 @@ class _AddApplicationModalState extends State<AddApplicationModal> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: NordicColors.scoreLowBg,
-                      borderRadius: BorderRadius.circular(6),
+                      color: isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       _error!,
-                      style: const TextStyle(fontSize: 12, color: NordicColors.scoreLow),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? NordicColors.darkError : NordicColors.scoreLow,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -185,17 +190,17 @@ class _AddApplicationModalState extends State<AddApplicationModal> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: NordicColors.textDark,
+                    color: NordicColors.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
-                  value: _selectedStage,
+                  initialValue: _selectedStage,
                   decoration: InputDecoration(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: NordicColors.borderLight),
+                      borderRadius: BorderRadius.circular(4),
+                      borderSide: BorderSide(color: NordicColors.borderOf(context)),
                     ),
                   ),
                   items: const [

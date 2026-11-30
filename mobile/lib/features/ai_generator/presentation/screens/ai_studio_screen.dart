@@ -72,9 +72,9 @@ class _AiStudioScreenState extends ConsumerState<AiStudioScreen> {
     final state = ref.watch(aiGeneratorControllerProvider);
     final trackerState = ref.watch(trackerControllerProvider);
     final applications = trackerState.applications;
+    final isDark = NordicColors.isDark(context);
 
     return Scaffold(
-      backgroundColor: NordicColors.canvasLight,
       appBar: AppBar(
         title: const Text("AI Application Suite"),
         actions: [
@@ -126,7 +126,7 @@ class _AiStudioScreenState extends ConsumerState<AiStudioScreen> {
                       decoration: InputDecoration(
                         labelText: "Auto-fill from Pipeline",
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                       ),
                       hint: const Text("Select a tracked job..."),
                       items: applications.map((app) {
@@ -186,10 +186,10 @@ class _AiStudioScreenState extends ConsumerState<AiStudioScreen> {
                     Text("Outreach Message Format", style: NordicTypography.bodySmall.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
-                      value: _linkedinType,
+                      initialValue: _linkedinType,
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                       ),
                       items: const [
                         DropdownMenuItem(value: "connection_request", child: Text("Connection Note (< 300 chars)")),
@@ -207,10 +207,10 @@ class _AiStudioScreenState extends ConsumerState<AiStudioScreen> {
                     Text("Follow-Up Context", style: NordicTypography.bodySmall.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
-                      value: _followupContext,
+                      initialValue: _followupContext,
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                       ),
                       items: const [
                         DropdownMenuItem(value: "post_interview", child: Text("Thank-You After Interview")),
@@ -237,12 +237,14 @@ class _AiStudioScreenState extends ConsumerState<AiStudioScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? NordicColors.navyDark : NordicColors.textDark,
+                            color: isSelected
+                                ? (isDark ? NordicColors.darkCanvas : NordicColors.textPrimary)
+                                : NordicColors.textPrimaryOf(context),
                           ),
                         ),
                         selected: isSelected,
-                        selectedColor: NordicColors.yellow,
-                        backgroundColor: NordicColors.canvasLight,
+                        selectedColor: isDark ? NordicColors.darkAccentCyan : NordicColors.yellow,
+                        backgroundColor: isDark ? NordicColors.darkSurfaceElevated : NordicColors.canvasLight,
                         onSelected: (_) {
                           ref.read(aiGeneratorControllerProvider.notifier).setTone(tone);
                         },

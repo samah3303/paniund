@@ -54,13 +54,21 @@ class _TargetRolesEditorState extends State<TargetRolesEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+    final accentColor = NordicColors.accentOf(context);
+    final chipBg = isDark ? NordicColors.darkSurfaceElevated : NordicColors.yellowLight;
+    final chipBorder = isDark
+        ? NordicColors.darkAccentCyan.withValues(alpha: 0.35)
+        : NordicColors.yellowHover.withValues(alpha: 0.5);
+    final chipFg = isDark ? NordicColors.darkAccentCyan : NordicColors.primaryHover;
+
     return NordicCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.psychology_outlined, size: 18, color: NordicColors.navy),
+              Icon(Icons.psychology_outlined, size: 18, color: accentColor),
               const SizedBox(width: 8),
               Text("Target Roles & Specializations", style: NordicTypography.h3),
             ],
@@ -68,7 +76,7 @@ class _TargetRolesEditorState extends State<TargetRolesEditor> {
           const SizedBox(height: 4),
           Text(
             "Roles you are actively targeting. Used for algorithmic job matching and ATS scoring.",
-            style: NordicTypography.bodySmall,
+            style: NordicTypography.bodySmallMuted(context),
           ),
           const SizedBox(height: 12),
 
@@ -78,17 +86,17 @@ class _TargetRolesEditorState extends State<TargetRolesEditor> {
               runSpacing: 6,
               children: _roles.map((role) {
                 return Chip(
-                  backgroundColor: NordicColors.yellowLight,
-                  side: BorderSide(color: NordicColors.yellowHover.withOpacity(0.5)),
+                  backgroundColor: chipBg,
+                  side: BorderSide(color: chipBorder),
                   label: Text(
                     role,
                     style: GoogleFonts.notoSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: NordicColors.navyDark,
+                      color: chipFg,
                     ),
                   ),
-                  deleteIcon: const Icon(Icons.close_rounded, size: 14, color: NordicColors.navyDark),
+                  deleteIcon: Icon(Icons.close_rounded, size: 14, color: chipFg),
                   onDeleted: () => _removeRole(role),
                 );
               }).toList(),
@@ -107,7 +115,7 @@ class _TargetRolesEditorState extends State<TargetRolesEditor> {
                     decoration: InputDecoration(
                       hintText: "Add role (e.g. Flutter Architect)",
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                     ),
                   ),
                 ),
@@ -115,9 +123,9 @@ class _TargetRolesEditorState extends State<TargetRolesEditor> {
               const SizedBox(width: 8),
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: NordicColors.navy,
-                  foregroundColor: NordicColors.textInverse,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  backgroundColor: accentColor,
+                  foregroundColor: isDark ? NordicColors.darkCanvas : NordicColors.textInverse,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: _addRole,
                 icon: const Icon(Icons.add_rounded, size: 20),

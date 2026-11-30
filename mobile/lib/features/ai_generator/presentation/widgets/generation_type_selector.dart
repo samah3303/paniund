@@ -22,6 +22,15 @@ class GenerationTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+    final selectedBg = isDark ? NordicColors.darkAccentCyan : NordicColors.primary;
+    final unselectedBg = NordicColors.surfaceOf(context);
+    final unselectedBorder = NordicColors.borderOf(context);
+    final selectedIcon = isDark ? NordicColors.darkCanvas : NordicColors.yellow;
+    final unselectedIcon = NordicColors.accentOf(context);
+    final selectedText = isDark ? NordicColors.darkCanvas : NordicColors.textInverse;
+    final unselectedText = NordicColors.textPrimaryOf(context);
+
     return SizedBox(
       height: 42,
       child: ListView.separated(
@@ -39,15 +48,15 @@ class GenerationTypeSelector extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? NordicColors.navy : NordicColors.surfaceWhite,
+                color: isSelected ? selectedBg : unselectedBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isSelected ? NordicColors.navy : NordicColors.borderLight,
+                  color: isSelected ? selectedBg : unselectedBorder,
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: NordicColors.navy.withOpacity(0.2),
+                          color: selectedBg.withValues(alpha: 0.2),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -60,7 +69,7 @@ class GenerationTypeSelector extends StatelessWidget {
                   Icon(
                     item.icon,
                     size: 15,
-                    color: isSelected ? NordicColors.yellow : NordicColors.navy,
+                    color: isSelected ? selectedIcon : unselectedIcon,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -68,7 +77,7 @@ class GenerationTypeSelector extends StatelessWidget {
                     style: GoogleFonts.notoSans(
                       fontSize: 12.5,
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                      color: isSelected ? NordicColors.textInverse : NordicColors.textDark,
+                      color: isSelected ? selectedText : unselectedText,
                     ),
                   ),
                 ],

@@ -33,8 +33,8 @@ function secretsMatch(provided: string | null, configured: string | undefined): 
  * - Specific target roles (from resume/profile)
  * - Preferred location (e.g. Dubai, Riyadh, London, Bangalore, Remote)
  * - Extracted technical skills
- * - Strict 7-day recency window (active, non-expired jobs only)
- * - Regional platform routing (Bayt, NaukriGulf, LinkedIn, Indeed, Greenhouse, Lever)
+ * - Semantic ATS scoring with matchedSkills, missingSkills, fitReason
+ * - Strict deduplication against existing saved jobs
  */
 export async function GET(request: Request) {
   try {
@@ -84,7 +84,10 @@ export async function GET(request: Request) {
 
     const targetRoles = safeJsonParse<string[]>(profile.targetRoles, []);
     const skills = safeJsonParse<string[]>(profile.skills, []);
-    const experience = safeJsonParse<Array<{ title?: string; location?: string }>>(profile.experience, []);
+    const experience = safeJsonParse<Array<{ title?: string; company?: string; location?: string; duration?: string }>>(
+      profile.experience,
+      []
+    );
     const preferences = safeJsonParse<Record<string, unknown>>(profile.preferences, {});
 
     // 2. Resolve preferred location
@@ -102,20 +105,21 @@ export async function GET(request: Request) {
       experience[0]?.title ||
       "Software Engineer";
 
-    // 4. Fetch fresh, unexpired jobs via AI with strict 7-day recency filter
+    // 4. Fetch and ATS-score real jobs with full candidate context
     const query: CandidateJobQuery = {
       role: candidateRole,
       location: candidateLocation,
       skills,
       preferences,
       summary: profile.summary,
+      experience,
     };
 
     const matchedJobs = await fetchAiJobs(query);
 
     if (matchedJobs.length === 0) {
       return apiSuccess({
-        message: "No new active vacancies found matching criteria within the last 7 days",
+        message: "No new active vacancies found matching criteria",
         role: candidateRole,
         location: candidateLocation,
         jobs: [],
@@ -182,7 +186,13 @@ export async function GET(request: Request) {
         });
       }
 
-      savedJobs.push(jobRecord);
+      // Enrich saved record with ATS fields (returned in-memory, not persisted separately)
+      savedJobs.push({
+        ...jobRecord,
+        matchedSkills: item.matchedSkills,
+        missingSkills: item.missingSkills,
+        fitReason: item.fitReason,
+      });
     }
 
     return apiSuccess({

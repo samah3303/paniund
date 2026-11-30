@@ -23,16 +23,17 @@ class ApiTokenCard extends StatelessWidget {
     HapticFeedback.lightImpact();
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("API token copied to clipboard!"),
-          backgroundColor: NordicColors.navy,
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: const Text("API token copied to clipboard!"),
+          backgroundColor: NordicColors.accentOf(context),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
   }
 
   void _confirmRegenerate(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -47,8 +48,10 @@ class ApiTokenCard extends StatelessWidget {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: NordicColors.scoreLow,
-              foregroundColor: NordicColors.textInverse,
+              backgroundColor:
+                  isDark ? NordicColors.darkError : NordicColors.error,
+              foregroundColor:
+                  isDark ? NordicColors.darkCanvas : NordicColors.textInverse,
             ),
             onPressed: () {
               Navigator.pop(ctx);
@@ -63,10 +66,12 @@ class ApiTokenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+    final accentColor = NordicColors.accentOf(context);
     final token = apiToken ?? "pnd_••••••••••••••••••••••••••••••••";
 
     return NordicCard(
-      leftAccentColor: NordicColors.navy,
+      leftAccentColor: accentColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -75,20 +80,27 @@ class ApiTokenCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.vpn_key_outlined, size: 18, color: NordicColors.navy),
+                  Icon(Icons.vpn_key_outlined, size: 18, color: accentColor),
                   const SizedBox(width: 8),
                   Text("Extension & CLI Token", style: NordicTypography.h3),
                 ],
               ),
               if (isRegenerating)
-                const SizedBox(
+                SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: NordicColors.navy),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: accentColor,
+                  ),
                 )
               else
                 IconButton(
-                  icon: const Icon(Icons.sync_rounded, size: 20, color: NordicColors.textMuted),
+                  icon: Icon(
+                    Icons.sync_rounded,
+                    size: 20,
+                    color: NordicColors.textSecondaryOf(context),
+                  ),
                   tooltip: "Regenerate Token",
                   onPressed: () => _confirmRegenerate(context),
                 ),
@@ -97,15 +109,17 @@ class ApiTokenCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             "Use this API token to authenticate browser extensions and command-line scripts.",
-            style: NordicTypography.bodySmall,
+            style: NordicTypography.bodySmallMuted(context),
           ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F4FA),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: NordicColors.borderLight),
+              color: isDark
+                  ? NordicColors.darkSurfaceElevated
+                  : NordicColors.surfaceSecondary,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: NordicColors.borderOf(context)),
             ),
             child: Row(
               children: [
@@ -115,7 +129,9 @@ class ApiTokenCard extends StatelessWidget {
                     style: GoogleFonts.jetBrainsMono(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: NordicColors.navyDark,
+                      color: isDark
+                          ? NordicColors.darkAccentCyan
+                          : NordicColors.primaryHover,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -124,7 +140,7 @@ class ApiTokenCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => _copy(context),
-                  child: const Icon(Icons.copy_rounded, size: 18, color: NordicColors.navy),
+                  child: Icon(Icons.copy_rounded, size: 18, color: accentColor),
                 ),
               ],
             ),

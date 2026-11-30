@@ -51,9 +51,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final isDark = NordicColors.isDark(context);
+    final accentColor = NordicColors.accentOf(context);
+    final mutedColor = NordicColors.textSecondaryOf(context);
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.scoreLow;
+    final errorBgColor = isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg;
 
     return Scaffold(
-      backgroundColor: NordicColors.canvasLight,
       appBar: AppBar(
         title: const Text("Create Account"),
         leading: IconButton(
@@ -73,7 +77,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 6),
                 Text(
                   "Optimize your resume and organize job applications with Nordic clarity.",
-                  style: NordicTypography.bodySmall,
+                  style: NordicTypography.bodySmallMuted(context),
                 ),
                 const SizedBox(height: 24),
 
@@ -81,16 +85,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: NordicColors.scoreLowBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: NordicColors.scoreLow.withOpacity(0.4)),
+                      color: errorBgColor,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: errorColor.withValues(alpha: 0.4)),
                     ),
                     child: Text(
                       authState.errorMessage!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: NordicColors.scoreLow,
+                        color: errorColor,
                       ),
                     ),
                   ),
@@ -104,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         label: "Full Name",
                         hint: "Astrid Lindgren",
                         controller: _nameController,
-                        prefixIcon: const Icon(Icons.person_outline_rounded, size: 20, color: NordicColors.navy),
+                        prefixIcon: Icon(Icons.person_outline_rounded, size: 20, color: accentColor),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) return "Name is required";
                           return null;
@@ -116,7 +120,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         hint: "candidate@example.com",
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        prefixIcon: const Icon(Icons.email_outlined, size: 20, color: NordicColors.navy),
+                        prefixIcon: Icon(Icons.email_outlined, size: 20, color: accentColor),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) return "Email is required";
                           if (!val.contains("@")) return "Enter a valid email address";
@@ -129,12 +133,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         hint: "At least 8 characters",
                         controller: _passwordController,
                         obscureText: _obscurePassword,
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: NordicColors.navy),
+                        prefixIcon: Icon(Icons.lock_outline_rounded, size: 20, color: accentColor),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                             size: 20,
-                            color: NordicColors.textMuted,
+                            color: mutedColor,
                           ),
                           onPressed: () {
                             setState(() {
@@ -154,7 +158,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         hint: "Repeat password",
                         controller: _confirmPasswordController,
                         obscureText: _obscurePassword,
-                        prefixIcon: const Icon(Icons.lock_reset_rounded, size: 20, color: NordicColors.navy),
+                        prefixIcon: Icon(Icons.lock_reset_rounded, size: 20, color: accentColor),
                         validator: (val) {
                           if (val != _passwordController.text) return "Passwords do not match";
                           return null;
@@ -178,16 +182,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   children: [
                     Text(
                       "Already have an account? ",
-                      style: NordicTypography.bodySmall,
+                      style: NordicTypography.bodySmallMuted(context),
                     ),
                     GestureDetector(
                       onTap: () => context.pop(),
-                      child: const Text(
+                      child: Text(
                         "Sign In",
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: NordicColors.navy,
+                          color: accentColor,
                         ),
                       ),
                     ),

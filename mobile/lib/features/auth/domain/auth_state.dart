@@ -34,11 +34,9 @@ class AuthState {
         errorMessage = null;
 
   const AuthState.authenticated({
-    required UserModel user,
-    required String token,
+    required this.user,
+    required this.token,
   })  : status = AuthStatus.authenticated,
-        user = user,
-        token = token,
         errorMessage = null;
 
   const AuthState.unauthenticated([String? message])

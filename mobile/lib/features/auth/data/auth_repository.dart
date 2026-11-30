@@ -28,15 +28,16 @@ class AuthRepository {
         },
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final token = data['token'] as String;
       final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
 
       return ApiResponse.success((token: token, user: user));
     } on DioException catch (e) {
-      final errorMsg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to sign in. Please verify your credentials.';
+      final errorMsg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to sign in. Please verify your credentials.',
+      );
       return ApiResponse.error(errorMsg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -58,15 +59,16 @@ class AuthRepository {
         },
       );
 
-      final data = response.data as Map<String, dynamic>;
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
       final token = data['token'] as String;
       final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
 
       return ApiResponse.success((token: token, user: user), 201);
     } on DioException catch (e) {
-      final errorMsg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to create account.';
+      final errorMsg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to create account.',
+      );
       return ApiResponse.error(errorMsg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -76,16 +78,20 @@ class AuthRepository {
   Future<ApiResponse<String>> forgotPassword({required String email}) async {
     try {
       final response = await _apiClient.post(
-        '/api/auth/forgot-password',
+        ApiEndpoints.forgotPassword,
         data: {'email': email.trim().toLowerCase()},
       );
-      final msg = response.data?['message'] as String? ??
+      final unwrapped = ApiClient.unwrapData(response.data);
+      final data =
+          unwrapped is Map<String, dynamic> ? unwrapped : <String, dynamic>{};
+      final msg = data['message'] as String? ??
           'If an account exists with this email, a reset link has been dispatched.';
       return ApiResponse.success(msg);
     } on DioException catch (e) {
-      final errorMsg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to dispatch reset email.';
+      final errorMsg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to dispatch reset email.',
+      );
       return ApiResponse.error(errorMsg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());

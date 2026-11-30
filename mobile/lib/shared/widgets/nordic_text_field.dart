@@ -34,6 +34,24 @@ class NordicTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+    final labelColor =
+        isDark ? NordicColors.darkTextPrimary : NordicColors.textPrimary;
+    final textColor = enabled
+        ? (isDark ? NordicColors.darkTextPrimary : NordicColors.textPrimary)
+        : (isDark ? NordicColors.darkTextMuted : NordicColors.textSecondary);
+    final fillColor = enabled
+        ? (isDark ? NordicColors.darkSurface : NordicColors.surfaceWhite)
+        : (isDark
+            ? NordicColors.darkSurfaceElevated
+            : NordicColors.surfaceSecondary);
+    final borderColor =
+        isDark ? NordicColors.darkBorder : NordicColors.borderDefault;
+    final focusColor =
+        isDark ? NordicColors.darkAccentCyan : NordicColors.primary;
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.error;
+    final hintColor = isDark ? NordicColors.darkTextMuted : NordicColors.neutral;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -43,7 +61,7 @@ class NordicTextField extends StatelessWidget {
             style: GoogleFonts.notoSans(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: NordicColors.textDark,
+              color: labelColor,
             ),
           ),
           const SizedBox(height: 6),
@@ -58,31 +76,40 @@ class NordicTextField extends StatelessWidget {
           validator: validator,
           style: GoogleFonts.notoSans(
             fontSize: 14,
-            color: enabled ? NordicColors.textDark : NordicColors.textMuted,
+            color: textColor,
           ),
           decoration: InputDecoration(
             hintText: hint,
+            hintStyle: GoogleFonts.notoSans(
+              fontSize: 14,
+              color: hintColor,
+            ),
             errorText: errorText,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             filled: true,
-            fillColor: enabled ? NordicColors.surfaceWhite : NordicColors.surfaceSecondary,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            fillColor: fillColor,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: NordicColors.borderLight),
+              borderRadius: BorderRadius.circular(4),
+              borderSide: BorderSide(color: borderColor, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: NordicColors.borderLight),
+              borderRadius: BorderRadius.circular(4),
+              borderSide: BorderSide(color: borderColor, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: NordicColors.navy, width: 1.5),
+              borderRadius: BorderRadius.circular(4),
+              borderSide: BorderSide(color: focusColor, width: 2),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: NordicColors.scoreLow, width: 1),
+              borderRadius: BorderRadius.circular(4),
+              borderSide: BorderSide(color: errorColor, width: 1),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(4),
+              borderSide: BorderSide(color: errorColor, width: 2),
             ),
           ),
         ),

@@ -16,6 +16,9 @@ class LoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final indicatorColor = color ?? NordicColors.accentOf(context);
+    final messageColor = NordicColors.textSecondaryOf(context);
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -25,9 +28,7 @@ class LoadingIndicator extends StatelessWidget {
             height: size,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                color ?? NordicColors.navy,
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(indicatorColor),
             ),
           ),
           if (message != null) ...[
@@ -36,7 +37,7 @@ class LoadingIndicator extends StatelessWidget {
               message!,
               style: GoogleFonts.notoSans(
                 fontSize: 13,
-                color: NordicColors.textMuted,
+                color: messageColor,
               ),
             ),
           ],

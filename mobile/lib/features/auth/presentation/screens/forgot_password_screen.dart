@@ -56,6 +56,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+    final successColor = isDark ? NordicColors.darkSuccess : NordicColors.scoreHigh;
+    final successBgColor = isDark ? NordicColors.darkScoreHighBg : NordicColors.scoreHighBg;
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.scoreLow;
+    final errorBgColor = isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Reset Password"),
@@ -74,7 +80,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               const SizedBox(height: 6),
               Text(
                 "Enter your registered email. We'll send instructions to reset your password.",
-                style: NordicTypography.bodySmall,
+                style: NordicTypography.bodySmallMuted(context),
               ),
               const SizedBox(height: 24),
 
@@ -82,13 +88,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: NordicColors.scoreHighBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: NordicColors.scoreHigh.withOpacity(0.3)),
+                    color: successBgColor,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: successColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     _message!,
-                    style: const TextStyle(fontSize: 12, color: NordicColors.scoreHigh, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: successColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -98,13 +108,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: NordicColors.scoreLowBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: NordicColors.scoreLow.withOpacity(0.3)),
+                    color: errorBgColor,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: errorColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(fontSize: 12, color: NordicColors.scoreLow, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: errorColor,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -118,7 +132,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       hint: "candidate@example.com",
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      prefixIcon: const Icon(Icons.email_outlined, size: 20, color: NordicColors.navy),
+                      prefixIcon: Icon(
+                        Icons.email_outlined,
+                        size: 20,
+                        color: NordicColors.accentOf(context),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     NordicButton(

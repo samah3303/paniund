@@ -18,9 +18,16 @@ class SkillsWrap extends StatelessWidget {
   Widget build(BuildContext context) {
     if (skills.isEmpty) return const SizedBox.shrink();
 
-    final fgColor = isMissing ? NordicColors.scoreLow : NordicColors.navy;
-    final bgColor = isMissing ? NordicColors.scoreLowBg : const Color(0xFFF0F4FA);
-    final borderColor = isMissing ? NordicColors.scoreLow.withOpacity(0.3) : NordicColors.borderLight;
+    final isDark = NordicColors.isDark(context);
+    final fgColor = isMissing
+        ? (isDark ? NordicColors.darkError : NordicColors.scoreLow)
+        : NordicColors.accentOf(context);
+    final bgColor = isMissing
+        ? (isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg)
+        : (isDark ? NordicColors.darkSurfaceElevated : const Color(0xFFF0F4FA));
+    final borderColor = isMissing
+        ? fgColor.withValues(alpha: 0.3)
+        : NordicColors.borderOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,7 +37,7 @@ class SkillsWrap extends StatelessWidget {
           style: GoogleFonts.notoSans(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: NordicColors.textDark,
+            color: NordicColors.textPrimaryOf(context),
           ),
         ),
         const SizedBox(height: 10),
@@ -42,7 +49,7 @@ class SkillsWrap extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: borderColor),
               ),
               child: Row(

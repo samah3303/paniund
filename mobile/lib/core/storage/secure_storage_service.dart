@@ -73,6 +73,14 @@ class SecureStorageService {
     return await _storage.read(key: StorageKeys.cachedProfile);
   }
 
+  Future<void> saveThemeMode(String mode) async {
+    await _storage.write(key: StorageKeys.themeMode, value: mode);
+  }
+
+  Future<String?> getThemeMode() async {
+    return await _storage.read(key: StorageKeys.themeMode);
+  }
+
   Future<void> clearAll() async {
     await _storage.deleteAll();
   }

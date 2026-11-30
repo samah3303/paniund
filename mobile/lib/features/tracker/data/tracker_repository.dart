@@ -18,15 +18,16 @@ class TrackerRepository {
   Future<ApiResponse<List<ApplicationModel>>> getApplications() async {
     try {
       final response = await _apiClient.get(ApiEndpoints.applications);
-      final rawList = response.data as List;
+      final rawList = ApiClient.unwrapData(response.data) as List;
       final apps = rawList
           .map((item) => ApplicationModel.fromJson(item as Map<String, dynamic>))
           .toList();
       return ApiResponse.success(apps);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to load applications';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to load applications',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -54,12 +55,14 @@ class TrackerRepository {
         data: updateData,
       );
 
-      final app = ApplicationModel.fromJson(response.data as Map<String, dynamic>);
+      final data = ApiClient.unwrapData(response.data) as Map<String, dynamic>;
+      final app = ApplicationModel.fromJson(data);
       return ApiResponse.success(app);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to update application';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to update application',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -88,7 +91,8 @@ class TrackerRepository {
         },
       );
 
-      final jobData = jobResponse.data as Map<String, dynamic>;
+      final jobData =
+          ApiClient.unwrapData(jobResponse.data) as Map<String, dynamic>;
       final jobId = jobData['id'] as String;
 
       // 2. Create the Application record linked to the job
@@ -100,13 +104,15 @@ class TrackerRepository {
         },
       );
 
-      final appData = appResponse.data as Map<String, dynamic>;
+      final appData =
+          ApiClient.unwrapData(appResponse.data) as Map<String, dynamic>;
       final app = ApplicationModel.fromJson(appData);
       return ApiResponse.success(app, 201);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to add opportunity';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to add opportunity',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());
@@ -118,9 +124,10 @@ class TrackerRepository {
       await _apiClient.delete(ApiEndpoints.applicationDetail(id));
       return ApiResponse.success(true);
     } on DioException catch (e) {
-      final msg = e.response?.data?['error'] as String? ??
-          e.message ??
-          'Failed to delete application';
+      final msg = ApiClient.extractErrorMessage(
+        e.response?.data,
+        e.message ?? 'Failed to delete application',
+      );
       return ApiResponse.error(msg, e.response?.statusCode);
     } catch (e) {
       return ApiResponse.error(e.toString());

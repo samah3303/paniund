@@ -3,46 +3,61 @@ import 'package:google_fonts/google_fonts.dart';
 import 'nordic_colors.dart';
 
 class NordicTypography {
-  // Heading styles (Noto Sans)
-  static TextStyle get h1 => GoogleFonts.notoSans(
-        fontSize: 26,
+  // Heading styles (Noto Sans, color inherited from ThemeData.textTheme)
+  static TextStyle get display => GoogleFonts.notoSans(
+        fontSize: 40,
         fontWeight: FontWeight.w700,
-        color: NordicColors.textDark,
-        letterSpacing: -0.5,
+        height: 1.3,
+        letterSpacing: 0,
+      );
+
+  static TextStyle get h1 => GoogleFonts.notoSans(
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+        letterSpacing: 0,
       );
 
   static TextStyle get h2 => GoogleFonts.notoSans(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: NordicColors.textDark,
-        letterSpacing: -0.3,
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+        letterSpacing: 0,
       );
 
   static TextStyle get h3 => GoogleFonts.notoSans(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: NordicColors.textDark,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+        letterSpacing: 0,
       );
 
-  // Body styles (Noto Sans)
+  // Body styles (Noto Sans, color inherited from ThemeData.textTheme)
   static TextStyle get bodyLarge => GoogleFonts.notoSans(
-        fontSize: 15,
+        fontSize: 16,
         fontWeight: FontWeight.w400,
-        color: NordicColors.textDark,
         height: 1.5,
+        letterSpacing: 0,
       );
 
   static TextStyle get bodyMedium => GoogleFonts.notoSans(
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: FontWeight.w400,
-        color: NordicColors.textDark,
-        height: 1.4,
+        height: 1.5,
+        letterSpacing: 0,
       );
 
   static TextStyle get bodySmall => GoogleFonts.notoSans(
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w400,
-        color: NordicColors.textMuted,
+        height: 1.5,
+        letterSpacing: 0,
+      );
+
+  static TextStyle get caption => bodySmall;
+
+  static TextStyle bodySmallMuted(BuildContext context) => bodySmall.copyWith(
+        color: NordicColors.textSecondaryOf(context),
       );
 
   // Monospace styles for ATS Scores, Keywords & Metrics (JetBrains Mono)
@@ -57,10 +72,16 @@ class NordicTypography {
         fontWeight: FontWeight.w700,
       );
 
+  static TextStyle get mono => GoogleFonts.jetBrainsMono(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        letterSpacing: 0,
+      );
+
   static TextStyle get codeSnippet => GoogleFonts.jetBrainsMono(
         fontSize: 12,
         fontWeight: FontWeight.w500,
-        color: NordicColors.navyDark,
       );
 
   static TextStyle get pillLabel => GoogleFonts.jetBrainsMono(

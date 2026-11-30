@@ -18,25 +18,31 @@ class NordicCard extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.leftAccentColor,
-    this.borderRadius = 10.0,
+    this.borderRadius = 4.0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = NordicColors.isDark(context);
+
     Widget cardContent = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: backgroundColor ?? NordicColors.surfaceWhite,
+        color: backgroundColor ??
+            (isDark ? NordicColors.darkSurface : NordicColors.surfaceWhite),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: borderColor ?? NordicColors.borderLight,
+          color: borderColor ??
+              (isDark ? NordicColors.darkBorder : NordicColors.borderDefault),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.35)
+                : NordicColors.textPrimary.withValues(alpha: 0.06),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
           ),
         ],
       ),

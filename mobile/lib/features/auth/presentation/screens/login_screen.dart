@@ -46,9 +46,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
+    final isDark = NordicColors.isDark(context);
+    final accentColor = NordicColors.accentOf(context);
+    final mutedColor = NordicColors.textSecondaryOf(context);
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.scoreLow;
+    final errorBgColor = isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg;
 
     return Scaffold(
-      backgroundColor: NordicColors.canvasLight,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -63,23 +67,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     width: 68,
                     height: 68,
                     decoration: BoxDecoration(
-                      color: NordicColors.navy,
+                      color: isDark ? NordicColors.darkSurfaceElevated : NordicColors.primary,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: NordicColors.navy.withOpacity(0.2),
+                          color: accentColor.withValues(alpha: 0.2),
                           blurRadius: 14,
                           offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Text(
                         "P",
                         style: TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.w800,
-                          color: NordicColors.yellow,
+                          color: isDark ? NordicColors.darkAccentCyan : NordicColors.yellow,
                         ),
                       ),
                     ),
@@ -89,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 4),
                   Text(
                     "Intelligent Career & ATS Optimization",
-                    style: NordicTypography.bodySmall,
+                    style: NordicTypography.bodySmallMuted(context),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 28),
@@ -100,21 +104,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: NordicColors.scoreLowBg,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: NordicColors.scoreLow.withOpacity(0.4)),
+                        color: errorBgColor,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: errorColor.withValues(alpha: 0.4)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline_rounded, color: NordicColors.scoreLow, size: 18),
+                          Icon(Icons.error_outline_rounded, color: errorColor, size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               authState.errorMessage!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: NordicColors.scoreLow,
+                                color: errorColor,
                               ),
                             ),
                           ),
@@ -134,7 +138,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           hint: "candidate@example.com",
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
-                          prefixIcon: const Icon(Icons.email_outlined, size: 20, color: NordicColors.navy),
+                          prefixIcon: Icon(Icons.email_outlined, size: 20, color: accentColor),
                           validator: (val) {
                             if (val == null || val.trim().isEmpty) return "Email is required";
                             if (!val.contains("@")) return "Enter a valid email address";
@@ -147,12 +151,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           hint: "••••••••",
                           controller: _passwordController,
                           obscureText: _obscurePassword,
-                          prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: NordicColors.navy),
+                          prefixIcon: Icon(Icons.lock_outline_rounded, size: 20, color: accentColor),
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                               size: 20,
-                              color: NordicColors.textMuted,
+                              color: mutedColor,
                             ),
                             onPressed: () {
                               setState(() {
@@ -171,13 +175,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                            onPressed: () => context.push(RouteNames.register),
-                            child: const Text(
+                            onPressed: () => context.push(RouteNames.forgotPassword),
+                            child: Text(
                               "Forgot password?",
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: NordicColors.navy,
+                                color: accentColor,
                               ),
                             ),
                           ),
@@ -201,16 +205,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       Text(
                         "Don't have an account? ",
-                        style: NordicTypography.bodySmall,
+                        style: NordicTypography.bodySmallMuted(context),
                       ),
                       GestureDetector(
                         onTap: () => context.push(RouteNames.register),
-                        child: const Text(
+                        child: Text(
                           "Sign Up",
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: NordicColors.navy,
+                            color: accentColor,
                           ),
                         ),
                       ),

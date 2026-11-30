@@ -8,6 +8,7 @@ class AtsAuditModel {
   final List<String> keywordsFound;
   final List<String> missingKeywords;
   final String? formattingNotes;
+  final List<String> details;
 
   const AtsAuditModel({
     required this.overallScore,
@@ -19,18 +20,50 @@ class AtsAuditModel {
     this.keywordsFound = const [],
     this.missingKeywords = const [],
     this.formattingNotes,
+    this.details = const [],
   });
 
-  factory AtsAuditModel.fromJson(Map<String, dynamic> json) {
-    List<String> parseStringList(dynamic list) {
-      if (list == null) return [];
-      if (list is List) {
-        return list.map((e) => e.toString()).toList();
-      }
-      return [];
+  static List<String> _parseStringList(dynamic raw) {
+    if (raw == null) return const [];
+    if (raw is List) return raw.map((e) => e.toString()).toList();
+    return const [];
+  }
+
+  static ({
+    List<String> details,
+    List<String> keywordsFound,
+    List<String> missingKeywords,
+    String? formattingNotes,
+  }) _parseDetails(dynamic rawDetails, Map<String, dynamic> parent) {
+    if (rawDetails is List) {
+      return (
+        details: _parseStringList(rawDetails),
+        keywordsFound: _parseStringList(parent['keywordsFound']),
+        missingKeywords: _parseStringList(parent['missingKeywords']),
+        formattingNotes: parent['formattingNotes'] as String?,
+      );
     }
 
-    final details = json['details'] as Map<String, dynamic>?;
+    if (rawDetails is Map) {
+      final detailsMap = Map<String, dynamic>.from(rawDetails);
+      return (
+        details: const [],
+        keywordsFound: _parseStringList(detailsMap['keywordsFound']),
+        missingKeywords: _parseStringList(detailsMap['missingKeywords']),
+        formattingNotes: detailsMap['formattingNotes'] as String?,
+      );
+    }
+
+    return (
+      details: const [],
+      keywordsFound: _parseStringList(parent['keywordsFound']),
+      missingKeywords: _parseStringList(parent['missingKeywords']),
+      formattingNotes: parent['formattingNotes'] as String?,
+    );
+  }
+
+  factory AtsAuditModel.fromJson(Map<String, dynamic> json) {
+    final parsedDetails = _parseDetails(json['details'], json);
 
     return AtsAuditModel(
       overallScore: (json['overallScore'] as num?)?.toInt() ?? 0,
@@ -38,10 +71,11 @@ class AtsAuditModel {
       keywordScore: (json['keywordScore'] as num?)?.toInt() ?? 0,
       impactScore: (json['impactScore'] as num?)?.toInt() ?? 0,
       quantificationScore: (json['quantificationScore'] as num?)?.toInt() ?? 0,
-      recommendations: parseStringList(json['recommendations']),
-      keywordsFound: parseStringList(details?['keywordsFound']),
-      missingKeywords: parseStringList(details?['missingKeywords']),
-      formattingNotes: details?['formattingNotes'] as String?,
+      recommendations: _parseStringList(json['recommendations']),
+      keywordsFound: parsedDetails.keywordsFound,
+      missingKeywords: parsedDetails.missingKeywords,
+      formattingNotes: parsedDetails.formattingNotes,
+      details: parsedDetails.details,
     );
   }
 
@@ -50,24 +84,24 @@ class AtsAuditModel {
     required dynamic atsBreakdown,
     required dynamic recommendations,
   }) {
-    List<String> parseList(dynamic raw) {
-      if (raw == null) return [];
-      if (raw is List) return raw.map((e) => e.toString()).toList();
-      return [];
-    }
-
     Map<String, dynamic> breakdownMap = {};
-    if (atsBreakdown is Map<String, dynamic>) {
-      breakdownMap = atsBreakdown;
+    if (atsBreakdown is Map) {
+      breakdownMap = Map<String, dynamic>.from(atsBreakdown);
     }
 
-    final overall = atsScore ?? (breakdownMap['overallScore'] as num?)?.toInt() ?? 0;
-    final format = (breakdownMap['formatScore'] as num?)?.toInt() ?? (overall > 0 ? (overall * 0.95).toInt() : 0);
-    final keyword = (breakdownMap['keywordScore'] as num?)?.toInt() ?? (overall > 0 ? (overall * 0.9).toInt() : 0);
-    final impact = (breakdownMap['impactScore'] as num?)?.toInt() ?? (overall > 0 ? (overall * 0.85).toInt() : 0);
-    final quant = (breakdownMap['quantificationScore'] as num?)?.toInt() ?? (overall > 0 ? (overall * 0.8).toInt() : 0);
+    final overall =
+        atsScore ?? (breakdownMap['overallScore'] as num?)?.toInt() ?? 0;
+    final format = (breakdownMap['formatScore'] as num?)?.toInt() ??
+        (overall > 0 ? (overall * 0.95).toInt() : 0);
+    final keyword = (breakdownMap['keywordScore'] as num?)?.toInt() ??
+        (overall > 0 ? (overall * 0.9).toInt() : 0);
+    final impact = (breakdownMap['impactScore'] as num?)?.toInt() ??
+        (overall > 0 ? (overall * 0.85).toInt() : 0);
+    final quant = (breakdownMap['quantificationScore'] as num?)?.toInt() ??
+        (overall > 0 ? (overall * 0.8).toInt() : 0);
 
-    final details = breakdownMap['details'] as Map<String, dynamic>?;
+    final parsedDetails =
+        _parseDetails(breakdownMap['details'], breakdownMap);
 
     return AtsAuditModel(
       overallScore: overall,
@@ -75,10 +109,11 @@ class AtsAuditModel {
       keywordScore: keyword,
       impactScore: impact,
       quantificationScore: quant,
-      recommendations: parseList(recommendations),
-      keywordsFound: parseList(details?['keywordsFound']),
-      missingKeywords: parseList(details?['missingKeywords']),
-      formattingNotes: details?['formattingNotes'] as String?,
+      recommendations: _parseStringList(recommendations),
+      keywordsFound: parsedDetails.keywordsFound,
+      missingKeywords: parsedDetails.missingKeywords,
+      formattingNotes: parsedDetails.formattingNotes,
+      details: parsedDetails.details,
     );
   }
 }
