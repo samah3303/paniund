@@ -8,9 +8,32 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from openai import OpenAI
 
+try:
+    from langfuse import Langfuse
+except ImportError:  # pragma: no cover
+    Langfuse = None  # type: ignore[assignment]
+
 from app.config import get_settings
 
 logger = logging.getLogger("agent-service.graph")
+
+_langfuse_client: Any = None
+_langfuse_initialized = False
+
+
+def _get_langfuse() -> Any:
+    global _langfuse_client, _langfuse_initialized
+    if _langfuse_initialized:
+        return _langfuse_client
+    _langfuse_initialized = True
+    settings = get_settings()
+    if Langfuse and settings.langfuse_public_key and settings.langfuse_secret_key:
+        _langfuse_client = Langfuse(
+            public_key=settings.langfuse_public_key,
+            secret_key=settings.langfuse_secret_key,
+            host=settings.langfuse_base_url,
+        )
+    return _langfuse_client
 
 
 class ResumeAnalysisState(TypedDict):
@@ -47,12 +70,41 @@ def _get_llm_client() -> OpenAI | None:
     return None
 
 
-def _call_llm_json(system_prompt: str, user_prompt: str) -> dict[str, Any] | None:
+def _call_llm_json(
+    system_prompt: str,
+    user_prompt: str,
+    step_name: str = "langgraph-llm-json",
+    user_id: str | None = None,
+    thread_id: str | None = None,
+) -> dict[str, Any] | None:
     client = _get_llm_client()
     if client is None:
         return None
     settings = get_settings()
     model = settings.llm_model if settings.deepseek_api_key else "gpt-4o-mini"
+
+    lf = _get_langfuse()
+    trace = (
+        lf.trace(
+            name=step_name,
+            user_id=user_id,
+            session_id=thread_id,
+            tags=["agent-service", "langgraph"],
+        )
+        if lf
+        else None
+    )
+    generation = (
+        trace.generation(
+            name=step_name,
+            model=model,
+            input={"system": system_prompt, "user": user_prompt[:2000]},
+            model_parameters={"temperature": 0.3},
+        )
+        if trace
+        else None
+    )
+
     try:
         response = client.chat.completions.create(
             model=model,
@@ -64,8 +116,29 @@ def _call_llm_json(system_prompt: str, user_prompt: str) -> dict[str, Any] | Non
             temperature=0.3,
         )
         content = response.choices[0].message.content or "{}"
-        return json.loads(content)
+        parsed = json.loads(content)
+        if generation:
+            usage = getattr(response, "usage", None)
+            generation.end(
+                output=parsed,
+                usage=(
+                    {
+                        "input": getattr(usage, "prompt_tokens", None),
+                        "output": getattr(usage, "completion_tokens", None),
+                        "total": getattr(usage, "total_tokens", None),
+                    }
+                    if usage
+                    else None
+                ),
+            )
+        if lf:
+            lf.flush()
+        return parsed
     except Exception as exc:
+        if generation:
+            generation.end(level="ERROR", status_message=str(exc))
+        if lf:
+            lf.flush()
         logger.warning("LLM call failed, falling back to heuristic: %s", exc)
         return None
 
