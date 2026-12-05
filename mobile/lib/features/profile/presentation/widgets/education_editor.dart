@@ -205,10 +205,13 @@ class _EducationEditorState extends State<EducationEditor> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "Credential #${index + 1}",
-                          style: NordicTypography.pillLabel.copyWith(
-                            color: accentColor,
+                        Expanded(
+                          child: Text(
+                            "Credential #${index + 1}",
+                            style: NordicTypography.pillLabel.copyWith(
+                              color: accentColor,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         IconButton(

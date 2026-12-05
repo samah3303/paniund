@@ -16,6 +16,36 @@ import '../widgets/skills_wrap.dart';
 class ResumeOverviewScreen extends ConsumerWidget {
   const ResumeOverviewScreen({super.key});
 
+  Widget _buildErrorBanner(BuildContext context, String message, bool isDark) {
+    final errorColor = isDark ? NordicColors.darkError : NordicColors.error;
+    final errorBg =
+        isDark ? NordicColors.darkScoreLowBg : NordicColors.scoreLowBg;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: errorBg,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: errorColor.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, size: 18, color: errorColor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 12,
+                color: errorColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final resumeState = ref.watch(resumeControllerProvider);
@@ -23,6 +53,25 @@ class ResumeOverviewScreen extends ConsumerWidget {
     final profile = resumeState.profile;
     final isDark = NordicColors.isDark(context);
     final accentColor = NordicColors.accentOf(context);
+
+    ref.listen<ResumeState>(resumeControllerProvider, (previous, next) {
+      final err = next.errorMessage;
+      if (!next.isLoading &&
+          err != null &&
+          err.isNotEmpty &&
+          err != previous?.errorMessage &&
+          next.audit != null &&
+          next.audit!.overallScore > 0 &&
+          context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err),
+            backgroundColor: isDark ? NordicColors.darkError : NordicColors.error,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    });
 
     if (resumeState.isLoading && audit == null) {
       return Scaffold(
@@ -42,6 +91,11 @@ class ResumeOverviewScreen extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                if (resumeState.errorMessage != null &&
+                    resumeState.errorMessage!.isNotEmpty) ...[
+                  _buildErrorBanner(context, resumeState.errorMessage!, isDark),
+                  const SizedBox(height: 16),
+                ],
                 Icon(
                   Icons.description_outlined,
                   size: 56,
@@ -76,68 +130,94 @@ class ResumeOverviewScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: "Re-analyze",
-            onPressed: () =>
-                ref.read(resumeControllerProvider.notifier).reAnalyze(),
+            onPressed: resumeState.isLoading
+                ? null
+                : () => ref.read(resumeControllerProvider.notifier).reAnalyze(),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Master ATS Score Gauge Card
-            NordicCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-              leftAccentColor: NordicColors.getScoreColor(
-                audit.overallScore,
-                isDark: isDark,
-              ),
+      body: Column(
+        children: [
+          if (resumeState.isLoading)
+            LinearProgressIndicator(
+              minHeight: 3,
+              backgroundColor: NordicColors.borderOf(context),
+              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AtsScoreMeter(
-                    score: audit.overallScore,
-                    size: 150,
-                  ),
-                  const SizedBox(height: 14),
-                  if (profile?.resumeFileName != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? NordicColors.darkSurfaceElevated
-                            : NordicColors.surfaceSecondary,
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(
-                          color: NordicColors.borderOf(context),
+                  if (resumeState.errorMessage != null &&
+                      resumeState.errorMessage!.isNotEmpty) ...[
+                    _buildErrorBanner(
+                      context,
+                      resumeState.errorMessage!,
+                      isDark,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  // Master ATS Score Gauge Card
+                  NordicCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 22,
+                    ),
+                    leftAccentColor: NordicColors.getScoreColor(
+                      audit.overallScore,
+                      isDark: isDark,
+                    ),
+                    child: Column(
+                      children: [
+                        AtsScoreMeter(
+                          score: audit.overallScore,
+                          size: 150,
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.attach_file_rounded,
-                            size: 14,
-                            color: accentColor,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            profile!.resumeFileName!,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: accentColor,
+                        const SizedBox(height: 14),
+                        if (profile?.resumeFileName != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? NordicColors.darkSurfaceElevated
+                                  : NordicColors.surfaceSecondary,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: NordicColors.borderOf(context),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.attach_file_rounded,
+                                  size: 14,
+                                  color: accentColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    profile!.resumeFileName!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: accentColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                ],
-              ),
-            ),
+                  ),
             const SizedBox(height: 20),
 
             // Dimensional Breakdown
@@ -291,6 +371,9 @@ class ResumeOverviewScreen extends ConsumerWidget {
             const SizedBox(height: 20),
           ],
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

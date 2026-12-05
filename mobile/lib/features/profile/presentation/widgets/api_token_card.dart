@@ -78,12 +78,20 @@ class ApiTokenCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.vpn_key_outlined, size: 18, color: accentColor),
-                  const SizedBox(width: 8),
-                  Text("Extension & CLI Token", style: NordicTypography.h3),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.vpn_key_outlined, size: 18, color: accentColor),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "Extension & CLI Token",
+                        style: NordicTypography.h3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (isRegenerating)
                 SizedBox(

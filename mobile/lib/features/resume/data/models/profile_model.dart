@@ -62,6 +62,37 @@ class JobPreferencesModel {
       preferredTone: preferredTone ?? this.preferredTone,
     );
   }
+
+  static bool _stringListEquals(List<String> a, List<String> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is JobPreferencesModel &&
+        _stringListEquals(other.platforms, platforms) &&
+        _stringListEquals(other.locations, locations) &&
+        _stringListEquals(other.workModes, workModes) &&
+        other.minSalary == minSalary &&
+        other.experienceLevel == experienceLevel &&
+        other.preferredTone == preferredTone;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        Object.hashAll(platforms),
+        Object.hashAll(locations),
+        Object.hashAll(workModes),
+        minSalary,
+        experienceLevel,
+        preferredTone,
+      );
 }
 
 class ProfileModel {

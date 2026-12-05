@@ -87,6 +87,7 @@ class TelegramRadarCard extends StatelessWidget {
                   style: NordicTypography.h3,
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(

@@ -247,11 +247,11 @@ class JobsController extends StateNotifier<JobsState> {
     final index = state.jobs.indexWhere((j) => j.id == jobId);
     if (index == -1) return false;
 
-    final previousJobs = state.jobs;
-    final target = previousJobs[index];
-    final nextBookmarked = !target.isBookmarked;
+    final target = state.jobs[index];
+    final previousBookmarked = target.isBookmarked;
+    final nextBookmarked = !previousBookmarked;
 
-    final optimistic = List<JobModel>.from(previousJobs);
+    final optimistic = List<JobModel>.from(state.jobs);
     optimistic[index] = target.copyWith(isBookmarked: nextBookmarked);
     state = state.copyWith(jobs: optimistic, errorMessage: null);
 
@@ -259,10 +259,21 @@ class JobsController extends StateNotifier<JobsState> {
     if (!mounted) return res.success;
 
     if (!res.success) {
-      state = state.copyWith(
-        jobs: previousJobs,
-        errorMessage: res.error ?? 'Failed to update bookmark',
-      );
+      final currentIdx = state.jobs.indexWhere((j) => j.id == jobId);
+      if (currentIdx != -1) {
+        final reverted = List<JobModel>.from(state.jobs);
+        reverted[currentIdx] = reverted[currentIdx].copyWith(
+          isBookmarked: previousBookmarked,
+        );
+        state = state.copyWith(
+          jobs: reverted,
+          errorMessage: res.error ?? 'Failed to update bookmark',
+        );
+      } else {
+        state = state.copyWith(
+          errorMessage: res.error ?? 'Failed to update bookmark',
+        );
+      }
       return false;
     }
     return true;
@@ -272,18 +283,32 @@ class JobsController extends StateNotifier<JobsState> {
     final index = state.jobs.indexWhere((j) => j.id == jobId);
     if (index == -1) return false;
 
-    final previousJobs = state.jobs;
-    final target = previousJobs[index];
+    final target = state.jobs[index];
+    final prevApplications = target.applications;
+    final prevCount = target.applicationsCount;
+    final tempId = 'temp-${DateTime.now().millisecondsSinceEpoch}';
     final tempApp = <String, dynamic>{
-      'id': 'temp-${DateTime.now().millisecondsSinceEpoch}',
+      'id': tempId,
       'status': 'applied',
       'appliedAt': DateTime.now().toIso8601String(),
     };
 
-    final optimistic = List<JobModel>.from(previousJobs);
+    final withoutWishlist = target.applications.where((a) {
+      final s = a['status']?.toString().toLowerCase().trim() ?? '';
+      return s != 'wishlist';
+    }).toList();
+    final replacedWishlist = withoutWishlist.length < target.applications.length;
+    final optimisticApps = [tempApp, ...withoutWishlist];
+    final optimisticCount = replacedWishlist
+        ? (target.applicationsCount > optimisticApps.length
+            ? target.applicationsCount
+            : optimisticApps.length)
+        : (target.applicationsCount + 1);
+
+    final optimistic = List<JobModel>.from(state.jobs);
     optimistic[index] = target.copyWith(
-      applications: [tempApp, ...target.applications],
-      applicationsCount: target.applicationsCount + 1,
+      applications: optimisticApps,
+      applicationsCount: optimisticCount,
     );
     state = state.copyWith(jobs: optimistic, errorMessage: null);
 
@@ -291,16 +316,29 @@ class JobsController extends StateNotifier<JobsState> {
     if (!mounted) return res.success;
 
     if (!res.success) {
-      state = state.copyWith(
-        jobs: previousJobs,
-        errorMessage: res.error ?? 'Failed to mark job as applied',
-      );
+      final currentIdx = state.jobs.indexWhere((j) => j.id == jobId);
+      if (currentIdx != -1) {
+        final reverted = List<JobModel>.from(state.jobs);
+        reverted[currentIdx] = reverted[currentIdx].copyWith(
+          applications: prevApplications,
+          applicationsCount: prevCount,
+        );
+        state = state.copyWith(
+          jobs: reverted,
+          errorMessage: res.error ?? 'Failed to mark job as applied',
+        );
+      } else {
+        state = state.copyWith(
+          errorMessage: res.error ?? 'Failed to mark job as applied',
+        );
+      }
       return false;
     }
 
     if (res.data != null && res.data!.isNotEmpty) {
+      final serverId = res.data!['id']?.toString() ?? tempId;
       final serverApp = <String, dynamic>{
-        'id': res.data!['id']?.toString() ?? tempApp['id'],
+        'id': serverId,
         'status': res.data!['status']?.toString() ?? 'applied',
         'appliedAt':
             res.data!['appliedAt']?.toString() ?? tempApp['appliedAt'],
@@ -308,9 +346,22 @@ class JobsController extends StateNotifier<JobsState> {
       final currentIdx = state.jobs.indexWhere((j) => j.id == jobId);
       if (currentIdx != -1) {
         final synced = List<JobModel>.from(state.jobs);
-        synced[currentIdx] = target.copyWith(
-          applications: [serverApp, ...target.applications],
-          applicationsCount: target.applicationsCount + 1,
+        final current = synced[currentIdx];
+        final cleanedApps = current.applications.where((a) {
+          final id = a['id']?.toString();
+          final s = a['status']?.toString().toLowerCase().trim() ?? '';
+          if (id == tempId) return false;
+          if (serverId.isNotEmpty && id == serverId) return false;
+          if (s == 'wishlist') return false;
+          return true;
+        }).toList();
+        final nextApps = [serverApp, ...cleanedApps];
+        final nextCount = current.applicationsCount > nextApps.length
+            ? current.applicationsCount
+            : nextApps.length;
+        synced[currentIdx] = current.copyWith(
+          applications: nextApps,
+          applicationsCount: nextCount,
         );
         state = state.copyWith(jobs: synced);
       }
@@ -319,9 +370,12 @@ class JobsController extends StateNotifier<JobsState> {
   }
 
   Future<bool> deleteJob(String jobId) async {
-    final previousJobs = state.jobs;
+    final index = state.jobs.indexWhere((j) => j.id == jobId);
+    if (index == -1) return false;
+
+    final deletedJob = state.jobs[index];
     state = state.copyWith(
-      jobs: previousJobs.where((j) => j.id != jobId).toList(),
+      jobs: state.jobs.where((j) => j.id != jobId).toList(),
       errorMessage: null,
     );
 
@@ -329,8 +383,13 @@ class JobsController extends StateNotifier<JobsState> {
     if (!mounted) return res.success;
 
     if (!res.success) {
+      final restored = List<JobModel>.from(state.jobs);
+      if (!restored.any((j) => j.id == jobId)) {
+        final insertAt = index.clamp(0, restored.length);
+        restored.insert(insertAt, deletedJob);
+      }
       state = state.copyWith(
-        jobs: previousJobs,
+        jobs: restored,
         errorMessage: res.error ?? 'Failed to delete job',
       );
       return false;

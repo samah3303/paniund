@@ -95,8 +95,21 @@ class ProfileController extends StateNotifier<ProfileState> {
     }
   }
 
+  ProfileModel? _requireLoadedProfile() {
+    final current = state.profile;
+    if (current == null) {
+      state = state.copyWith(
+        errorMessage:
+            'Profile not loaded yet. Please pull to refresh and try again.',
+      );
+      return null;
+    }
+    return current;
+  }
+
   Future<bool> updateRoles(List<String> targetRoles) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return saveProfile(current.copyWith(targetRoles: targetRoles));
   }
 
@@ -110,7 +123,8 @@ class ProfileController extends StateNotifier<ProfileState> {
     String? githubUrl,
     String? summary,
   }) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return saveProfile(
       current.copyWith(
         name: name.trim(),
@@ -126,14 +140,16 @@ class ProfileController extends StateNotifier<ProfileState> {
   }
 
   Future<bool> updateSkills(List<String> skills) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return saveProfile(current.copyWith(skills: skills));
   }
 
   Future<bool> addSkill(String skill) async {
     final trimmed = skill.trim();
     if (trimmed.isEmpty) return false;
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     final exists = current.skills.any(
       (s) => s.toLowerCase() == trimmed.toLowerCase(),
     );
@@ -142,24 +158,28 @@ class ProfileController extends StateNotifier<ProfileState> {
   }
 
   Future<bool> removeSkill(String skill) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return updateSkills(
       current.skills.where((s) => s != skill).toList(),
     );
   }
 
   Future<bool> updateExperience(List<Map<String, dynamic>> experience) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return saveProfile(current.copyWith(experience: experience));
   }
 
   Future<bool> updateEducation(List<Map<String, dynamic>> education) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return saveProfile(current.copyWith(education: education));
   }
 
   Future<bool> updatePreferences(JobPreferencesModel preferences) async {
-    final current = state.profile ?? const ProfileModel(id: '', email: '');
+    final current = _requireLoadedProfile();
+    if (current == null) return false;
     return saveProfile(current.copyWith(preferences: preferences));
   }
 

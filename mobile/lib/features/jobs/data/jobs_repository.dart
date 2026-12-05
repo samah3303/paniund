@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/api_endpoints.dart';
@@ -14,8 +15,22 @@ final jobsRepositoryProvider = Provider<JobsRepository>((ref) {
 
 class JobsRepository {
   final ApiClient _apiClient;
+  Future<void> _profileMutationLock = Future<void>.value();
 
   JobsRepository({required ApiClient apiClient}) : _apiClient = apiClient;
+
+  Future<T> _serializeProfileMutation<T>(Future<T> Function() task) {
+    final completer = Completer<T>();
+    _profileMutationLock = _profileMutationLock.then((_) async {
+      try {
+        final result = await task();
+        completer.complete(result);
+      } catch (e, st) {
+        completer.completeError(e, st);
+      }
+    });
+    return completer.future;
+  }
 
   Future<ApiResponse<List<JobModel>>> getJobs({bool? bookmarked}) async {
     try {
@@ -481,135 +496,191 @@ class JobsRepository {
     }
   }
 
+  static const Set<String> _validTones = {
+    'professional',
+    'conversational',
+    'confident',
+    'humble',
+  };
+
+  List<String> _coerceStringList(dynamic raw) {
+    if (raw is! List) return <String>[];
+    return raw
+        .where((e) => e != null)
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
+  Map<String, dynamic>? _normalizePreferences(Map<String, dynamic>? rawPrefs) {
+    if (rawPrefs == null) return null;
+    final normalized = <String, dynamic>{
+      'platforms': _coerceStringList(rawPrefs['platforms']),
+      'locations': _coerceStringList(rawPrefs['locations']),
+      'workModes': _coerceStringList(rawPrefs['workModes']),
+      'minSalary': rawPrefs['minSalary']?.toString(),
+      'experienceLevel': rawPrefs['experienceLevel']?.toString(),
+    };
+    final rawTone = rawPrefs['preferredTone']?.toString().trim().toLowerCase();
+    if (rawTone != null && _validTones.contains(rawTone)) {
+      normalized['preferredTone'] = rawTone;
+    }
+    return normalized;
+  }
+
+  List<Map<String, dynamic>> _normalizeExperience(dynamic raw) {
+    if (raw is! List) return <Map<String, dynamic>>[];
+    return raw.whereType<Map>().map((item) {
+      final rawDesc = item['description']?.toString();
+      final highlightsText = item['highlights'] is List
+          ? (item['highlights'] as List)
+              .where((e) => e != null)
+              .map((e) => e.toString())
+              .join('\n')
+          : '';
+      return <String, dynamic>{
+        'title': (item['title'] ?? '').toString(),
+        'company': (item['company'] ?? '').toString(),
+        'startDate': (item['startDate'] ?? '').toString(),
+        'endDate': (item['endDate'] ?? '').toString(),
+        'description':
+            (rawDesc != null && rawDesc.isNotEmpty) ? rawDesc : highlightsText,
+      };
+    }).toList();
+  }
+
+  List<Map<String, dynamic>> _normalizeEducation(dynamic raw) {
+    if (raw is! List) return <Map<String, dynamic>>[];
+    return raw.whereType<Map>().map((item) {
+      return <String, dynamic>{
+        'degree': (item['degree'] ?? '').toString(),
+        'institution': (item['institution'] ?? '').toString(),
+        'year': (item['year'] ?? '').toString(),
+      };
+    }).toList();
+  }
+
   Map<String, dynamic> _buildFullProfilePutPayload(
     Map<String, dynamic> raw, {
     List<String>? overrideSkills,
     Map<String, dynamic>? overridePreferences,
   }) {
-    final existingSkills = raw['skills'] is List
-        ? (raw['skills'] as List).map((e) => e.toString()).toList()
-        : <String>[];
-
+    final existingSkills = _coerceStringList(raw['skills']);
     final existingPrefs = raw['preferences'] is Map
         ? Map<String, dynamic>.from(raw['preferences'] as Map)
         : null;
+    final normalizedPrefs =
+        _normalizePreferences(overridePreferences ?? existingPrefs);
+    final rawName = raw['name'] is String ? (raw['name'] as String).trim() : null;
 
     return <String, dynamic>{
-      if (raw['name'] is String) 'name': raw['name'],
-      'phone': raw['phone'] is String ? raw['phone'] : null,
-      'location': raw['location'] is String ? raw['location'] : null,
-      'targetRoles': raw['targetRoles'] is List
-          ? List<dynamic>.from(raw['targetRoles'] as List)
-          : <dynamic>[],
-      'jobType': raw['jobType'] is String ? raw['jobType'] : null,
-      'linkedinUrl': raw['linkedinUrl'] is String ? raw['linkedinUrl'] : null,
-      'portfolioUrl':
-          raw['portfolioUrl'] is String ? raw['portfolioUrl'] : null,
-      'githubUrl': raw['githubUrl'] is String ? raw['githubUrl'] : null,
+      if (rawName != null && rawName.isNotEmpty) 'name': rawName,
+      'phone': raw['phone']?.toString(),
+      'location': raw['location']?.toString(),
+      'targetRoles': _coerceStringList(raw['targetRoles']),
+      'jobType': raw['jobType']?.toString(),
+      'linkedinUrl': raw['linkedinUrl']?.toString(),
+      'portfolioUrl': raw['portfolioUrl']?.toString(),
+      'githubUrl': raw['githubUrl']?.toString(),
       'skills': overrideSkills ?? existingSkills,
-      'experience': raw['experience'] is List
-          ? List<dynamic>.from(raw['experience'] as List)
-          : <dynamic>[],
-      'education': raw['education'] is List
-          ? List<dynamic>.from(raw['education'] as List)
-          : <dynamic>[],
-      'summary': raw['summary'] is String ? raw['summary'] : null,
-      'preferences': overridePreferences ?? existingPrefs,
+      'experience': _normalizeExperience(raw['experience']),
+      'education': _normalizeEducation(raw['education']),
+      'summary': raw['summary']?.toString(),
+      if (normalizedPrefs != null) 'preferences': normalizedPrefs,
       if (raw['onboardingDone'] is bool)
         'onboardingDone': raw['onboardingDone'],
     };
   }
 
-  Future<ApiResponse<List<String>>> addSkillToProfile(String skill) async {
+  Future<ApiResponse<List<String>>> addSkillToProfile(String skill) {
     final trimmed = skill.trim();
     if (trimmed.isEmpty) {
-      return ApiResponse.error('Skill cannot be empty');
+      return Future.value(ApiResponse.error('Skill cannot be empty'));
     }
 
-    try {
-      final profileRes = await getProfileRaw();
-      if (!profileRes.success || profileRes.data == null) {
-        return ApiResponse.error(
-          profileRes.error ?? 'Failed to load profile before adding skill',
-          profileRes.statusCode,
+    return _serializeProfileMutation(() async {
+      try {
+        final profileRes = await getProfileRaw();
+        if (!profileRes.success || profileRes.data == null) {
+          return ApiResponse.error(
+            profileRes.error ?? 'Failed to load profile before adding skill',
+            profileRes.statusCode,
+          );
+        }
+
+        final raw = profileRes.data!;
+        final currentSkills = _coerceStringList(raw['skills']);
+
+        final alreadyPresent = currentSkills.any(
+          (s) => s.toLowerCase() == trimmed.toLowerCase(),
         );
+        if (alreadyPresent) {
+          return ApiResponse.success(currentSkills, 200);
+        }
+
+        final updatedSkills = [...currentSkills, trimmed];
+        final putBody = _buildFullProfilePutPayload(
+          raw,
+          overrideSkills: updatedSkills,
+        );
+
+        final putRes = await _apiClient.put(
+          ApiEndpoints.profile,
+          data: putBody,
+        );
+        return ApiResponse.success(updatedSkills, putRes.statusCode ?? 200);
+      } on DioException catch (e) {
+        return ApiResponse.error(
+          ApiClient.extractErrorMessage(
+            e.response?.data,
+            'Failed to add skill to profile',
+          ),
+          e.response?.statusCode,
+        );
+      } catch (e) {
+        return ApiResponse.error(e.toString());
       }
-
-      final raw = profileRes.data!;
-      final currentSkills = raw['skills'] is List
-          ? (raw['skills'] as List)
-              .map((e) => e.toString().trim())
-              .where((e) => e.isNotEmpty)
-              .toList()
-          : <String>[];
-
-      final alreadyPresent = currentSkills.any(
-        (s) => s.toLowerCase() == trimmed.toLowerCase(),
-      );
-      if (alreadyPresent) {
-        return ApiResponse.success(currentSkills, 200);
-      }
-
-      final updatedSkills = [...currentSkills, trimmed];
-      final putBody = _buildFullProfilePutPayload(
-        raw,
-        overrideSkills: updatedSkills,
-      );
-
-      final putRes = await _apiClient.put(
-        ApiEndpoints.profile,
-        data: putBody,
-      );
-      return ApiResponse.success(updatedSkills, putRes.statusCode ?? 200);
-    } on DioException catch (e) {
-      return ApiResponse.error(
-        ApiClient.extractErrorMessage(
-          e.response?.data,
-          'Failed to add skill to profile',
-        ),
-        e.response?.statusCode,
-      );
-    } catch (e) {
-      return ApiResponse.error(e.toString());
-    }
+    });
   }
 
-  Future<ApiResponse<void>> updatePreferredTone(String tone) async {
-    try {
-      final profileRes = await getProfileRaw();
-      if (!profileRes.success || profileRes.data == null) {
-        return ApiResponse.error(
-          profileRes.error ?? 'Failed to load profile before saving tone',
-          profileRes.statusCode,
+  Future<ApiResponse<void>> updatePreferredTone(String tone) {
+    return _serializeProfileMutation(() async {
+      try {
+        final profileRes = await getProfileRaw();
+        if (!profileRes.success || profileRes.data == null) {
+          return ApiResponse.error(
+            profileRes.error ?? 'Failed to load profile before saving tone',
+            profileRes.statusCode,
+          );
+        }
+
+        final raw = profileRes.data!;
+        final prefs = raw['preferences'] is Map
+            ? Map<String, dynamic>.from(raw['preferences'] as Map)
+            : <String, dynamic>{};
+        prefs['preferredTone'] = tone;
+
+        final putBody = _buildFullProfilePutPayload(
+          raw,
+          overridePreferences: prefs,
         );
+
+        final putRes = await _apiClient.put(
+          ApiEndpoints.profile,
+          data: putBody,
+        );
+        return ApiResponse.success(null, putRes.statusCode ?? 200);
+      } on DioException catch (e) {
+        return ApiResponse.error(
+          ApiClient.extractErrorMessage(
+            e.response?.data,
+            'Failed to save preferred tone',
+          ),
+          e.response?.statusCode,
+        );
+      } catch (e) {
+        return ApiResponse.error(e.toString());
       }
-
-      final raw = profileRes.data!;
-      final prefs = raw['preferences'] is Map
-          ? Map<String, dynamic>.from(raw['preferences'] as Map)
-          : <String, dynamic>{};
-      prefs['preferredTone'] = tone;
-
-      final putBody = _buildFullProfilePutPayload(
-        raw,
-        overridePreferences: prefs,
-      );
-
-      final putRes = await _apiClient.put(
-        ApiEndpoints.profile,
-        data: putBody,
-      );
-      return ApiResponse.success(null, putRes.statusCode ?? 200);
-    } on DioException catch (e) {
-      return ApiResponse.error(
-        ApiClient.extractErrorMessage(
-          e.response?.data,
-          'Failed to save preferred tone',
-        ),
-        e.response?.statusCode,
-      );
-    } catch (e) {
-      return ApiResponse.error(e.toString());
-    }
+    });
   }
 }

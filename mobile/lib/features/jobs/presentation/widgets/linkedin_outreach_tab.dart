@@ -51,8 +51,9 @@ class _LinkedInTabState extends State<LinkedInTab> {
   void didUpdateWidget(covariant LinkedInTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final finishedGeneration =
-        oldWidget.state.generatingTab == 'linkedin' &&
-            widget.state.generatingTab == null;
+        oldWidget.state.generationRevision != widget.state.generationRevision ||
+            (oldWidget.state.generatingTab == 'linkedin' &&
+                widget.state.generatingTab == null);
     if ((finishedGeneration || !_focusNode.hasFocus) &&
         _draftController.text != widget.state.linkedinMessage) {
       _draftController.text = widget.state.linkedinMessage;
@@ -100,6 +101,7 @@ class _LinkedInTabState extends State<LinkedInTab> {
         DropdownButtonFormField<String>(
           key: ValueKey('linkedin-type-$selectedType'),
           initialValue: selectedType,
+          isExpanded: true,
           dropdownColor: surface,
           style: GoogleFonts.notoSans(fontSize: 14, color: textPrimary),
           decoration: InputDecoration(
@@ -120,7 +122,14 @@ class _LinkedInTabState extends State<LinkedInTab> {
           ),
           items: _typeOptions.entries
               .map(
-                (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                (e) => DropdownMenuItem(
+                  value: e.key,
+                  child: Text(
+                    e.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               )
               .toList(),
           onChanged: widget.state.isGenerating
@@ -153,7 +162,12 @@ class _LinkedInTabState extends State<LinkedInTab> {
           fullWidth: true,
           isLoading: isGenerating,
           icon: const Icon(Icons.forum_outlined, size: 17),
-          onPressed: widget.state.isGenerating ? null : widget.onGenerate,
+          onPressed: widget.state.isGenerating
+              ? null
+              : () {
+                  FocusScope.of(context).unfocus();
+                  widget.onGenerate();
+                },
         ),
         const SizedBox(height: 16),
         if (isGenerating)
@@ -183,8 +197,12 @@ class _LinkedInTabState extends State<LinkedInTab> {
                   label: 'Write LinkedIn Message',
                   variant: NordicButtonVariant.primary,
                   fullWidth: true,
-                  onPressed:
-                      widget.state.isGenerating ? null : widget.onGenerate,
+                  onPressed: widget.state.isGenerating
+                      ? null
+                      : () {
+                          FocusScope.of(context).unfocus();
+                          widget.onGenerate();
+                        },
                 ),
               ],
             ),
@@ -195,26 +213,33 @@ class _LinkedInTabState extends State<LinkedInTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Editable Message',
-                      style: NordicTypography.h3.copyWith(color: textPrimary),
-                    ),
-                    Text(
-                      isConnectionNote
-                          ? '$charCount / 300 chars'
-                          : '$charCount chars',
-                      style: NordicTypography.codeSnippet.copyWith(
-                        color:
-                            overConnectionLimit ? warningColor : textSecondary,
-                        fontWeight: overConnectionLimit
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Editable Message',
+                        style: NordicTypography.h3.copyWith(color: textPrimary),
                       ),
-                    ),
-                  ],
+                      Text(
+                        isConnectionNote
+                            ? '$charCount / 300 chars'
+                            : '$charCount chars',
+                        style: NordicTypography.codeSnippet.copyWith(
+                          color: overConnectionLimit
+                              ? warningColor
+                              : textSecondary,
+                          fontWeight: overConnectionLimit
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (overConnectionLimit) ...[
                   const SizedBox(height: 6),

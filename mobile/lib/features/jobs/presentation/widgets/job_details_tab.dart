@@ -189,12 +189,16 @@ class JobDetailsTab extends StatelessWidget {
                                 color: matchedColor,
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                skill,
-                                style: GoogleFonts.jetBrainsMono(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: matchedColor,
+                              Flexible(
+                                child: Text(
+                                  skill,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.jetBrainsMono(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: matchedColor,
+                                  ),
                                 ),
                               ),
                             ],
@@ -266,12 +270,16 @@ class JobDetailsTab extends StatelessWidget {
                                 color: chipColor,
                               ),
                             const SizedBox(width: 4),
-                            Text(
-                              isAdded ? '$skill • Added' : '$skill • Add',
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: chipColor,
+                            Flexible(
+                              child: Text(
+                                isAdded ? '$skill • Added' : '$skill • Add',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: chipColor,
+                                ),
                               ),
                             ),
                           ],

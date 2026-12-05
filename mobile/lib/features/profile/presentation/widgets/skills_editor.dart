@@ -7,7 +7,7 @@ import '../../../../shared/widgets/nordic_card.dart';
 class SkillsEditor extends StatefulWidget {
   final List<String> initialSkills;
   final bool isSaving;
-  final ValueChanged<List<String>> onSave;
+  final Future<bool> Function(List<String>) onSave;
 
   const SkillsEditor({
     super.key,
@@ -52,7 +52,8 @@ class _SkillsEditorState extends State<SkillsEditor> {
     super.dispose();
   }
 
-  void _addSkill() {
+  Future<void> _addSkill() async {
+    if (widget.isSaving) return;
     final trimmed = _inputController.text.trim();
     if (trimmed.isEmpty) return;
 
@@ -64,18 +65,31 @@ class _SkillsEditorState extends State<SkillsEditor> {
       return;
     }
 
+    final next = [..._skills, trimmed];
     setState(() {
-      _skills = [..._skills, trimmed];
+      _skills = next;
       _inputController.clear();
     });
-    widget.onSave(_skills);
+    final ok = await widget.onSave(next);
+    if (!ok && mounted) {
+      setState(() {
+        _skills = List<String>.from(widget.initialSkills);
+      });
+    }
   }
 
-  void _removeSkill(String skill) {
+  Future<void> _removeSkill(String skill) async {
+    if (widget.isSaving) return;
+    final next = _skills.where((s) => s != skill).toList();
     setState(() {
-      _skills = _skills.where((s) => s != skill).toList();
+      _skills = next;
     });
-    widget.onSave(_skills);
+    final ok = await widget.onSave(next);
+    if (!ok && mounted) {
+      setState(() {
+        _skills = List<String>.from(widget.initialSkills);
+      });
+    }
   }
 
   @override
@@ -95,7 +109,13 @@ class _SkillsEditorState extends State<SkillsEditor> {
             children: [
               Icon(Icons.auto_awesome_mosaic_outlined, size: 18, color: accentColor),
               const SizedBox(width: 8),
-              Text("Technical & Core Skills", style: NordicTypography.h3),
+              Expanded(
+                child: Text(
+                  "Technical & Core Skills",
+                  style: NordicTypography.h3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),

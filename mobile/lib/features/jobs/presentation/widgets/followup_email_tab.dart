@@ -51,8 +51,9 @@ class _FollowUpTabState extends State<FollowUpTab> {
   void didUpdateWidget(covariant FollowUpTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final finishedGeneration =
-        oldWidget.state.generatingTab == 'followup' &&
-            widget.state.generatingTab == null;
+        oldWidget.state.generationRevision != widget.state.generationRevision ||
+            (oldWidget.state.generatingTab == 'followup' &&
+                widget.state.generatingTab == null);
     if ((finishedGeneration || !_focusNode.hasFocus) &&
         _draftController.text != widget.state.followupEmail) {
       _draftController.text = widget.state.followupEmail;
@@ -97,6 +98,7 @@ class _FollowUpTabState extends State<FollowUpTab> {
         DropdownButtonFormField<String>(
           key: ValueKey('followup-context-$selectedContext'),
           initialValue: selectedContext,
+          isExpanded: true,
           dropdownColor: surface,
           style: GoogleFonts.notoSans(fontSize: 14, color: textPrimary),
           decoration: InputDecoration(
@@ -117,7 +119,14 @@ class _FollowUpTabState extends State<FollowUpTab> {
           ),
           items: _contextOptions.entries
               .map(
-                (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                (e) => DropdownMenuItem(
+                  value: e.key,
+                  child: Text(
+                    e.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               )
               .toList(),
           onChanged: widget.state.isGenerating
@@ -148,7 +157,12 @@ class _FollowUpTabState extends State<FollowUpTab> {
           fullWidth: true,
           isLoading: isGenerating,
           icon: const Icon(Icons.mail_outline_rounded, size: 17),
-          onPressed: widget.state.isGenerating ? null : widget.onGenerate,
+          onPressed: widget.state.isGenerating
+              ? null
+              : () {
+                  FocusScope.of(context).unfocus();
+                  widget.onGenerate();
+                },
         ),
         const SizedBox(height: 16),
         if (isGenerating)
@@ -176,8 +190,12 @@ class _FollowUpTabState extends State<FollowUpTab> {
                   label: 'Write Follow-Up Email',
                   variant: NordicButtonVariant.primary,
                   fullWidth: true,
-                  onPressed:
-                      widget.state.isGenerating ? null : widget.onGenerate,
+                  onPressed: widget.state.isGenerating
+                      ? null
+                      : () {
+                          FocusScope.of(context).unfocus();
+                          widget.onGenerate();
+                        },
                 ),
               ],
             ),

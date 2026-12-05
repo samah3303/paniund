@@ -129,54 +129,80 @@ class JobFilterBar extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '$visibleCount ${visibleCount == 1 ? 'role' : 'roles'}',
-              style: NordicTypography.codeSnippet.copyWith(
-                color: textSecondary,
+            Flexible(
+              child: Text(
+                '$visibleCount ${visibleCount == 1 ? 'role' : 'roles'}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: NordicTypography.codeSnippet.copyWith(
+                  color: textSecondary,
+                ),
               ),
             ),
-            Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: border, width: 1),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<JobSort>(
-                  value: sortBy,
-                  isDense: true,
-                  dropdownColor: surface,
-                  icon: Icon(
-                    Icons.expand_more_rounded,
-                    size: 18,
-                    color: textSecondary,
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  child: Container(
+                    height: 34,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: surface,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: border, width: 1),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<JobSort>(
+                        value: sortBy,
+                        isDense: true,
+                        isExpanded: true,
+                        dropdownColor: surface,
+                        icon: Icon(
+                          Icons.expand_more_rounded,
+                          size: 18,
+                          color: textSecondary,
+                        ),
+                        style: GoogleFonts.notoSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: textPrimary,
+                        ),
+                        onChanged: (value) {
+                          if (value != null) onSortChanged(value);
+                        },
+                        items: const [
+                          DropdownMenuItem(
+                            value: JobSort.match,
+                            child: Text(
+                              'Sort: Highest Match %',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: JobSort.date,
+                            child: Text(
+                              'Sort: Newest First',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: JobSort.company,
+                            child: Text(
+                              'Sort: Company A-Z',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  style: GoogleFonts.notoSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  onChanged: (value) {
-                    if (value != null) onSortChanged(value);
-                  },
-                  items: const [
-                    DropdownMenuItem(
-                      value: JobSort.match,
-                      child: Text('Sort: Highest Match %'),
-                    ),
-                    DropdownMenuItem(
-                      value: JobSort.date,
-                      child: Text('Sort: Newest First'),
-                    ),
-                    DropdownMenuItem(
-                      value: JobSort.company,
-                      child: Text('Sort: Company A-Z'),
-                    ),
-                  ],
                 ),
               ),
             ),

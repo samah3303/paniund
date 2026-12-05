@@ -29,7 +29,13 @@ class ThemeModeCard extends ConsumerWidget {
             children: [
               Icon(Icons.palette_outlined, size: 18, color: accentColor),
               const SizedBox(width: 8),
-              Text("Appearance", style: NordicTypography.h3),
+              Expanded(
+                child: Text(
+                  "Appearance",
+                  style: NordicTypography.h3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -79,13 +85,17 @@ class ThemeModeCard extends ConsumerWidget {
                             color: selected ? selectedFg : unselectedFg,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            opt.label,
-                            style: GoogleFonts.notoSans(
-                              fontSize: 12.5,
-                              fontWeight:
-                                  selected ? FontWeight.w700 : FontWeight.w500,
-                              color: selected ? selectedFg : unselectedFg,
+                          Flexible(
+                            child: Text(
+                              opt.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.notoSans(
+                                fontSize: 12.5,
+                                fontWeight:
+                                    selected ? FontWeight.w700 : FontWeight.w500,
+                                color: selected ? selectedFg : unselectedFg,
+                              ),
                             ),
                           ),
                         ],

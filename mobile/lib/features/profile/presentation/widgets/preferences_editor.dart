@@ -189,7 +189,13 @@ class _PreferencesEditorState extends State<PreferencesEditor> {
             children: [
               Icon(Icons.tune_rounded, size: 18, color: accentColor),
               const SizedBox(width: 8),
-              Text("Job Search Preferences", style: NordicTypography.h3),
+              Expanded(
+                child: Text(
+                  "Job Search Preferences",
+                  style: NordicTypography.h3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -430,6 +436,8 @@ class _PreferencesEditorState extends State<PreferencesEditor> {
                       alignment: Alignment.center,
                       child: Text(
                         mode,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.notoSans(
                           fontSize: 12.5,
                           fontWeight:
@@ -470,6 +478,7 @@ class _PreferencesEditorState extends State<PreferencesEditor> {
           DropdownButtonFormField<String>(
             key: ValueKey('exp_level_$_experienceLevel'),
             initialValue: _experienceLevel,
+            isExpanded: true,
             decoration: InputDecoration(
               filled: true,
               fillColor: fillColor,
@@ -492,7 +501,11 @@ class _PreferencesEditorState extends State<PreferencesEditor> {
                 .map(
                   (level) => DropdownMenuItem<String>(
                     value: level,
-                    child: Text(level, style: NordicTypography.bodyMedium),
+                    child: Text(
+                      level,
+                      style: NordicTypography.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
                 .toList(),
@@ -515,6 +528,7 @@ class _PreferencesEditorState extends State<PreferencesEditor> {
           DropdownButtonFormField<String>(
             key: ValueKey('tone_$_preferredTone'),
             initialValue: _preferredTone,
+            isExpanded: true,
             decoration: InputDecoration(
               filled: true,
               fillColor: fillColor,
@@ -537,7 +551,11 @@ class _PreferencesEditorState extends State<PreferencesEditor> {
                 .map(
                   (opt) => DropdownMenuItem<String>(
                     value: opt.value,
-                    child: Text(opt.label, style: NordicTypography.bodyMedium),
+                    child: Text(
+                      opt.label,
+                      style: NordicTypography.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
                 .toList(),

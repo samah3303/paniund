@@ -99,44 +99,56 @@ class JobCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (sourceMeta != null) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: sourceMeta.color.withValues(alpha: isDark ? 0.16 : 0.1),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: sourceMeta.color.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: Text(
-                    sourceMeta.label,
-                    style: GoogleFonts.jetBrainsMono(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: sourceMeta.color,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
               Expanded(
-                child: Text(
-                  (job.company?.trim().isNotEmpty == true
-                          ? job.company!
-                          : 'Unknown Company')
-                      .toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.notoSans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: textSecondary,
-                  ),
+                child: Row(
+                  children: [
+                    if (sourceMeta != null) ...[
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: sourceMeta.color
+                                .withValues(alpha: isDark ? 0.16 : 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: sourceMeta.color.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Text(
+                            sourceMeta.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.jetBrainsMono(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: sourceMeta.color,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        (job.company?.trim().isNotEmpty == true
+                                ? job.company!
+                                : 'Unknown Company')
+                            .toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.notoSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          color: textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (job.matchScore != null) ...[
@@ -155,7 +167,9 @@ class JobCard extends StatelessWidget {
                         : Icons.bookmark_border_rounded,
                     size: 20,
                     color: job.isBookmarked
-                        ? (isDark ? NordicColors.darkAccentCyan : NordicColors.primary)
+                        ? (isDark
+                            ? NordicColors.darkAccentCyan
+                            : NordicColors.primary)
                         : textSecondary,
                   ),
                 ),
@@ -163,12 +177,7 @@ class JobCard extends StatelessWidget {
               if (onDelete != null)
                 PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 120),
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    size: 18,
-                    color: textSecondary,
-                  ),
+                  tooltip: 'Job actions',
                   onSelected: (value) {
                     if (value == 'delete') onDelete!();
                   },
@@ -180,7 +189,9 @@ class JobCard extends StatelessWidget {
                           Icon(
                             Icons.delete_outline_rounded,
                             size: 18,
-                            color: isDark ? NordicColors.darkError : NordicColors.error,
+                            color: isDark
+                                ? NordicColors.darkError
+                                : NordicColors.error,
                           ),
                           const SizedBox(width: 8),
                           Text(
@@ -196,6 +207,14 @@ class JobCard extends StatelessWidget {
                       ),
                     ),
                   ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.more_vert_rounded,
+                      size: 18,
+                      color: textSecondary,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -229,12 +248,16 @@ class JobCard extends StatelessWidget {
                     color: textSecondary,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    job.location?.trim().isNotEmpty == true
-                        ? job.location!
-                        : 'Remote / Flexible',
-                    style: NordicTypography.bodySmall.copyWith(
-                      color: textSecondary,
+                  Flexible(
+                    child: Text(
+                      job.location?.trim().isNotEmpty == true
+                          ? job.location!
+                          : 'Remote / Flexible',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NordicTypography.bodySmall.copyWith(
+                        color: textSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -249,10 +272,14 @@ class JobCard extends StatelessWidget {
                       color: textSecondary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      job.salary!,
-                      style: NordicTypography.codeSnippet.copyWith(
-                        color: textPrimary,
+                    Flexible(
+                      child: Text(
+                        job.salary!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: NordicTypography.codeSnippet.copyWith(
+                          color: textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -272,6 +299,8 @@ class JobCard extends StatelessWidget {
                   ),
                   child: Text(
                     job.jobType!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: NordicTypography.pillLabel.copyWith(
                       color: textSecondary,
                     ),
@@ -285,62 +314,72 @@ class JobCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (job.isApplied)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: appliedColor.withValues(alpha: isDark ? 0.16 : 0.12),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: appliedColor.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.check_circle_outline_rounded,
-                        size: 14,
-                        color: appliedColor,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        'Applied',
-                        style: GoogleFonts.jetBrainsMono(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: appliedColor,
+              Flexible(
+                child: job.isApplied
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: appliedColor.withValues(
+                            alpha: isDark ? 0.16 : 0.12,
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: appliedColor.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline_rounded,
+                              size: 14,
+                              color: appliedColor,
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                'Applied',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: appliedColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : OutlinedButton(
+                        onPressed: onMarkApplied,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 34),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          side: BorderSide(color: borderColor, width: 1),
+                          foregroundColor: textPrimary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: Text(
+                          'Mark Applied',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.notoSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                )
-              else
-                OutlinedButton(
-                  onPressed: onMarkApplied,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 34),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    side: BorderSide(color: borderColor, width: 1),
-                    foregroundColor: textPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  child: Text(
-                    'Mark Applied',
-                    style: GoogleFonts.notoSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+              ),
+              const SizedBox(width: 8),
               InkWell(
                 borderRadius: BorderRadius.circular(4),
                 onTap: onTap,

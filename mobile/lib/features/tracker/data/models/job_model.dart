@@ -116,7 +116,11 @@ class JobModel {
     }
 
     if (rawRequirements is String && rawRequirements.trim().isNotEmpty) {
-      final tokens = rawRequirements.split(RegExp(r'[\n,;]+'));
+      var text = rawRequirements.trim();
+      if (text.startsWith('[') && text.endsWith(']') && !text.contains('\n')) {
+        text = text.substring(1, text.length - 1);
+      }
+      final tokens = text.split(RegExp(r'[\n,;]+'));
       for (final t in tokens) {
         final cleaned = t.replaceFirst(RegExp(r'^\s*[•\-\*]\s*'), '').trim();
         if (cleaned.isNotEmpty && cleaned.length <= 45) {

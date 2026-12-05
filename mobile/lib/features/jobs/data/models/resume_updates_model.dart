@@ -200,13 +200,20 @@ class ResumeUpdatesModel {
   }
 
   static String _stripMarkdownFences(String raw) {
-    var trimmed = raw.trim();
+    final trimmed = raw.trim();
+    final fenceMatch = RegExp(
+      r'```(?:[a-zA-Z0-9_-]*)?\s*([\s\S]*?)```',
+      caseSensitive: false,
+    ).firstMatch(trimmed);
+    if (fenceMatch != null) {
+      return fenceMatch.group(1)!.trim();
+    }
     if (trimmed.startsWith('```')) {
-      trimmed = trimmed.replaceFirst(RegExp(r'^```[a-zA-Z]*\r?\n?'), '');
-      if (trimmed.endsWith('```')) {
-        trimmed = trimmed.substring(0, trimmed.length - 3);
+      var stripped = trimmed.replaceFirst(RegExp(r'^```[a-zA-Z0-9_-]*\r?\n?'), '');
+      if (stripped.endsWith('```')) {
+        stripped = stripped.substring(0, stripped.length - 3);
       }
-      trimmed = trimmed.trim();
+      return stripped.trim();
     }
     return trimmed;
   }
@@ -219,8 +226,18 @@ class ResumeUpdatesModel {
       if (decoded is Map) {
         return Map<String, dynamic>.from(decoded);
       }
-    } catch (_) {
-      return null;
+    } catch (_) {}
+
+    final firstBrace = raw.indexOf('{');
+    final lastBrace = raw.lastIndexOf('}');
+    if (firstBrace != -1 && lastBrace > firstBrace) {
+      final candidate = raw.substring(firstBrace, lastBrace + 1);
+      try {
+        final decoded = jsonDecode(candidate);
+        if (decoded is Map) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
     }
     return null;
   }

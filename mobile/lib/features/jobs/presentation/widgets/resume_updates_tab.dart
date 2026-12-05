@@ -51,8 +51,9 @@ class _ResumeUpdatesTabState extends State<ResumeUpdatesTab> {
   void didUpdateWidget(covariant ResumeUpdatesTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final finishedGeneration =
-        oldWidget.state.generatingTab == 'resume_updates' &&
-            widget.state.generatingTab == null;
+        oldWidget.state.generationRevision != widget.state.generationRevision ||
+            (oldWidget.state.generatingTab == 'resume_updates' &&
+                widget.state.generatingTab == null);
     final changedModel =
         oldWidget.state.resumeUpdates != widget.state.resumeUpdates;
     if (finishedGeneration || changedModel) {
@@ -80,6 +81,14 @@ class _ResumeUpdatesTabState extends State<ResumeUpdatesTab> {
       if ((force || !focus.hasFocus) && ctrl.text != target) {
         ctrl.text = target;
       }
+    }
+
+    final excessKeys = _bulletControllers.keys
+        .where((k) => k >= updates.bulletUpgrades.length)
+        .toList();
+    for (final k in excessKeys) {
+      _bulletControllers.remove(k)?.dispose();
+      _bulletFocusNodes.remove(k)?.dispose();
     }
   }
 
@@ -146,7 +155,12 @@ class _ResumeUpdatesTabState extends State<ResumeUpdatesTab> {
                 variant: NordicButtonVariant.navy,
                 isLoading: isGenerating,
                 icon: const Icon(Icons.auto_fix_high_rounded, size: 17),
-                onPressed: widget.state.isGenerating ? null : widget.onGenerate,
+                onPressed: widget.state.isGenerating
+                    ? null
+                    : () {
+                        FocusScope.of(context).unfocus();
+                        widget.onGenerate();
+                      },
               ),
             ),
             if (updates != null) ...[
@@ -207,8 +221,12 @@ class _ResumeUpdatesTabState extends State<ResumeUpdatesTab> {
                   label: 'Generate Optimization Plan',
                   variant: NordicButtonVariant.primary,
                   fullWidth: true,
-                  onPressed:
-                      widget.state.isGenerating ? null : widget.onGenerate,
+                  onPressed: widget.state.isGenerating
+                      ? null
+                      : () {
+                          FocusScope.of(context).unfocus();
+                          widget.onGenerate();
+                        },
                 ),
               ],
             ),
@@ -320,12 +338,16 @@ class _ResumeUpdatesTabState extends State<ResumeUpdatesTab> {
                                 color: chipColor,
                               ),
                               const SizedBox(width: 4),
-                              Text(
-                                isAdded ? '$skill • Added' : '$skill • + Add',
-                                style: GoogleFonts.jetBrainsMono(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: chipColor,
+                              Flexible(
+                                child: Text(
+                                  isAdded ? '$skill • Added' : '$skill • + Add',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.jetBrainsMono(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: chipColor,
+                                  ),
                                 ),
                               ),
                             ],

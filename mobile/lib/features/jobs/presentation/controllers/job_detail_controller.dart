@@ -29,6 +29,7 @@ class JobDetailState {
   final List<String> missingSkills;
   final Set<String> addedSkills;
   final Set<String> addingSkills;
+  final int generationRevision;
 
   const JobDetailState({
     this.isLoading = true,
@@ -52,6 +53,7 @@ class JobDetailState {
     this.missingSkills = const [],
     this.addedSkills = const {},
     this.addingSkills = const {},
+    this.generationRevision = 0,
   });
 
   bool get isGenerating => generatingTab != null;
@@ -80,6 +82,7 @@ class JobDetailState {
     List<String>? missingSkills,
     Set<String>? addedSkills,
     Set<String>? addingSkills,
+    int? generationRevision,
   }) {
     return JobDetailState(
       isLoading: isLoading ?? this.isLoading,
@@ -115,6 +118,7 @@ class JobDetailState {
       missingSkills: missingSkills ?? this.missingSkills,
       addedSkills: addedSkills ?? this.addedSkills,
       addingSkills: addingSkills ?? this.addingSkills,
+      generationRevision: generationRevision ?? this.generationRevision,
     );
   }
 }
@@ -262,9 +266,11 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       return corpus.contains(lower);
     }
 
+    final addedLower =
+        state.addedSkills.map((s) => s.trim().toLowerCase()).toSet();
     final matched = <String>[];
     for (final skill in normalizedCandidate) {
-      if (matchesCorpus(skill)) {
+      if (matchesCorpus(skill) || addedLower.contains(skill.toLowerCase())) {
         matched.add(skill);
       }
     }
@@ -338,24 +344,33 @@ class JobDetailController extends StateNotifier<JobDetailState> {
     }
 
     final job = jobRes.data!;
-    var isApplied = false;
+    final isApplied = job.isApplied;
     DateTime? appliedDate;
     String? appCoverLetter;
     dynamic appResumeUpdates;
 
     if (job.applications.isNotEmpty) {
-      final latestApp = job.applications.first;
-      final status = latestApp['status']?.toString().toLowerCase().trim() ?? '';
-      isApplied = _appliedStatuses.contains(status);
-      final rawDate = latestApp['appliedAt'] ?? latestApp['createdAt'];
+      Map<String, dynamic> primaryApp = job.applications.first;
+      for (final app in job.applications) {
+        final status = app['status']?.toString().toLowerCase().trim() ?? '';
+        if (_appliedStatuses.contains(status)) {
+          primaryApp = app;
+          break;
+        }
+      }
+      final rawDate = primaryApp['appliedAt'] ?? primaryApp['createdAt'];
       if (rawDate is String) {
         appliedDate = DateTime.tryParse(rawDate);
       }
-      final rawCl = latestApp['coverLetter']?.toString();
-      if (rawCl != null && rawCl.trim().isNotEmpty) {
-        appCoverLetter = rawCl;
+      for (final app in [primaryApp, ...job.applications]) {
+        final rawCl = app['coverLetter']?.toString();
+        if (appCoverLetter == null &&
+            rawCl != null &&
+            rawCl.trim().isNotEmpty) {
+          appCoverLetter = rawCl;
+        }
+        appResumeUpdates ??= app['resumeUpdates'];
       }
-      appResumeUpdates = latestApp['resumeUpdates'];
     }
 
     ResumeUpdatesModel? resumeUpdates;
@@ -405,6 +420,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       linkedinMessage: linkedinMessage,
       matchedSkills: match.matched,
       missingSkills: match.missing,
+      generationRevision: state.generationRevision + 1,
     );
   }
 
@@ -412,7 +428,8 @@ class JobDetailController extends StateNotifier<JobDetailState> {
     final currentJob = state.job;
     if (currentJob == null || state.isBookmarkUpdating) return false;
 
-    final nextBookmarked = !currentJob.isBookmarked;
+    final prevBookmarked = currentJob.isBookmarked;
+    final nextBookmarked = !prevBookmarked;
     final optimisticJob = currentJob.copyWith(isBookmarked: nextBookmarked);
 
     state = state.copyWith(
@@ -426,12 +443,15 @@ class JobDetailController extends StateNotifier<JobDetailState> {
     if (!mounted) return res.success;
 
     if (!res.success) {
+      final revertedJob = (state.job ?? currentJob).copyWith(
+        isBookmarked: prevBookmarked,
+      );
       state = state.copyWith(
-        job: currentJob,
+        job: revertedJob,
         isBookmarkUpdating: false,
         actionError: res.error ?? 'Could not update bookmark',
       );
-      _syncDirectoryJob(currentJob);
+      _syncDirectoryJob(revertedJob);
       return false;
     }
 
@@ -448,7 +468,6 @@ class JobDetailController extends StateNotifier<JobDetailState> {
 
     final prevApplied = state.isApplied;
     final prevDate = state.appliedDate;
-    final prevJob = state.job;
     final now = DateTime.now();
 
     state = state.copyWith(
@@ -471,16 +490,35 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       return false;
     }
 
-    if (prevJob != null) {
+    final currentJob = state.job;
+    if (currentJob != null) {
+      final serverId =
+          res.data?['id']?.toString() ?? 'app-${now.millisecondsSinceEpoch}';
       final serverApp = <String, dynamic>{
-        'id': res.data?['id']?.toString() ?? 'app-${now.millisecondsSinceEpoch}',
+        'id': serverId,
         'status': res.data?['status']?.toString() ?? 'applied',
         'appliedAt':
             res.data?['appliedAt']?.toString() ?? now.toIso8601String(),
       };
-      final updatedJob = prevJob.copyWith(
-        applications: [serverApp, ...prevJob.applications],
-        applicationsCount: prevJob.applicationsCount + 1,
+      final cleanedApps = currentJob.applications.where((a) {
+        final id = a['id']?.toString();
+        final status = a['status']?.toString().toLowerCase().trim() ?? '';
+        if (serverId.isNotEmpty && id == serverId) return false;
+        if (status == 'wishlist') return false;
+        return true;
+      }).toList();
+      final replacedExisting =
+          cleanedApps.length < currentJob.applications.length;
+      final nextApps = [serverApp, ...cleanedApps];
+      final nextCount = replacedExisting
+          ? (currentJob.applicationsCount > nextApps.length
+              ? currentJob.applicationsCount
+              : nextApps.length)
+          : (currentJob.applicationsCount + 1);
+
+      final updatedJob = currentJob.copyWith(
+        applications: nextApps,
+        applicationsCount: nextCount,
       );
       _syncDirectoryJob(updatedJob);
       state = state.copyWith(job: updatedJob);
@@ -518,6 +556,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
         resumeUpdates: updates,
         matchedSkills: match.matched,
         missingSkills: match.missing,
+        generationRevision: state.generationRevision + 1,
         statusMessage: 'Tailored resume suggestions ready',
       );
       return true;
@@ -548,6 +587,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       state = state.copyWith(
         generatingTab: null,
         coverLetter: res.data!,
+        generationRevision: state.generationRevision + 1,
         statusMessage: 'Cover letter generated',
       );
       return true;
@@ -579,6 +619,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       state = state.copyWith(
         generatingTab: null,
         followupEmail: res.data!,
+        generationRevision: state.generationRevision + 1,
         statusMessage: 'Follow-up email generated',
       );
       return true;
@@ -610,6 +651,7 @@ class JobDetailController extends StateNotifier<JobDetailState> {
       state = state.copyWith(
         generatingTab: null,
         linkedinMessage: res.data!,
+        generationRevision: state.generationRevision + 1,
         statusMessage: 'LinkedIn message generated',
       );
       return true;

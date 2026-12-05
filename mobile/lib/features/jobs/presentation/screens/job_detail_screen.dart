@@ -143,74 +143,94 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen>
                 ),
                 child: Row(
                   children: [
-                    if (state.isApplied) ...[
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: successColor.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: successColor.withValues(alpha: 0.4),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_rounded,
-                                    size: 16,
-                                    color: successColor,
+                    Expanded(
+                      flex: 3,
+                      child: state.isApplied
+                          ? Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Applied',
-                                    style: GoogleFonts.jetBrainsMono(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: successColor,
+                                  decoration: BoxDecoration(
+                                    color: successColor.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: successColor.withValues(alpha: 0.4),
                                     ),
                                   ),
-                                ],
-                              ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle_rounded,
+                                        size: 16,
+                                        color: successColor,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          'Applied',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.jetBrainsMono(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: successColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
+                                    ),
+                                    minimumSize: const Size(0, 36),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  onPressed: () {
+                                    GoRouter.maybeOf(context)
+                                        ?.go(RouteNames.tracker);
+                                  },
+                                  child: const Text(
+                                    'Tracker ->',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : NordicButton(
+                              label: 'Mark as Applied',
+                              variant: NordicButtonVariant.navy,
+                              height: 42,
+                              isLoading: state.isMarkingApplied,
+                              onPressed: state.isMarkingApplied
+                                  ? null
+                                  : () => controller.markApplied(),
                             ),
-                            const SizedBox(width: 6),
-                            TextButton(
-                              onPressed: () {
-                                GoRouter.maybeOf(context)
-                                    ?.go(RouteNames.tracker);
-                              },
-                              child: const Text('Tracker ->'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ] else
-                      Expanded(
-                        child: NordicButton(
-                          label: 'Mark as Applied',
-                          variant: NordicButtonVariant.navy,
-                          height: 42,
-                          isLoading: state.isMarkingApplied,
-                          onPressed: state.isMarkingApplied
-                              ? null
-                              : () => controller.markApplied(),
-                        ),
-                      ),
+                    ),
                     if (job.sourceUrl != null &&
                         job.sourceUrl!.trim().isNotEmpty) ...[
-                      const SizedBox(width: 10),
-                      NordicButton(
-                        label: 'Job Link',
-                        variant: NordicButtonVariant.primary,
-                        height: 42,
-                        icon: const Icon(Icons.copy_rounded, size: 16),
-                        onPressed: () => _copySourceUrl(job.sourceUrl!),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        flex: 2,
+                        child: NordicButton(
+                          label: 'Job Link',
+                          variant: NordicButtonVariant.primary,
+                          height: 42,
+                          icon: const Icon(Icons.copy_rounded, size: 16),
+                          onPressed: () => _copySourceUrl(job.sourceUrl!),
+                        ),
                       ),
                     ],
                   ],
@@ -282,42 +302,57 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen>
             children: [
               Row(
                 children: [
-                  if (job.source != null && job.source!.trim().isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        job.source!.toUpperCase(),
-                        style: GoogleFonts.jetBrainsMono(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
                   Expanded(
-                    child: Text(
-                      (job.company ?? 'Enterprise Employer').toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.notoSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                        color: textSecondary,
-                      ),
+                    child: Row(
+                      children: [
+                        if (job.source != null &&
+                            job.source!.trim().isNotEmpty) ...[
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: accent.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                job.source!.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: accent,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            (job.company ?? 'Enterprise Employer')
+                                .toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.notoSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                              color: textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (job.matchScore != null)
+                  if (job.matchScore != null) ...[
+                    const SizedBox(width: 6),
                     ScoreBadge(score: job.matchScore!, compact: true),
+                  ],
                 ],
               ),
               const SizedBox(height: 6),
@@ -341,11 +376,15 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen>
                         color: textSecondary,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        job.location?.trim().isNotEmpty == true
-                            ? job.location!
-                            : 'Remote / Hybrid',
-                        style: NordicTypography.bodySmallMuted(context),
+                      Flexible(
+                        child: Text(
+                          job.location?.trim().isNotEmpty == true
+                              ? job.location!
+                              : 'Remote / Hybrid',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: NordicTypography.bodySmallMuted(context),
+                        ),
                       ),
                     ],
                   ),
@@ -359,10 +398,14 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen>
                           color: textSecondary,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          job.salary!,
-                          style: NordicTypography.codeSnippet.copyWith(
-                            color: textPrimary,
+                        Flexible(
+                          child: Text(
+                            job.salary!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: NordicTypography.codeSnippet.copyWith(
+                              color: textPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -370,6 +413,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen>
                   if (job.jobType != null && job.jobType!.trim().isNotEmpty)
                     Text(
                       job.jobType!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: NordicTypography.bodySmallMuted(context),
                     ),
                 ],

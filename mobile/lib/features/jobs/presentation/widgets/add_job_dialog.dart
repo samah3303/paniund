@@ -297,6 +297,7 @@ class _AddJobDialogState extends ConsumerState<AddJobDialog> {
                       DropdownButtonFormField<String>(
                         key: ValueKey('jobType-$_jobType'),
                         initialValue: _jobType,
+                        isExpanded: true,
                         dropdownColor: surface,
                         style: GoogleFonts.notoSans(
                           fontSize: 14,

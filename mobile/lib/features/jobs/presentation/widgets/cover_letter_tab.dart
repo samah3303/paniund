@@ -43,8 +43,9 @@ class _CoverLetterTabState extends State<CoverLetterTab> {
   void didUpdateWidget(covariant CoverLetterTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final finishedGeneration =
-        oldWidget.state.generatingTab == 'cover_letter' &&
-            widget.state.generatingTab == null;
+        oldWidget.state.generationRevision != widget.state.generationRevision ||
+            (oldWidget.state.generatingTab == 'cover_letter' &&
+                widget.state.generatingTab == null);
     if ((finishedGeneration || !_focusNode.hasFocus) &&
         _draftController.text != widget.state.coverLetter) {
       _draftController.text = widget.state.coverLetter;
@@ -101,7 +102,12 @@ class _CoverLetterTabState extends State<CoverLetterTab> {
           fullWidth: true,
           isLoading: isGenerating,
           icon: const Icon(Icons.description_outlined, size: 17),
-          onPressed: widget.state.isGenerating ? null : widget.onGenerate,
+          onPressed: widget.state.isGenerating
+              ? null
+              : () {
+                  FocusScope.of(context).unfocus();
+                  widget.onGenerate();
+                },
         ),
         const SizedBox(height: 16),
         if (isGenerating)
@@ -131,8 +137,12 @@ class _CoverLetterTabState extends State<CoverLetterTab> {
                   label: 'Write Cover Letter',
                   variant: NordicButtonVariant.primary,
                   fullWidth: true,
-                  onPressed:
-                      widget.state.isGenerating ? null : widget.onGenerate,
+                  onPressed: widget.state.isGenerating
+                      ? null
+                      : () {
+                          FocusScope.of(context).unfocus();
+                          widget.onGenerate();
+                        },
                 ),
               ],
             ),
@@ -143,20 +153,26 @@ class _CoverLetterTabState extends State<CoverLetterTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Editable Draft',
-                      style: NordicTypography.h3.copyWith(color: textPrimary),
-                    ),
-                    Text(
-                      '${_draftController.text.length} chars • ${_wordCount(_draftController.text)} words',
-                      style: NordicTypography.codeSnippet.copyWith(
-                        color: textSecondary,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Editable Draft',
+                        style: NordicTypography.h3.copyWith(color: textPrimary),
                       ),
-                    ),
-                  ],
+                      Text(
+                        '${_draftController.text.length} chars • ${_wordCount(_draftController.text)} words',
+                        style: NordicTypography.codeSnippet.copyWith(
+                          color: textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(

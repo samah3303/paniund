@@ -75,7 +75,18 @@ class _PersonalInfoEditorState extends State<PersonalInfoEditor> {
   @override
   void didUpdateWidget(covariant PersonalInfoEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.profile != widget.profile ||
+    final oldP = oldWidget.profile;
+    final newP = widget.profile;
+    if ((oldP == null) != (newP == null) ||
+        (oldP?.name ?? '') != (newP?.name ?? '') ||
+        (oldP?.email ?? '') != (newP?.email ?? '') ||
+        (oldP?.phone ?? '') != (newP?.phone ?? '') ||
+        (oldP?.location ?? '') != (newP?.location ?? '') ||
+        (oldP?.jobType ?? '') != (newP?.jobType ?? '') ||
+        (oldP?.linkedinUrl ?? '') != (newP?.linkedinUrl ?? '') ||
+        (oldP?.githubUrl ?? '') != (newP?.githubUrl ?? '') ||
+        (oldP?.portfolioUrl ?? '') != (newP?.portfolioUrl ?? '') ||
+        (oldP?.summary ?? '') != (newP?.summary ?? '') ||
         oldWidget.fallbackName != widget.fallbackName ||
         oldWidget.fallbackEmail != widget.fallbackEmail) {
       _syncFromProfile();
@@ -157,7 +168,13 @@ class _PersonalInfoEditorState extends State<PersonalInfoEditor> {
               children: [
                 Icon(Icons.badge_outlined, size: 18, color: accentColor),
                 const SizedBox(width: 8),
-                Text("Personal Information", style: NordicTypography.h3),
+                Expanded(
+                  child: Text(
+                    "Personal Information",
+                    style: NordicTypography.h3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -223,6 +240,7 @@ class _PersonalInfoEditorState extends State<PersonalInfoEditor> {
             DropdownButtonFormField<String>(
               key: ValueKey('job_type_$_jobType'),
               initialValue: _jobType,
+              isExpanded: true,
               decoration: InputDecoration(
                 filled: true,
                 fillColor: fillColor,
@@ -245,7 +263,11 @@ class _PersonalInfoEditorState extends State<PersonalInfoEditor> {
                   .map(
                     (type) => DropdownMenuItem<String>(
                       value: type,
-                      child: Text(type, style: NordicTypography.bodyMedium),
+                      child: Text(
+                        type,
+                        style: NordicTypography.bodyMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   )
                   .toList(),

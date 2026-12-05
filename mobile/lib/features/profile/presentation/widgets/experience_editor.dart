@@ -224,10 +224,13 @@ class _ExperienceEditorState extends State<ExperienceEditor> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "Position #${index + 1}",
-                          style: NordicTypography.pillLabel.copyWith(
-                            color: accentColor,
+                        Expanded(
+                          child: Text(
+                            "Position #${index + 1}",
+                            style: NordicTypography.pillLabel.copyWith(
+                              color: accentColor,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         TextButton(
