@@ -13,10 +13,12 @@ model User {
   email        String   @unique
   passwordHash String?  @map("password_hash")
   image        String?
-  role         String   @default("user")
-  apiToken     String?  @unique @map("api_token")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  role            String   @default("user")
+  isSuspended     Boolean  @default(false) @map("is_suspended")
+  dailyTokenLimit Int?     @map("daily_token_limit")
+  apiToken        String?  @unique @map("api_token")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   profile          Profile?
   jobs             Job[]
@@ -24,6 +26,7 @@ model User {
   generatedContent GeneratedContent[]
   activityLogs     ActivityLog[]
   documentChunks   DocumentChunk[]
+  aiUsageLogs      AiUsageLog[]
 
   @@map("users")
 }
@@ -183,4 +186,27 @@ model DocumentChunk {
   @@index([jobId])
   @@index([profileId])
   @@map("document_chunks")
+}
+
+model AiUsageLog {
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  feature          String
+  provider         String   @default("deepseek")
+  model            String
+  promptTokens     Int      @default(0) @map("prompt_tokens")
+  completionTokens Int      @default(0) @map("completion_tokens")
+  totalTokens      Int      @default(0) @map("total_tokens")
+  costUsd          Float    @default(0) @map("cost_usd")
+  latencyMs        Int      @default(0) @map("latency_ms")
+  status           String   @default("success")
+  errorMessage     String?  @map("error_message") @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([feature, createdAt])
+  @@index([createdAt])
+  @@map("ai_usage_logs")
 }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BarChart3, ExternalLink, RefreshCw, Settings } from "lucide-react";
+import { AiUsageChartSection } from "@/components/admin/AiUsageChartSection";
 
 export default function AdminAnalyticsPage() {
   const envShareUrl = process.env.NEXT_PUBLIC_UMAMI_SHARE_URL || "";
@@ -57,6 +58,7 @@ export default function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
+      <AiUsageChartSection />
       {/* Header Banner */}
       <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

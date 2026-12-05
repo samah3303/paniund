@@ -19,6 +19,9 @@ interface CandidateItem {
   jobsCount: number;
   applicationsCount: number;
   activityCount: number;
+  aiRequestsCount?: number;
+  aiTokensUsed?: number;
+  aiCostUsd?: number;
 }
 
 export default function AdminUsersPage() {
@@ -300,6 +303,7 @@ export default function AdminUsersPage() {
                     <th className="py-3 px-4">Target Title</th>
                     <th className="py-3 px-4">Location</th>
                     <th className="py-3 px-4">ATS Match</th>
+                    <th className="py-3 px-4">AI Usage</th>
                     <th className="py-3 px-4">Activity</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -308,7 +312,12 @@ export default function AdminUsersPage() {
                   {candidates.map((u) => (
                     <tr key={u.id} className="hover:bg-[#F9FAFB] transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-sm text-nordic-text">{u.name}</div>
+                        <Link
+                          href={`/admin/users/${u.id}`}
+                          className="font-bold text-sm text-nordic-text hover:text-nordic-primary hover:underline"
+                        >
+                          {u.name}
+                        </Link>
                         <div className="text-nordic-neutral font-mono text-[11px]">{u.email}</div>
                         {u.resumeFileName && (
                           <div className="text-[10px] text-nordic-neutral font-mono mt-0.5">
@@ -341,6 +350,14 @@ export default function AdminUsersPage() {
                         ) : (
                           <span className="text-[#999]">No scan</span>
                         )}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[11px]">
+                        <div className="text-nordic-text font-semibold">
+                          {(u.aiTokensUsed ?? 0).toLocaleString()} tok
+                        </div>
+                        <div className="text-nordic-neutral">
+                          {u.aiRequestsCount ?? 0} req • ${(u.aiCostUsd ?? 0).toFixed(4)}
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-nordic-neutral">
                         {u.jobsCount} jobs • {u.applicationsCount} apps

@@ -12,6 +12,7 @@ const aiSearchBodySchema = z
   .object({
     prompt: z.string().max(200).optional(),
     location: z.string().max(120).optional(),
+    remote: z.boolean().optional(),
   })
   .optional()
   .default({});
@@ -97,12 +98,19 @@ export async function POST(request: Request) {
       }
     }
 
-    const preferredLoc =
-      customLocation ||
-      (prefs.locations && prefs.locations.length > 0 ? prefs.locations[0] : null) ||
-      profile?.location ||
-      experience[0]?.location ||
-      "Remote";
+    const preferredLoc = parsedBody.remote
+      ? "Remote"
+      : customLocation ||
+        (prefs.locations && prefs.locations.length > 0 ? prefs.locations[0] : null) ||
+        profile?.location ||
+        experience[0]?.location ||
+        "Remote";
+
+    if (parsedBody.remote) {
+      const modes = new Set(prefs.workModes ?? []);
+      modes.add("Remote");
+      prefs.workModes = Array.from(modes);
+    }
 
     const candidateRole =
       customPrompt ||

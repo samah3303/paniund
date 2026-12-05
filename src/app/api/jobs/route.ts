@@ -7,6 +7,7 @@ import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
 
 const jobsQuerySchema = z.object({
   bookmarked: z.enum(["true", "false"]).optional(),
+  sort: z.enum(["newest", "oldest"]).default("newest"),
 });
 
 export async function GET(request: Request) {
@@ -16,8 +17,9 @@ export async function GET(request: Request) {
       return apiError("Unauthorized", 401);
     }
     const { searchParams } = new URL(request.url);
-    const { bookmarked } = jobsQuerySchema.parse({
+    const { bookmarked, sort } = jobsQuerySchema.parse({
       bookmarked: searchParams.get("bookmarked") ?? undefined,
+      sort: searchParams.get("sort") ?? undefined,
     });
 
     const where: { userId: string; isBookmarked?: boolean } = { userId };
@@ -27,7 +29,7 @@ export async function GET(request: Request) {
 
     let jobs = await prisma.job.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: sort === "oldest" ? "asc" : "desc" },
       include: {
         _count: { select: { applications: true } },
         applications: {

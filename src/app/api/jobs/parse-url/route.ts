@@ -90,6 +90,8 @@ Return JSON only:
       temperature: 0.3,
       maxTokens: 700,
       cacheKey,
+      userId,
+      feature: "jobs/parse-url",
     });
 
     const parsed = parseJsonSafely<Partial<ParsedUrlJob>>(response, {

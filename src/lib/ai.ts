@@ -2,9 +2,12 @@ import { createHash } from "node:crypto";
 import OpenAI from "openai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
-import { Langfuse } from "langfuse";
+import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
+import { LangfuseSpanProcessor } from "@langfuse/otel";
+import { startObservation } from "@langfuse/tracing";
 import { logger } from "@/lib/logger";
 import { withRetry } from "@/lib/retry";
+import { checkUserAiQuota, logAiUsage } from "@/lib/ai-usage";
 
 interface AIProviderConfig {
   providerName: "groq" | "gemini" | "openrouter" | "deepseek";
@@ -26,42 +29,46 @@ const _responseCache = new Map<string, CacheEntry>();
 let _client: OpenAI | null = null;
 let _aiSdkProvider: ReturnType<typeof createOpenAI> | null = null;
 let _resolvedConfig: AIProviderConfig | null = null;
-let _langfuse: Langfuse | null | undefined = undefined;
+let _spanProcessor: LangfuseSpanProcessor | null | undefined = undefined;
 
 /**
- * Returns a singleton Langfuse client if configured, or null (no-op) when env keys are missing.
+ * Initializes the OpenTelemetry LangfuseSpanProcessor once if env keys are configured.
  */
-function getLangfuse(): Langfuse | null {
-  if (_langfuse !== undefined) {
-    return _langfuse;
+function ensureLangfuseOtel(): boolean {
+  if (_spanProcessor !== undefined) {
+    return _spanProcessor !== null;
   }
 
   const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
   const secretKey = process.env.LANGFUSE_SECRET_KEY;
 
   if (!publicKey || !secretKey) {
-    _langfuse = null;
-    return null;
+    _spanProcessor = null;
+    return false;
   }
 
-  _langfuse = new Langfuse({
+  _spanProcessor = new LangfuseSpanProcessor({
     publicKey,
     secretKey,
     baseUrl: process.env.LANGFUSE_BASE_URL || "https://cloud.langfuse.com",
-    flushAt: 1,
+    exportMode: "immediate",
   });
 
-  return _langfuse;
+  const provider = new NodeTracerProvider({
+    spanProcessors: [_spanProcessor],
+  });
+  provider.register();
+
+  return true;
 }
 
 /**
- * Flushes pending Langfuse events if configured. Safe to call in any environment.
+ * Flushes pending Langfuse OpenTelemetry spans if configured. Safe to call in any environment.
  */
 export async function flushLangfuse(): Promise<void> {
-  const lf = getLangfuse();
-  if (!lf) return;
+  if (!_spanProcessor) return;
   try {
-    await lf.flushAsync();
+    await _spanProcessor.forceFlush();
   } catch (err) {
     logger.warn("Langfuse flush failed", {
       errorMessage: err instanceof Error ? err.message : String(err),
@@ -253,6 +260,8 @@ export interface AIChatOptions {
   cacheKey?: string;
   cacheTtlMs?: number;
   skipCache?: boolean;
+  userId?: string;
+  feature?: string;
 }
 
 /**
@@ -270,6 +279,15 @@ export async function aiChat(
   const timeoutMs = options?.timeoutMs ?? DEFAULT_AI_TIMEOUT_MS;
   const cacheTtlMs = options?.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
 
+  if (options?.userId) {
+    const quota = await checkUserAiQuota(options.userId);
+    if (!quota.allowed) {
+      const err = new Error(quota.reason || "AI quota exceeded") as Error & { status?: number };
+      err.status = quota.statusCode ?? 429;
+      throw err;
+    }
+  }
+
   const cacheKey =
     options?.cacheKey ??
     computePromptHash(
@@ -281,7 +299,7 @@ export async function aiChat(
       userMessage,
     );
 
-  const lf = getLangfuse();
+  const lfEnabled = ensureLangfuseOtel();
 
   if (!options?.skipCache) {
     const cached = getCachedResponse(cacheKey);
@@ -290,27 +308,23 @@ export async function aiChat(
         provider: config.providerName,
         model: config.model,
       });
-      if (lf) {
-        const trace = lf.trace({
-          name: "aiChat",
-          metadata: {
-            provider: config.providerName,
+      if (lfEnabled) {
+        const obs = startObservation(
+          "ai-chat-cache-hit",
+          {
             model: config.model,
-            cacheHit: true,
+            input: { systemPrompt, userMessage },
+            output: cached,
+            metadata: {
+              provider: config.providerName,
+              cacheHit: true,
+              latencyMs: 0,
+            },
           },
-        });
-        trace.generation({
-          name: "ai-chat-cache-hit",
-          model: config.model,
-          input: { systemPrompt, userMessage },
-          output: cached,
-          metadata: {
-            provider: config.providerName,
-            cacheHit: true,
-            latencyMs: 0,
-          },
-        });
-        void lf.flushAsync().catch(() => {});
+          { asType: "generation" },
+        );
+        obs.end();
+        void flushLangfuse();
       }
       return cached;
     }
@@ -318,24 +332,21 @@ export async function aiChat(
 
   const client = getAI();
   const startedAt = Date.now();
-  const trace = lf?.trace({
-    name: "aiChat",
-    metadata: {
-      provider: config.providerName,
-      model: config.model,
-      cacheHit: false,
-    },
-  });
-  const generation = trace?.generation({
-    name: "ai-chat",
-    model: config.model,
-    input: { systemPrompt, userMessage },
-    modelParameters: { temperature, maxTokens },
-    metadata: {
-      provider: config.providerName,
-      cacheHit: false,
-    },
-  });
+  const generation = lfEnabled
+    ? startObservation(
+        "ai-chat",
+        {
+          model: config.model,
+          input: { systemPrompt, userMessage },
+          modelParameters: { temperature, maxTokens },
+          metadata: {
+            provider: config.providerName,
+            cacheHit: false,
+          },
+        },
+        { asType: "generation" },
+      )
+    : null;
 
   let content = "";
   let usage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | undefined;
@@ -380,40 +391,69 @@ export async function aiChat(
     usage = result.usage;
   } catch (err) {
     const latencyMs = Date.now() - startedAt;
-    generation?.end({
-      level: "ERROR",
-      statusMessage: err instanceof Error ? err.message : String(err),
-      metadata: {
+    generation
+      ?.update({
+        level: "ERROR",
+        statusMessage: err instanceof Error ? err.message : String(err),
+        metadata: {
+          provider: config.providerName,
+          cacheHit: false,
+          latencyMs,
+        },
+      })
+      .end();
+    if (lfEnabled) {
+      void flushLangfuse();
+    }
+    if (options?.userId) {
+      void logAiUsage({
+        userId: options.userId,
+        feature: options.feature ?? "ai-chat",
         provider: config.providerName,
-        cacheHit: false,
+        model: config.model,
         latencyMs,
-      },
-    });
-    if (lf) {
-      void lf.flushAsync().catch(() => {});
+        status: "error",
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
     }
     throw err;
   }
 
   const latencyMs = Date.now() - startedAt;
 
-  generation?.end({
-    output: content,
-    usage: usage
-      ? {
-          input: usage.prompt_tokens,
-          output: usage.completion_tokens,
-          total: usage.total_tokens,
-        }
-      : undefined,
-    metadata: {
+  if (options?.userId) {
+    void logAiUsage({
+      userId: options.userId,
+      feature: options.feature ?? "ai-chat",
       provider: config.providerName,
-      cacheHit: false,
+      model: config.model,
+      promptTokens: usage?.prompt_tokens ?? 0,
+      completionTokens: usage?.completion_tokens ?? 0,
+      totalTokens: usage?.total_tokens ?? 0,
       latencyMs,
-    },
-  });
-  if (lf) {
-    void lf.flushAsync().catch(() => {});
+      status: "success",
+    });
+  }
+
+  generation
+    ?.update({
+      output: content,
+      usageDetails: usage
+        ? {
+            input: usage.prompt_tokens ?? 0,
+            output: usage.completion_tokens ?? 0,
+            total: usage.total_tokens ?? 0,
+          }
+        : undefined,
+      metadata: {
+        provider: config.providerName,
+        cacheHit: false,
+        latencyMs,
+      },
+    })
+    .end();
+  if (lfEnabled) {
+    void flushLangfuse();
   }
 
   logger.info("AI chat completed", {
@@ -458,25 +498,22 @@ export function aiStream(
   }, timeoutMs);
 
   const startedAt = Date.now();
-  const lf = getLangfuse();
-  const trace = lf?.trace({
-    name: "aiStream",
-    metadata: {
-      provider: config.providerName,
-      model: config.model,
-      cacheHit: false,
-    },
-  });
-  const generation = trace?.generation({
-    name: "ai-stream",
-    model: config.model,
-    input: { systemPrompt, userMessage },
-    modelParameters: { temperature, maxTokens },
-    metadata: {
-      provider: config.providerName,
-      cacheHit: false,
-    },
-  });
+  const lfEnabled = ensureLangfuseOtel();
+  const generation = lfEnabled
+    ? startObservation(
+        "ai-stream",
+        {
+          model: config.model,
+          input: { systemPrompt, userMessage },
+          modelParameters: { temperature, maxTokens },
+          metadata: {
+            provider: config.providerName,
+            cacheHit: false,
+          },
+        },
+        { asType: "generation" },
+      )
+    : null;
 
   return streamText({
     model: provider(config.model),
@@ -489,17 +526,19 @@ export function aiStream(
     onError: ({ error }) => {
       clearTimeout(timer);
       const latencyMs = Date.now() - startedAt;
-      generation?.end({
-        level: "ERROR",
-        statusMessage: error instanceof Error ? error.message : String(error),
-        metadata: {
-          provider: config.providerName,
-          cacheHit: false,
-          latencyMs,
-        },
-      });
-      if (lf) {
-        void lf.flushAsync().catch(() => {});
+      generation
+        ?.update({
+          level: "ERROR",
+          statusMessage: error instanceof Error ? error.message : String(error),
+          metadata: {
+            provider: config.providerName,
+            cacheHit: false,
+            latencyMs,
+          },
+        })
+        .end();
+      if (lfEnabled) {
+        void flushLangfuse();
       }
       logger.error("AI stream error", error, {
         provider: config.providerName,
@@ -509,23 +548,25 @@ export function aiStream(
     onFinish: async ({ text, usage }) => {
       clearTimeout(timer);
       const latencyMs = Date.now() - startedAt;
-      generation?.end({
-        output: text,
-        usage: usage
-          ? {
-              input: usage.promptTokens,
-              output: usage.completionTokens,
-              total: usage.totalTokens,
-            }
-          : undefined,
-        metadata: {
-          provider: config.providerName,
-          cacheHit: false,
-          latencyMs,
-        },
-      });
-      if (lf) {
-        void lf.flushAsync().catch(() => {});
+      generation
+        ?.update({
+          output: text,
+          usageDetails: usage
+            ? {
+                input: usage.promptTokens ?? 0,
+                output: usage.completionTokens ?? 0,
+                total: usage.totalTokens ?? 0,
+              }
+            : undefined,
+          metadata: {
+            provider: config.providerName,
+            cacheHit: false,
+            latencyMs,
+          },
+        })
+        .end();
+      if (lfEnabled) {
+        void flushLangfuse();
       }
       logger.info("AI stream completed", {
         provider: config.providerName,

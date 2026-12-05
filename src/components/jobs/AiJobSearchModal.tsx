@@ -47,6 +47,7 @@ export function AiJobSearchModal({
   const router = useRouter();
   const [promptDraft, setAiPrompt] = useState<string | null>(null);
   const [locationDraft, setAiLocation] = useState<string | null>(null);
+  const [remoteOnly, setRemoteOnly] = useState(false);
   const aiPrompt = promptDraft ?? (profileSummary?.role || "");
   const aiLocation =
     locationDraft ??
@@ -81,7 +82,8 @@ export function AiJobSearchModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: aiPrompt,
-          location: aiLocation,
+          location: remoteOnly ? "Remote" : aiLocation,
+          remote: remoteOnly,
         }),
       });
 
@@ -347,46 +349,59 @@ export function AiJobSearchModal({
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="block text-xs font-bold text-nordic-text uppercase tracking-wide whitespace-nowrap">
                 Target Location
               </label>
-              {profileSummary?.location && (
-                <span className="text-[10px] text-nordic-success font-semibold">
-                  ✓ Resume/Preference detected
+              {(profileSummary?.preferences?.locations?.[0] || profileSummary?.location) && (
+                <span className="text-[10px] text-nordic-success font-semibold whitespace-nowrap">
+                  ✓ Detected
                 </span>
               )}
             </div>
             <input
               type="text"
-              value={aiLocation}
+              value={remoteOnly ? "Remote" : aiLocation}
+              disabled={remoteOnly}
               onChange={(e) => setAiLocation(e.target.value)}
-              placeholder="e.g. London, UK / New York, NY / Remote"
-              className="w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary"
+              placeholder="e.g. Dubai, UAE / London, UK / Remote"
+              className="w-full h-[var(--input-height)] px-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-sm text-nordic-text focus:outline-none focus:border-nordic-primary disabled:opacity-60"
             />
           </div>
         </div>
 
-        {/* Action Button */}
+        {/* Action Button & Remote Toggle */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={handleRunAiSearch}
-            disabled={aiSearching}
-            className="nordic-btn-primary h-[var(--btn-height)] px-6 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 tap-active rounded-[4px]"
-          >
-            {aiSearching ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Searching Naukri Gulf, Indeed & LinkedIn...</span>
-              </>
-            ) : (
-              <>
-                <Search className="w-4 h-4" aria-hidden="true" />
-                <span>Search Live Jobs</span>
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleRunAiSearch}
+              disabled={aiSearching}
+              className="nordic-btn-primary h-[var(--btn-height)] px-6 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 tap-active rounded-[4px]"
+            >
+              {aiSearching ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Searching Naukri Gulf, Indeed & LinkedIn...</span>
+                </>
+              ) : (
+                <>
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span>Search Live Jobs</span>
+                </>
+              )}
+            </button>
+
+            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-nordic-text cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={remoteOnly}
+                onChange={(e) => setRemoteOnly(e.target.checked)}
+                className="accent-nordic-primary w-3.5 h-3.5 rounded"
+              />
+              <span>Remote Only</span>
+            </label>
+          </div>
 
           {aiJobs.length > 0 && (
             <button
