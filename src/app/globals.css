@@ -767,3 +767,36 @@ header, nav, button, [role="tab"], [role="button"], .native-chrome {
     overscroll-behavior-y: contain;
   }
 }
+
+html.splash-pending body > *:not(#mobile-splash-screen) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Global UI Consistency Utilities */
+.ui-btn {
+  height: var(--btn-height);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ui-input {
+  height: var(--input-height);
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+
+.ui-card {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+}
+
+.ui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack);
+}

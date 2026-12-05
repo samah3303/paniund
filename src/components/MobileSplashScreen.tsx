@@ -13,42 +13,47 @@ export default function MobileSplashScreen() {
     let fadeTimer: ReturnType<typeof setTimeout> | undefined;
     let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
-    Promise.resolve().then(() => {
-      if (!active || typeof window === "undefined") return;
+    const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      Boolean(
+        (window.navigator as Navigator & { standalone?: boolean }).standalone
+      );
 
-      const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
-      const isStandalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        Boolean(
-          (window.navigator as Navigator & { standalone?: boolean }).standalone
-        );
+    if (!isMobileViewport && !isStandalone) {
+      document.documentElement.classList.remove("splash-pending");
+      return;
+    }
 
-      if (!isMobileViewport && !isStandalone) return;
-
-      try {
-        if (sessionStorage.getItem(SPLASH_SESSION_KEY) === "1") return;
-        sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
-      } catch {
-        // Ignore storage errors in restricted contexts
+    try {
+      if (sessionStorage.getItem(SPLASH_SESSION_KEY) === "1") {
+        document.documentElement.classList.remove("splash-pending");
+        return;
       }
+      sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
 
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-      setVisible(true);
+    setVisible(true);
 
-      const holdMs = prefersReducedMotion ? 200 : 650;
-      const fadeMs = prefersReducedMotion ? 100 : 300;
+    const holdMs = prefersReducedMotion ? 200 : 650;
+    const fadeMs = prefersReducedMotion ? 100 : 300;
 
-      fadeTimer = setTimeout(() => {
-        if (active) setFading(true);
-      }, holdMs);
+    fadeTimer = setTimeout(() => {
+      if (active) {
+        document.documentElement.classList.remove("splash-pending");
+        setFading(true);
+      }
+    }, holdMs);
 
-      hideTimer = setTimeout(() => {
-        if (active) setVisible(false);
-      }, holdMs + fadeMs);
-    });
+    hideTimer = setTimeout(() => {
+      if (active) setVisible(false);
+    }, holdMs + fadeMs);
 
     return () => {
       active = false;
@@ -61,6 +66,7 @@ export default function MobileSplashScreen() {
 
   return (
     <div
+      id="mobile-splash-screen"
       role="status"
       aria-label="Loading paniund"
       className={`fixed inset-0 z-[100] md:hidden flex flex-col items-center justify-center bg-white dark:bg-[#090D16] transition-opacity duration-300 ease-out select-none ${

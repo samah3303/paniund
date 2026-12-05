@@ -109,34 +109,34 @@ export default async function Home() {
           <div className="text-center max-w-4xl mx-auto mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] text-xs font-medium text-cyan-700 dark:text-cyan-300 mb-4 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.06)]">
               <Sparkles className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" aria-hidden="true" />
-              <span>Smart Job Search &amp; ATS Intelligence Workspace</span>
+              <span>AI-Powered ATS Intelligence &amp; Job Radar</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight mb-4">
-              Stop rewriting resumes for every job.{" "}
+              Your AI Career Copilot —{" "}
               <span className="text-cyan-600 dark:text-cyan-400">
-                Land interviews faster.
+                From Resume to Interview.
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              paniund parses your resume into structured profile data, scores ATS compatibility, matches you against target job descriptions, and generates tailored application materials in one PostgreSQL-backed workspace.
+              paniund uses DeepSeek AI to parse your resume, score ATS compatibility, discover live jobs matching your exact skills &amp; location, send Daily Telegram Job Radar alerts, and tailor cover letters in one click.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="#dropzone"
-                className="saas-btn-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5"
+                className="saas-btn-primary h-[var(--btn-height)] px-5 text-xs font-semibold inline-flex items-center gap-2"
               >
-                <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Try Resume Parser</span>
+                <UploadCloud className="w-4 h-4" aria-hidden="true" />
+                <span>Analyze My Resume Free</span>
               </a>
               <a
-                href="#how"
-                className="h-9 px-4 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-cyan-500/50 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+                href="#ai-suite"
+                className="h-[var(--btn-height)] px-5 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-cyan-500/50 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 transition-colors"
               >
-                <span>How It Works &amp; Architecture</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Explore AI Suite</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -147,6 +147,76 @@ export default async function Home() {
 
       {/* ===================== SECTION 1: PRODUCT PREVIEW ===================== */}
       <ProductPreviewSection />
+
+      {/* ===================== SECTION 1.5: AI SUITE SHOWCASE ===================== */}
+      <section id="ai-suite" className="py-16 sm:py-20 bg-slate-50 dark:bg-[#090D16]">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="max-w-3xl mx-auto text-center mb-12">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block mb-2">
+              AI-Powered Suite
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+              Everything you need to beat the ATS
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+              Built around real AI workflows—from instant resume parsing and live job discovery to automated Telegram alerts.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                icon: Gauge,
+                title: "Semantic ATS Match & Gap Analysis",
+                desc: "Instant 0–100% ATS score with matched skills, missing keywords, and AI-generated fit reasoning.",
+              },
+              {
+                icon: Sparkles,
+                title: "AI Job Finder",
+                desc: "Search live postings across Naukri Gulf, Indeed, LinkedIn, Greenhouse & Lever with target location and Remote filtering.",
+              },
+              {
+                icon: Zap,
+                title: "Daily Telegram Job Radar",
+                desc: "Automated morning alerts delivered to Telegram for active, unexpired vacancies matching your profile.",
+              },
+              {
+                icon: FileText,
+                title: "1-Click AI Tailoring",
+                desc: "Generate tailored resume bullet updates, cover letters, LinkedIn outreach, and follow-up emails.",
+              },
+              {
+                icon: Target,
+                title: "Chrome Extension & URL Parser",
+                desc: "Clip any job posting URL from any board and extract structured requirements with AI.",
+              },
+              {
+                icon: Kanban,
+                title: "Application Pipeline Tracker",
+                desc: "Track every application from Wishlist → Applied → Interview → Offer in one unified workspace.",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5"
+                >
+                  <div className="w-9 h-9 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-50">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* ===================== SECTION 2: WHY PANIUND ===================== */}
       <section

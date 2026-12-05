@@ -392,7 +392,7 @@ export function AiJobSearchModal({
               )}
             </button>
 
-            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-nordic-text cursor-pointer select-none">
+            <label className="h-[var(--btn-height)] inline-flex items-center gap-2 px-4 rounded-[4px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-nordic-text cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={remoteOnly}

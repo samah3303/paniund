@@ -229,17 +229,17 @@ export default function AdminUserProfilePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
           <button
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            className="h-[var(--btn-height)] inline-flex items-center gap-2 px-4 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
           >
             <Download className="w-4 h-4" /> Export AI CSV
           </button>
           <button
             onClick={handleToggleSuspend}
             disabled={saving}
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border ${
+            className={`h-[var(--btn-height)] inline-flex items-center gap-2 px-4 rounded-lg text-xs font-medium border ${
               user.isSuspended
                 ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
                 : "bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20"
@@ -311,12 +311,12 @@ export default function AdminUserProfilePage() {
               placeholder="e.g. 50000"
               value={limitInput}
               onChange={(e) => setLimitInput(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-white"
+              className="flex-1 h-[var(--input-height)] px-3.5 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-white"
             />
             <button
               type="submit"
               disabled={saving}
-              className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium text-white"
+              className="h-[var(--btn-height)] px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium text-white"
             >
               Save
             </button>

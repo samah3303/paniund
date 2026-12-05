@@ -100,6 +100,11 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var m=window.matchMedia("(max-width: 767px)").matches||window.matchMedia("(display-mode: standalone)").matches||Boolean(window.navigator.standalone);if(m&&sessionStorage.getItem("paniund_splash_seen")!=="1"){document.documentElement.classList.add("splash-pending");}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body className="min-h-[100dvh] bg-canvas-secondary text-ink antialiased transition-colors duration-200">
         {umamiWebsiteId && (
