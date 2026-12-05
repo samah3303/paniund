@@ -84,28 +84,44 @@ def _call_llm_json(
     model = settings.llm_model if settings.deepseek_api_key else "gpt-4o-mini"
 
     lf = _get_langfuse()
-    trace = (
-        lf.trace(
-            name=step_name,
-            user_id=user_id,
-            session_id=thread_id,
-            tags=["agent-service", "langgraph"],
-        )
-        if lf
-        else None
-    )
-    generation = (
-        trace.generation(
-            name=step_name,
-            model=model,
-            input={"system": system_prompt, "user": user_prompt[:2000]},
-            model_parameters={"temperature": 0.3},
-        )
-        if trace
-        else None
-    )
 
     try:
+        if lf:
+            with lf.start_as_current_observation(
+                as_type="generation",
+                name=step_name,
+                model=model,
+                input={"system": system_prompt, "user": user_prompt[:2000]},
+                model_parameters={"temperature": 0.3},
+                metadata={"user_id": user_id, "thread_id": thread_id},
+            ) as generation:
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    response_format={"type": "json_object"},
+                    temperature=0.3,
+                )
+                content = response.choices[0].message.content or "{}"
+                parsed = json.loads(content)
+                usage = getattr(response, "usage", None)
+                generation.update(
+                    output=parsed,
+                    usage_details=(
+                        {
+                            "input": getattr(usage, "prompt_tokens", 0) or 0,
+                            "output": getattr(usage, "completion_tokens", 0) or 0,
+                            "total": getattr(usage, "total_tokens", 0) or 0,
+                        }
+                        if usage
+                        else None
+                    ),
+                )
+            lf.flush()
+            return parsed
+
         response = client.chat.completions.create(
             model=model,
             messages=[
@@ -116,27 +132,8 @@ def _call_llm_json(
             temperature=0.3,
         )
         content = response.choices[0].message.content or "{}"
-        parsed = json.loads(content)
-        if generation:
-            usage = getattr(response, "usage", None)
-            generation.end(
-                output=parsed,
-                usage=(
-                    {
-                        "input": getattr(usage, "prompt_tokens", None),
-                        "output": getattr(usage, "completion_tokens", None),
-                        "total": getattr(usage, "total_tokens", None),
-                    }
-                    if usage
-                    else None
-                ),
-            )
-        if lf:
-            lf.flush()
-        return parsed
+        return json.loads(content)
     except Exception as exc:
-        if generation:
-            generation.end(level="ERROR", status_message=str(exc))
         if lf:
             lf.flush()
         logger.warning("LLM call failed, falling back to heuristic: %s", exc)
