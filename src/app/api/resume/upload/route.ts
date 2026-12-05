@@ -7,6 +7,7 @@ import {
 } from "@/lib/resume-parser";
 import { autoPopulateJobsForUser } from "@/lib/job-matcher";
 import { analyzeAtsScore } from "@/lib/ai-tools";
+import { indexDocumentChunks } from "@/lib/embeddings";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
 import { logger } from "@/lib/logger";
 import { checkRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
@@ -298,6 +299,20 @@ export async function POST(request: Request) {
     if (extracted.name) {
       await updateUserNameIfPresent(userId, extracted.name);
     }
+
+    // Index resume chunks asynchronously for Hybrid RAG
+    void indexDocumentChunks({
+      userId,
+      profileId: profile.id,
+      sourceType: "resume",
+      text: resumeText,
+      metadata: { fileName: safeFileName },
+    }).catch((err) =>
+      routeLogger.warn("Async resume chunk indexing failed", {
+        userId,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    );
 
     try {
       await autoPopulateJobsForUser(userId, { maxJobs: 5 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { UserProfile, ExperienceEntry, EducationEntry, GenerationTone } from "@/types";
+import { runResumeAnalysisWithFallback } from "@/lib/analyze-stream";
 
 export function useProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -293,11 +294,11 @@ export function useProfile() {
     setMessage(null);
 
     try {
-      const res = await fetch("/api/resume/analyze", { method: "POST" });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Analysis failed");
-      }
+      await runResumeAnalysisWithFallback((progress) => {
+        if (progress.event === "node_started" && progress.message) {
+          setMessage({ text: progress.message, type: "success" });
+        }
+      });
 
       await loadProfile();
       setMessage({

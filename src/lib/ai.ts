@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import OpenAI from "openai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
+import { Langfuse } from "langfuse";
 import { logger } from "@/lib/logger";
 import { withRetry } from "@/lib/retry";
 
@@ -25,6 +26,48 @@ const _responseCache = new Map<string, CacheEntry>();
 let _client: OpenAI | null = null;
 let _aiSdkProvider: ReturnType<typeof createOpenAI> | null = null;
 let _resolvedConfig: AIProviderConfig | null = null;
+let _langfuse: Langfuse | null | undefined = undefined;
+
+/**
+ * Returns a singleton Langfuse client if configured, or null (no-op) when env keys are missing.
+ */
+function getLangfuse(): Langfuse | null {
+  if (_langfuse !== undefined) {
+    return _langfuse;
+  }
+
+  const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
+  const secretKey = process.env.LANGFUSE_SECRET_KEY;
+
+  if (!publicKey || !secretKey) {
+    _langfuse = null;
+    return null;
+  }
+
+  _langfuse = new Langfuse({
+    publicKey,
+    secretKey,
+    baseUrl: process.env.LANGFUSE_BASE_URL || "https://cloud.langfuse.com",
+    flushAt: 1,
+  });
+
+  return _langfuse;
+}
+
+/**
+ * Flushes pending Langfuse events if configured. Safe to call in any environment.
+ */
+export async function flushLangfuse(): Promise<void> {
+  const lf = getLangfuse();
+  if (!lf) return;
+  try {
+    await lf.flushAsync();
+  } catch (err) {
+    logger.warn("Langfuse flush failed", {
+      errorMessage: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
 
 /**
  * Resolves the active AI provider configuration from environment variables.
@@ -238,6 +281,8 @@ export async function aiChat(
       userMessage,
     );
 
+  const lf = getLangfuse();
+
   if (!options?.skipCache) {
     const cached = getCachedResponse(cacheKey);
     if (cached !== null) {
@@ -245,50 +290,136 @@ export async function aiChat(
         provider: config.providerName,
         model: config.model,
       });
+      if (lf) {
+        const trace = lf.trace({
+          name: "aiChat",
+          metadata: {
+            provider: config.providerName,
+            model: config.model,
+            cacheHit: true,
+          },
+        });
+        trace.generation({
+          name: "ai-chat-cache-hit",
+          model: config.model,
+          input: { systemPrompt, userMessage },
+          output: cached,
+          metadata: {
+            provider: config.providerName,
+            cacheHit: true,
+            latencyMs: 0,
+          },
+        });
+        void lf.flushAsync().catch(() => {});
+      }
       return cached;
     }
   }
 
   const client = getAI();
   const startedAt = Date.now();
+  const trace = lf?.trace({
+    name: "aiChat",
+    metadata: {
+      provider: config.providerName,
+      model: config.model,
+      cacheHit: false,
+    },
+  });
+  const generation = trace?.generation({
+    name: "ai-chat",
+    model: config.model,
+    input: { systemPrompt, userMessage },
+    modelParameters: { temperature, maxTokens },
+    metadata: {
+      provider: config.providerName,
+      cacheHit: false,
+    },
+  });
 
-  const content = await withRetry(
-    async (signal) => {
-      const resp = await client.chat.completions.create(
-        {
-          model: config.model,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userMessage },
-          ],
-          temperature,
-          max_tokens: maxTokens,
-        },
-        { signal },
-      );
-      return resp.choices[0]?.message?.content || "";
-    },
-    {
-      maxAttempts: 3,
-      baseDelayMs: 600,
-      maxDelayMs: 5000,
-      timeoutMs,
-      onRetry: (error, attempt, delayMs) => {
-        logger.warn("AI chat request retrying", {
-          provider: config.providerName,
-          model: config.model,
-          attempt,
-          delayMs,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
+  let content = "";
+  let usage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | undefined;
+
+  try {
+    const result = await withRetry(
+      async (signal) => {
+        const resp = await client.chat.completions.create(
+          {
+            model: config.model,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userMessage },
+            ],
+            temperature,
+            max_tokens: maxTokens,
+          },
+          { signal },
+        );
+        return {
+          text: resp.choices[0]?.message?.content || "",
+          usage: resp.usage,
+        };
       },
+      {
+        maxAttempts: 3,
+        baseDelayMs: 600,
+        maxDelayMs: 5000,
+        timeoutMs,
+        onRetry: (error, attempt, delayMs) => {
+          logger.warn("AI chat request retrying", {
+            provider: config.providerName,
+            model: config.model,
+            attempt,
+            delayMs,
+            errorMessage: error instanceof Error ? error.message : String(error),
+          });
+        },
+      },
+    );
+    content = result.text;
+    usage = result.usage;
+  } catch (err) {
+    const latencyMs = Date.now() - startedAt;
+    generation?.end({
+      level: "ERROR",
+      statusMessage: err instanceof Error ? err.message : String(err),
+      metadata: {
+        provider: config.providerName,
+        cacheHit: false,
+        latencyMs,
+      },
+    });
+    if (lf) {
+      void lf.flushAsync().catch(() => {});
+    }
+    throw err;
+  }
+
+  const latencyMs = Date.now() - startedAt;
+
+  generation?.end({
+    output: content,
+    usage: usage
+      ? {
+          input: usage.prompt_tokens,
+          output: usage.completion_tokens,
+          total: usage.total_tokens,
+        }
+      : undefined,
+    metadata: {
+      provider: config.providerName,
+      cacheHit: false,
+      latencyMs,
     },
-  );
+  });
+  if (lf) {
+    void lf.flushAsync().catch(() => {});
+  }
 
   logger.info("AI chat completed", {
     provider: config.providerName,
     model: config.model,
-    durationMs: Date.now() - startedAt,
+    durationMs: latencyMs,
     responseLength: content.length,
   });
 
@@ -327,6 +458,25 @@ export function aiStream(
   }, timeoutMs);
 
   const startedAt = Date.now();
+  const lf = getLangfuse();
+  const trace = lf?.trace({
+    name: "aiStream",
+    metadata: {
+      provider: config.providerName,
+      model: config.model,
+      cacheHit: false,
+    },
+  });
+  const generation = trace?.generation({
+    name: "ai-stream",
+    model: config.model,
+    input: { systemPrompt, userMessage },
+    modelParameters: { temperature, maxTokens },
+    metadata: {
+      provider: config.providerName,
+      cacheHit: false,
+    },
+  });
 
   return streamText({
     model: provider(config.model),
@@ -338,17 +488,49 @@ export function aiStream(
     abortSignal: controller.signal,
     onError: ({ error }) => {
       clearTimeout(timer);
+      const latencyMs = Date.now() - startedAt;
+      generation?.end({
+        level: "ERROR",
+        statusMessage: error instanceof Error ? error.message : String(error),
+        metadata: {
+          provider: config.providerName,
+          cacheHit: false,
+          latencyMs,
+        },
+      });
+      if (lf) {
+        void lf.flushAsync().catch(() => {});
+      }
       logger.error("AI stream error", error, {
         provider: config.providerName,
         model: config.model,
       });
     },
-    onFinish: async ({ text }) => {
+    onFinish: async ({ text, usage }) => {
       clearTimeout(timer);
+      const latencyMs = Date.now() - startedAt;
+      generation?.end({
+        output: text,
+        usage: usage
+          ? {
+              input: usage.promptTokens,
+              output: usage.completionTokens,
+              total: usage.totalTokens,
+            }
+          : undefined,
+        metadata: {
+          provider: config.providerName,
+          cacheHit: false,
+          latencyMs,
+        },
+      });
+      if (lf) {
+        void lf.flushAsync().catch(() => {});
+      }
       logger.info("AI stream completed", {
         provider: config.providerName,
         model: config.model,
-        durationMs: Date.now() - startedAt,
+        durationMs: latencyMs,
         responseLength: text.length,
       });
       if (options?.onFinish) {

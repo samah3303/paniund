@@ -23,6 +23,7 @@ model User {
   applications     Application[]
   generatedContent GeneratedContent[]
   activityLogs     ActivityLog[]
+  documentChunks   DocumentChunk[]
 
   @@map("users")
 }
@@ -55,7 +56,8 @@ model Profile {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentChunks DocumentChunk[]
 
   @@index([radarEnabled])
   @@map("profiles")
@@ -78,8 +80,9 @@ model Job {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  applications Application[]
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications   Application[]
+  documentChunks DocumentChunk[]
 
   @@index([userId])
   @@index([userId, isBookmarked])
@@ -156,4 +159,28 @@ model PasswordResetToken {
   @@index([token])
   @@index([expiresAt])
   @@map("password_reset_tokens")
+}
+
+model DocumentChunk {
+  id         String                      @id @default(uuid())
+  userId     String                      @map("user_id")
+  jobId      String?                     @map("job_id")
+  profileId  String?                     @map("profile_id")
+  sourceType String                      @map("source_type")
+  chunkIndex Int                         @default(0) @map("chunk_index")
+  content    String                      @db.Text
+  embedding  Unsupported("vector(1536)")?
+  metadata   String?                     @db.Text
+  createdAt  DateTime                    @default(now()) @map("created_at")
+  updatedAt  DateTime                    @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job     Job?     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, sourceType])
+  @@index([jobId])
+  @@index([profileId])
+  @@map("document_chunks")
 }

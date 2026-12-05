@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { RefreshCw, Sparkles, CheckCircle2, LayoutDashboard, AlertTriangle } from "lucide-react";
 import { UserProfile, DashboardStats, JobListing } from "@/types";
-import { unwrapApiData, getApiErrorMessage } from "@/hooks/apiClient";
+import { unwrapApiData } from "@/hooks/apiClient";
+import { runResumeAnalysisWithFallback } from "@/lib/analyze-stream";
 import AtsScoreTile from "@/components/dashboard/AtsScoreTile";
 import ProfileSummaryTile from "@/components/dashboard/ProfileSummaryTile";
 import JobsAppliedTile from "@/components/dashboard/JobsAppliedTile";
@@ -131,11 +132,11 @@ export default function DashboardPage() {
   const handleAnalyzeResume = async () => {
     setAnalyzing(true);
     try {
-      const res = await fetch("/api/resume/analyze", { method: "POST" });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(getApiErrorMessage(errJson, "Analysis failed"));
-      }
+      await runResumeAnalysisWithFallback((progress) => {
+        if (progress.event === "node_started" && progress.message) {
+          setToastMessage({ text: progress.message, type: "success" });
+        }
+      });
       await loadData();
       setToastMessage({
         text: "✓ Resume scanned successfully! Your ATS score and recommendations have been refreshed.",

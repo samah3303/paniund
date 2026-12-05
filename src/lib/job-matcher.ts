@@ -3,6 +3,8 @@ import { aiChat, computePromptHash, parseJsonSafely } from "@/lib/ai";
 import { logger } from "@/lib/logger";
 import { sanitizePromptInput, wrapUntrustedPromptData } from "@/lib/sanitize";
 import { harvestRealJobs, RawHarvestedJob } from "@/lib/job-providers";
+import { indexDocumentChunks } from "@/lib/embeddings";
+import { formatRagContext, hybridSearch } from "@/lib/rag";
 import { JobPreferences } from "@/types";
 
 export interface CandidateJobQuery {
@@ -86,11 +88,26 @@ function buildJobSnapshot(job: RawHarvestedJob, index: number): object {
 async function scoreJobsWithATS(
   harvestedJobs: RawHarvestedJob[],
   query: CandidateJobQuery,
+  userId?: string,
 ): Promise<ATSScoredJob[]> {
   if (harvestedJobs.length === 0) return [];
 
   const candidateContext = buildCandidateContext(query);
   const jobSnapshots = harvestedJobs.map((j, i) => buildJobSnapshot(j, i));
+
+  let ragContext = "";
+  if (userId) {
+    try {
+      const ragResults = await hybridSearch({
+        userId,
+        query: candidateContext,
+        limit: 4,
+      });
+      ragContext = formatRagContext(ragResults, 1500);
+    } catch {
+      // Non-fatal: continue without RAG context
+    }
+  }
 
   const systemPrompt = `You are an expert ATS (Applicant Tracking System) evaluator.
 Given a candidate's profile and a list of job openings, score each job for fit.
@@ -111,7 +128,7 @@ Schema:
 
   const userMessage = `${wrapUntrustedPromptData("candidate_profile", candidateContext, 1000)}
 
-${wrapUntrustedPromptData("job_listings", JSON.stringify(jobSnapshots), 4000)}
+${ragContext ? `${wrapUntrustedPromptData("retrieved_context", ragContext, 1500)}\n\n` : ""}${wrapUntrustedPromptData("job_listings", JSON.stringify(jobSnapshots), 4000)}
 
 Score each job (0-100) for ATS fit against this candidate. Return one entry per job in the same index order.`;
 
@@ -377,6 +394,20 @@ export async function autoPopulateJobsForUser(
         });
         existingByKey.set(key, created);
         savedJobs.push(created);
+
+        // Index job description chunks asynchronously for Hybrid RAG
+        const jobText = [created.title, created.company, created.requirements, created.description]
+          .filter(Boolean)
+          .join("\n\n");
+        if (jobText) {
+          void indexDocumentChunks({
+            userId,
+            jobId: created.id,
+            sourceType: "job_description",
+            text: jobText,
+            metadata: { title: created.title, company: created.company },
+          }).catch(() => undefined);
+        }
       }
     }
 
