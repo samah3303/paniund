@@ -72,7 +72,7 @@ export default function ResetPasswordForm() {
         </p>
         <Link
           href="/forgot-password"
-          className="saas-btn-primary w-full h-10 text-xs font-semibold uppercase tracking-wider flex items-center justify-center mt-2"
+          className="saas-btn-primary w-full !h-12 md:!h-11 text-xs font-semibold uppercase tracking-wider flex items-center justify-center mt-2"
         >
           Request New Link
         </Link>
@@ -81,11 +81,11 @@ export default function ResetPasswordForm() {
   }
 
   return (
-    <div className="w-full max-w-md bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-slate-800 rounded-none md:rounded-[4px] shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial flex flex-col justify-between">
+    <div className="w-full max-w-md bg-transparent md:bg-white md:dark:bg-slate-900 border-0 md:border md:border-slate-200 md:dark:border-slate-800 rounded-none md:rounded-[4px] shadow-none md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden flex-1 md:flex-initial shrink-0 flex flex-col">
       {/* Top Accent Bar (Desktop only) */}
-      <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
+      <div className="hidden md:block h-1 shrink-0 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
-      <div className="py-2 md:p-8 flex-1 flex flex-col justify-between">
+      <div className="py-2 md:p-8 flex-1 flex flex-col md:flex-initial">
         <div className="mb-5 md:mb-6">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
             Create New Password
@@ -102,16 +102,22 @@ export default function ResetPasswordForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-5">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+              <label
+                htmlFor="new-password"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+              >
                 New Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="new-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={password}
@@ -123,7 +129,8 @@ export default function ResetPasswordForm() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-1 top-1 bottom-1 w-10 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
+                  aria-pressed={showPassword}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -135,13 +142,19 @@ export default function ResetPasswordForm() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+              <label
+                htmlFor="confirm-new-password"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+              >
                 Confirm New Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="confirm-new-password"
+                  name="confirmPassword"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={confirmPassword}
@@ -153,14 +166,23 @@ export default function ResetPasswordForm() {
             </div>
           </div>
 
-          <div className="pt-2 mt-auto">
+          <div className="pt-2 space-y-3">
             <button
               type="submit"
               disabled={loading}
-              className="saas-btn-primary w-full h-12 md:h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
+              className="saas-btn-primary w-full !h-12 md:!h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
             >
               {loading ? "Updating Password..." : "Set New Password"}
             </button>
+
+            <div className="text-center pt-3 border-t border-slate-200 dark:border-slate-800">
+              <Link
+                href="/login"
+                className="text-xs text-cyan-700 dark:text-cyan-400 font-semibold hover:underline py-1.5 inline-block"
+              >
+                Back to Sign In
+              </Link>
+            </div>
           </div>
         </form>
       </div>

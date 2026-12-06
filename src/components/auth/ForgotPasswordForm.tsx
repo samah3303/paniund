@@ -99,16 +99,22 @@ export default function ForgotPasswordForm() {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-5">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+              <label
+                htmlFor="forgot-email"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+              >
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="forgot-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -119,11 +125,11 @@ export default function ForgotPasswordForm() {
             </div>
           </div>
 
-          <div className="pt-2 space-y-3 mt-auto">
+          <div className="pt-2 space-y-3">
             <button
               type="submit"
               disabled={loading}
-              className="saas-btn-primary w-full h-12 md:h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
+              className="saas-btn-primary w-full !h-12 md:!h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
             >
               {loading ? "Sending..." : "Send Reset Link"}
             </button>
@@ -131,7 +137,7 @@ export default function ForgotPasswordForm() {
             <div className="text-center pt-3 border-t border-slate-200 dark:border-slate-800">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs text-cyan-700 dark:text-cyan-400 font-semibold hover:underline py-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Back to Sign In</span>

@@ -79,10 +79,13 @@ export default function RegisterForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between space-y-4">
+      <form onSubmit={handleSubmit} className="flex flex-col space-y-5">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+            <label
+              htmlFor="name"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+            >
               Full Name
             </label>
             <div className="relative">
@@ -91,7 +94,10 @@ export default function RegisterForm() {
                 aria-hidden="true"
               />
               <input
+                id="name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Sarah Jenkins"
@@ -101,7 +107,10 @@ export default function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+            <label
+              htmlFor="email"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+            >
               Email Address
             </label>
             <div className="relative">
@@ -110,7 +119,10 @@ export default function RegisterForm() {
                 aria-hidden="true"
               />
               <input
+                id="email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -121,7 +133,10 @@ export default function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+            <label
+              htmlFor="password"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+            >
               Password (min. 6 characters)
             </label>
             <div className="relative">
@@ -130,19 +145,23 @@ export default function RegisterForm() {
                 aria-hidden="true"
               />
               <input
+                id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
+                placeholder="Create a password (min. 6 characters)"
                 className="saas-input w-full pl-10 pr-12 h-12 md:h-11 text-base md:text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-1 top-1 bottom-1 w-10 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
+                aria-pressed={showPassword}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -154,11 +173,11 @@ export default function RegisterForm() {
           </div>
         </div>
 
-        <div className="pt-2 space-y-3 mt-auto">
+        <div className="pt-2 space-y-3">
           <button
             type="submit"
             disabled={loading}
-            className="saas-btn-primary w-full h-12 md:h-11 text-sm font-semibold cursor-pointer disabled:opacity-50 tap-active"
+            className="saas-btn-primary w-full !h-12 md:!h-11 text-sm font-semibold cursor-pointer disabled:opacity-50 tap-active"
           >
             <span>{loading ? "Creating Profile..." : "Create Free Profile"}</span>
             {!loading && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
@@ -168,14 +187,14 @@ export default function RegisterForm() {
             By signing up, you agree to our{" "}
             <Link
               href="/terms"
-              className="underline hover:text-slate-900 dark:hover:text-slate-100"
+              className="underline hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
             >
               Terms of Service
             </Link>{" "}
             and{" "}
             <Link
               href="/privacy"
-              className="underline hover:text-slate-900 dark:hover:text-slate-100"
+              className="underline hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
             >
               Privacy Policy
             </Link>
@@ -187,7 +206,7 @@ export default function RegisterForm() {
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
+                className="text-cyan-700 dark:text-cyan-400 font-semibold hover:underline py-1.5 inline-block"
               >
                 Sign In
               </Link>

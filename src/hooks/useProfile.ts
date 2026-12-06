@@ -4,6 +4,23 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { UserProfile, ExperienceEntry, EducationEntry, GenerationTone } from "@/types";
 import { runResumeAnalysisWithFallback } from "@/lib/analyze-stream";
 
+function inferExperienceAndSalary(expList: unknown[]): {
+  level: string;
+  salary: string;
+} {
+  const count = Array.isArray(expList) ? expList.length : 0;
+  if (count >= 4) {
+    return { level: "Lead / Principal (8+ yrs)", salary: "$160,000" };
+  }
+  if (count >= 3) {
+    return { level: "Senior (5+ yrs)", salary: "$130,000" };
+  }
+  if (count >= 2) {
+    return { level: "Mid Level (3-5 yrs)", salary: "$95,000" };
+  }
+  return { level: "Entry Level (0-2 yrs)", salary: "$60,000" };
+}
+
 export function useProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -119,7 +136,11 @@ export function useProfile() {
         setEducation(Array.isArray(data.education) ? data.education : []);
         setSummary(data.summary || "");
 
-        // Hydrate Preferences
+        const inferred = inferExperienceAndSalary(
+          Array.isArray(data.experience) ? data.experience : []
+        );
+
+        // Hydrate Preferences (auto-filling from profile/resume when empty)
         if (data.preferences) {
           const p = data.preferences;
           if (Array.isArray(p.platforms) && p.platforms.length > 0) {
@@ -128,16 +149,28 @@ export function useProfile() {
           if (Array.isArray(p.locations) && p.locations.length > 0) {
             setPrefLocations(p.locations);
           } else if (data.location) {
-            setPrefLocations([data.location]);
+            setPrefLocations(
+              data.location.toLowerCase() === "remote"
+                ? ["Remote"]
+                : [data.location, "Remote"]
+            );
           }
           if (Array.isArray(p.workModes) && p.workModes.length > 0) {
             setPrefWorkModes(p.workModes);
           }
-          if (p.minSalary) setPrefMinSalary(p.minSalary);
-          if (p.experienceLevel) setPrefExpLevel(p.experienceLevel);
+          setPrefMinSalary(p.minSalary || inferred.salary);
+          setPrefExpLevel(p.experienceLevel || inferred.level);
           if (p.preferredTone) setPreferredTone(p.preferredTone);
-        } else if (data.location) {
-          setPrefLocations([data.location, "Remote"]);
+        } else {
+          if (data.location) {
+            setPrefLocations(
+              data.location.toLowerCase() === "remote"
+                ? ["Remote"]
+                : [data.location, "Remote"]
+            );
+          }
+          setPrefExpLevel(inferred.level);
+          setPrefMinSalary(inferred.salary);
         }
       }
     } catch (err) {

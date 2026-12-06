@@ -20,7 +20,7 @@ export default async function ForgotPasswordPage() {
   }
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden [-webkit-overflow-scrolling:touch] bg-white dark:bg-[#090D16] md:bg-slate-50 md:dark:bg-[#090D16] md:min-h-screen md:h-auto flex flex-col items-center justify-between md:justify-center px-5 sm:px-8 md:px-4 py-4 md:py-12 font-sans pt-[max(20px,env(safe-area-inset-top,20px))] pb-[max(20px,env(safe-area-inset-bottom,20px))] transition-colors duration-200">
+    <div className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden [-webkit-overflow-scrolling:touch] bg-white dark:bg-[#090D16] md:bg-slate-50 md:dark:bg-[#090D16] md:min-h-screen md:h-auto md:max-h-none flex flex-col items-center justify-start md:justify-center gap-6 md:gap-0 px-5 sm:px-8 md:px-4 py-4 md:py-12 font-sans pt-[max(20px,env(safe-area-inset-top,20px))] pb-[max(20px,env(safe-area-inset-bottom,20px))] transition-colors duration-200">
       {/* Top Mobile Bar / Desktop Logo */}
       <div className="w-full max-w-md flex items-center justify-between mb-4 md:mb-8">
         <Logo size="md" theme="auto" href="/" />
@@ -36,11 +36,11 @@ export default async function ForgotPasswordPage() {
       </div>
 
       {/* Card on Desktop / Edge-to-Edge Container on Mobile */}
-      <div className="w-full max-w-md flex-1 flex flex-col justify-between md:flex-initial md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-slate-800 md:rounded-[4px] md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
+      <div className="w-full max-w-md flex-1 flex flex-col md:flex-initial shrink-0 md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-slate-800 md:rounded-[4px] md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
         {/* Top Accent Bar (Desktop only) */}
-        <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
+        <div className="hidden md:block h-1 shrink-0 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
-        <div className="py-2 md:p-8 flex-1 flex flex-col justify-between">
+        <div className="py-2 md:p-8 flex-1 flex flex-col md:flex-initial">
           <div className="mb-5 md:mb-6">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
               Reset Password

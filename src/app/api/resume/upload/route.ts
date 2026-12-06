@@ -315,7 +315,7 @@ export async function POST(request: Request) {
     );
 
     try {
-      await autoPopulateJobsForUser(userId, { maxJobs: 5 });
+      await autoPopulateJobsForUser(userId, { maxJobs: 10 });
     } catch (jobErr) {
       routeLogger.warn("Auto job search during resume upload failed", {
         userId,

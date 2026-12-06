@@ -54,7 +54,7 @@ export default function SetupPasswordForm() {
       if (signInRes?.error) {
         router.push("/login");
       } else {
-        router.push("/complete-profile");
+        router.push("/dashboard/profile");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Password setup failed.");
@@ -85,32 +85,46 @@ export default function SetupPasswordForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-5">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+              <label
+                htmlFor="setup-email"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+              >
                 Account Email
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="setup-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   disabled
                   value={email}
+                  placeholder="user@example.com"
                   className="saas-input w-full h-12 md:h-11 pl-10 pr-4 bg-slate-50 dark:bg-slate-800/60 text-base md:text-sm font-medium opacity-80 cursor-not-allowed select-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+              <label
+                htmlFor="setup-password"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+              >
                 Set Password (min. 6 characters)
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="setup-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
+                  minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
@@ -120,7 +134,8 @@ export default function SetupPasswordForm() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-1 top-1 bottom-1 w-10 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
+                  aria-pressed={showPassword}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 tap-active cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -132,14 +147,21 @@ export default function SetupPasswordForm() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
+              <label
+                htmlFor="setup-confirm-password"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5"
+              >
                 Confirm Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
+                  id="setup-confirm-password"
+                  name="confirmPassword"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
+                  minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat password"
@@ -149,11 +171,11 @@ export default function SetupPasswordForm() {
             </div>
           </div>
 
-          <div className="pt-2 mt-auto">
+          <div className="pt-2">
             <button
               type="submit"
               disabled={loading}
-              className="saas-btn-primary w-full h-12 md:h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
+              className="saas-btn-primary w-full !h-12 md:!h-11 text-sm font-semibold tracking-wide cursor-pointer disabled:opacity-50 tap-active"
             >
               {loading ? "Setting up account..." : "Continue to Profile"}
             </button>
@@ -161,9 +183,9 @@ export default function SetupPasswordForm() {
         </form>
       </div>
 
-      <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-6 py-3 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
         <span className="font-mono tabular-nums">Step 1 of 2</span>
-        <span className="font-semibold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1.5">
+        <span className="font-semibold text-cyan-700 dark:text-cyan-400 inline-flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
           Account Security
         </span>

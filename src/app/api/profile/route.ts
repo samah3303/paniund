@@ -3,6 +3,7 @@ import { getAuthenticatedUserId } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 import { updateProfileSchema } from "@/lib/validations";
 import { apiSuccess, apiError, handleApiError } from "@/lib/api-response";
+import { autoPopulateJobsForUser } from "@/lib/job-matcher";
 
 function safeParse<T>(val: string | null | undefined, fallback: T): T {
   if (!val) return fallback;
@@ -156,6 +157,15 @@ export async function PUT(request: Request) {
       },
       update: profileUpdate,
     });
+
+    try {
+      const existingJobsCount = await prisma.job.count({ where: { userId } });
+      if (existingJobsCount < 10) {
+        await autoPopulateJobsForUser(userId, { maxJobs: 10 });
+      }
+    } catch {
+      // Non-blocking: profile save succeeds even if background job matching fails
+    }
 
     return apiSuccess({
       id: userId,

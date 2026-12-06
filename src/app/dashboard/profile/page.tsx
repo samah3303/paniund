@@ -17,6 +17,7 @@ import SkillsSection from "@/components/profile/SkillsSection";
 import ExperienceSection from "@/components/profile/ExperienceSection";
 import EducationSection from "@/components/profile/EducationSection";
 import AccountSection from "@/components/profile/AccountSection";
+import CollapsibleSection from "@/components/profile/CollapsibleSection";
 
 export default function ProfilePage() {
   const { data: session } = useSession();
@@ -210,78 +211,124 @@ export default function ProfilePage() {
       <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8">
         <form onSubmit={handleSave} className="space-y-6" noValidate>
           {/* Identity, Target Roles, Links, and Summary */}
-          <PersonalInfoSection
-            name={name}
-            setName={setName}
-            email={email}
-            phone={phone}
-            setPhone={setPhone}
-            location={location}
-            setLocation={setLocation}
-            targetRoles={targetRoles}
-            setTargetRoles={setTargetRoles}
-            jobType={jobType}
-            setJobType={setJobType}
-            linkedinUrl={linkedinUrl}
-            setLinkedinUrl={setLinkedinUrl}
-            githubUrl={githubUrl}
-            setGithubUrl={setGithubUrl}
-            portfolioUrl={portfolioUrl}
-            setPortfolioUrl={setPortfolioUrl}
-            summary={summary}
-            setSummary={setSummary}
-            fieldErrors={fieldErrors}
-            handleFieldChange={handleFieldChange}
-            handleFieldBlur={handleFieldBlur}
-          />
+          <CollapsibleSection
+            title="Personal Information"
+            subtitle="Name, contact details, target roles, links, and summary"
+            defaultOpen={true}
+          >
+            <PersonalInfoSection
+              name={name}
+              setName={setName}
+              email={email}
+              phone={phone}
+              setPhone={setPhone}
+              location={location}
+              setLocation={setLocation}
+              targetRoles={targetRoles}
+              setTargetRoles={setTargetRoles}
+              jobType={jobType}
+              setJobType={setJobType}
+              linkedinUrl={linkedinUrl}
+              setLinkedinUrl={setLinkedinUrl}
+              githubUrl={githubUrl}
+              setGithubUrl={setGithubUrl}
+              portfolioUrl={portfolioUrl}
+              setPortfolioUrl={setPortfolioUrl}
+              summary={summary}
+              setSummary={setSummary}
+              fieldErrors={fieldErrors}
+              handleFieldChange={handleFieldChange}
+              handleFieldBlur={handleFieldBlur}
+            />
+          </CollapsibleSection>
 
           {/* Job Search Preferences */}
-          <PreferencesSection
-            prefPlatforms={prefPlatforms}
-            togglePlatform={togglePlatform}
-            prefLocations={prefLocations}
-            newPrefLocation={newPrefLocation}
-            setNewPrefLocation={setNewPrefLocation}
-            addPrefLocation={addPrefLocation}
-            removePrefLocation={removePrefLocation}
-            prefWorkModes={prefWorkModes}
-            toggleWorkMode={toggleWorkMode}
-            prefMinSalary={prefMinSalary}
-            setPrefMinSalary={setPrefMinSalary}
-            prefExpLevel={prefExpLevel}
-            setPrefExpLevel={setPrefExpLevel}
-          />
+          <CollapsibleSection
+            title="Job Search Preferences"
+            subtitle="Platforms, locations, work modes, minimum salary, and experience level"
+            badge={prefMinSalary ? `${prefMinSalary}+` : undefined}
+            defaultOpen={true}
+          >
+            <PreferencesSection
+              prefPlatforms={prefPlatforms}
+              togglePlatform={togglePlatform}
+              prefLocations={prefLocations}
+              newPrefLocation={newPrefLocation}
+              setNewPrefLocation={setNewPrefLocation}
+              addPrefLocation={addPrefLocation}
+              removePrefLocation={removePrefLocation}
+              prefWorkModes={prefWorkModes}
+              toggleWorkMode={toggleWorkMode}
+              prefMinSalary={prefMinSalary}
+              setPrefMinSalary={setPrefMinSalary}
+              prefExpLevel={prefExpLevel}
+              setPrefExpLevel={setPrefExpLevel}
+            />
+          </CollapsibleSection>
 
           {/* Telegram Daily Job Radar Automation */}
-          <TelegramRadarCard />
+          <CollapsibleSection
+            title="Telegram Daily Job Radar"
+            subtitle="Receive daily matched job alerts on Telegram"
+            defaultOpen={false}
+          >
+            <TelegramRadarCard />
+          </CollapsibleSection>
 
           {/* 1-Click Job Clipper Extension & API Token */}
-          <ApiTokenSection />
+          <CollapsibleSection
+            title="Browser Extension & API Token"
+            subtitle="1-click job clipper token and setup"
+            defaultOpen={false}
+          >
+            <ApiTokenSection />
+          </CollapsibleSection>
 
           {/* Skills Management */}
-          <SkillsSection
-            skills={skills}
-            newSkill={newSkill}
-            setNewSkill={setNewSkill}
-            addSkill={addSkill}
-            removeSkill={removeSkill}
-          />
+          <CollapsibleSection
+            title="Skills"
+            subtitle="Technical and domain skills extracted from your resume"
+            badge={skills.length > 0 ? `${skills.length} skills` : undefined}
+            defaultOpen={false}
+          >
+            <SkillsSection
+              skills={skills}
+              newSkill={newSkill}
+              setNewSkill={setNewSkill}
+              addSkill={addSkill}
+              removeSkill={removeSkill}
+            />
+          </CollapsibleSection>
 
           {/* Work Experience */}
-          <ExperienceSection
-            experience={experience}
-            addExperience={addExperience}
-            updateExperience={updateExperience}
-            removeExperience={removeExperience}
-          />
+          <CollapsibleSection
+            title="Work Experience"
+            subtitle="Roles, companies, and achievements"
+            badge={experience.length > 0 ? `${experience.length} roles` : undefined}
+            defaultOpen={false}
+          >
+            <ExperienceSection
+              experience={experience}
+              addExperience={addExperience}
+              updateExperience={updateExperience}
+              removeExperience={removeExperience}
+            />
+          </CollapsibleSection>
 
           {/* Education & Credentials */}
-          <EducationSection
-            education={education}
-            addEducation={addEducation}
-            updateEducation={updateEducation}
-            removeEducation={removeEducation}
-          />
+          <CollapsibleSection
+            title="Education & Credentials"
+            subtitle="Degrees, institutions, and graduation years"
+            badge={education.length > 0 ? `${education.length} entries` : undefined}
+            defaultOpen={false}
+          >
+            <EducationSection
+              education={education}
+              addEducation={addEducation}
+              updateEducation={updateEducation}
+              removeEducation={removeEducation}
+            />
+          </CollapsibleSection>
 
           {/* Desktop Save Button */}
           <div className="hidden md:flex justify-end pt-4 border-t border-nordic-border">
