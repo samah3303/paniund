@@ -12,6 +12,9 @@
     "n8n:stop": "docker compose -f docker-compose.n8n.yml down",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "eval:ats": "tsx scripts/eval-ats.ts",
     "mcp:dev": "tsx src/mcp/server.ts",
     "mcp:http": "tsx src/mcp/server.ts --http"
@@ -51,6 +54,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/jszip": "^3.4.0",
@@ -68,6 +72,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }
