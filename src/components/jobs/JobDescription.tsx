@@ -15,7 +15,9 @@ export default function JobDescription({ job }: JobDescriptionProps) {
           Full Description
         </h2>
         <div className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          {job.description || "No full description provided."}
+          {job.description
+            ? job.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+            : "No full description provided."}
         </div>
       </div>
 

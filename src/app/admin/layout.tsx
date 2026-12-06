@@ -41,7 +41,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   const role = (session?.user as { role?: string })?.role;
   const isAdmin =
-    role === "admin" || session?.user?.email === "demo@paniund.com";
+    role === "admin";
 
   if (!isAdmin) {
     return (

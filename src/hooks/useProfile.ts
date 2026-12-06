@@ -118,7 +118,8 @@ export function useProfile() {
       setLoading(true);
       const res = await fetch("/api/profile");
       if (res.ok) {
-        const data: UserProfile = await res.json();
+        const json = await res.json();
+        const data: UserProfile = json.data ?? json;
         setProfile(data);
         setName(data.name || "");
         setEmail(data.email || "");

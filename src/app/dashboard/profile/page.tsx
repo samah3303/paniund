@@ -22,8 +22,7 @@ import CollapsibleSection from "@/components/profile/CollapsibleSection";
 export default function ProfilePage() {
   const { data: session } = useSession();
   const userRole = (session?.user as { role?: string } | undefined)?.role;
-  const isAdmin =
-    userRole === "admin" || session?.user?.email === "demo@paniund.com";
+  const isAdmin = userRole === "admin";
 
   const {
     profile,

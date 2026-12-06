@@ -1,11 +1,7 @@
 "use client";
 
 export default function RecentActivityTile() {
-  const events = [
-    { title: "Resume scanned", time: "Just now", badge: "bg-nordic-success" },
-    { title: "Profile updated", time: "2 hrs ago", badge: "bg-nordic-primary" },
-    { title: "Job matches updated", time: "1 day ago", badge: "bg-nordic-secondary" },
-  ];
+  const events: Array<{ title: string; time: string; badge: string }> = [];
 
   return (
     <div className="nordic-card p-6 flex flex-col justify-between">
@@ -22,18 +18,24 @@ export default function RecentActivityTile() {
         </div>
 
         <div className="space-y-3 text-xs my-4">
-          {events.map((ev, idx) => (
-            <div
-              key={idx}
-              className="flex items-center justify-between py-2 border-b border-nordic-border"
-            >
-              <div className="flex items-center gap-2.5 truncate pr-2">
-                <span className={`w-2 h-2 rounded-full ${ev.badge} shrink-0`} />
-                <span className="truncate font-medium text-nordic-text">{ev.title}</span>
+          {events.length === 0 ? (
+            <p className="text-xs text-nordic-neutral py-4 text-center">
+              No recent activity yet. Upload your resume or track a job to get started.
+            </p>
+          ) : (
+            events.map((ev, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between py-2 border-b border-nordic-border"
+              >
+                <div className="flex items-center gap-2.5 truncate pr-2">
+                  <span className={`w-2 h-2 rounded-full ${ev.badge} shrink-0`} />
+                  <span className="truncate font-medium text-nordic-text">{ev.title}</span>
+                </div>
+                <span className="text-[11px] font-mono text-nordic-neutral shrink-0">{ev.time}</span>
               </div>
-              <span className="text-[11px] font-mono text-nordic-neutral shrink-0">{ev.time}</span>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 

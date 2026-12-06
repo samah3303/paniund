@@ -51,7 +51,11 @@ export async function GET(request: Request) {
     });
 
     if (!profile?.resumeText) {
-      return apiError("No resume found. Please upload your resume first.", 404);
+      return apiSuccess({
+        matches: [],
+        hasResume: false,
+        message: "No resume found. Please upload your resume first.",
+      });
     }
 
     const targetRoles = parseStringArray(profile.targetRoles);

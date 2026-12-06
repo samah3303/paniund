@@ -11,7 +11,7 @@ export default function AccountSection() {
 
   const user = session?.user;
   const role = (user as { role?: string })?.role;
-  const isAdmin = role === "admin" || user?.email === "demo@paniund.com";
+  const isAdmin = role === "admin";
 
   const handleSignOut = async () => {
     setSigningOut(true);

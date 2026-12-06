@@ -102,7 +102,9 @@ export const JobCard = React.memo(function JobCard({
         </div>
 
         <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-3 leading-relaxed">
-          {job.description || "No full description ingested."}
+          {job.description
+            ? job.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+            : "No full description ingested."}
         </p>
       </div>
 

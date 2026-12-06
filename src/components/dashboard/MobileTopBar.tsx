@@ -19,7 +19,7 @@ export default function MobileTopBar({ user }: MobileTopBarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isAdmin = user?.role === "admin" || user?.email === "demo@paniund.com";
+  const isAdmin = user?.role === "admin";
   const userInitial = (user?.name || user?.email || "U").charAt(0).toUpperCase();
 
   const isSubPage =

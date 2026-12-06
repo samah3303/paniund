@@ -56,7 +56,7 @@ export default function DashboardHeader({ user }: DashboardHeaderProps) {
   const pathname = usePathname();
 
   const userInitial = (user?.name || user?.email || "U").charAt(0).toUpperCase();
-  const isAdmin = user?.role === "admin" || user?.email === "demo@paniund.com";
+  const isAdmin = user?.role === "admin";
 
   return (
     <header

@@ -187,7 +187,8 @@ export function useJobDetail(id: string) {
 
       if (profRes.ok) {
         try {
-          const profData = await profRes.json();
+          const profJson = await profRes.json();
+          const profData = profJson.data ?? profJson;
           if (profData?.preferences?.preferredTone) {
             setSelectedTone(profData.preferences.preferredTone);
           }
@@ -197,7 +198,8 @@ export function useJobDetail(id: string) {
       }
 
       if (res.ok) {
-        const data = await res.json();
+        const json = await res.json();
+        const data = json.data ?? json;
         setJob(data);
         if (data.applications && data.applications.length > 0) {
           const latestApp = data.applications[0];
