@@ -36,7 +36,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden [-webkit-overflow-scrolling:touch] bg-white dark:bg-[#090D16] md:bg-slate-50 md:dark:bg-[#090D16] md:min-h-screen md:h-auto flex flex-col items-center justify-between md:justify-center px-5 sm:px-8 md:px-4 py-4 md:py-12 font-sans pt-[max(20px,env(safe-area-inset-top,20px))] pb-[max(20px,env(safe-area-inset-bottom,20px))] transition-colors duration-200">
+    <div className="h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden [-webkit-overflow-scrolling:touch] bg-white dark:bg-[#090D16] md:bg-slate-50 md:dark:bg-[#090D16] md:min-h-screen md:h-auto md:max-h-none flex flex-col items-center justify-between md:justify-center px-5 sm:px-8 md:px-4 py-4 md:py-12 font-sans pt-[max(20px,env(safe-area-inset-top,20px))] pb-[max(20px,env(safe-area-inset-bottom,20px))] transition-colors duration-200">
       {/* Top Bar */}
       <div className="w-full max-w-md flex items-center justify-between mb-4 md:mb-8">
         <Logo size="md" theme="auto" href="/" />
@@ -52,10 +52,10 @@ export default async function LoginPage() {
       </div>
 
       {/* Login Card */}
-      <div className="w-full max-w-md flex-1 flex flex-col justify-between md:flex-initial md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-slate-800 md:rounded-[4px] md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
-        <div className="hidden md:block h-1 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
+      <div className="w-full max-w-md flex-1 flex flex-col md:flex-initial shrink-0 md:bg-white md:dark:bg-slate-900 md:border md:border-slate-200 md:dark:border-slate-800 md:rounded-[4px] md:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_12px_28px_-4px_rgba(6,182,212,0.12)] overflow-hidden">
+        <div className="hidden md:block h-1 shrink-0 bg-gradient-to-r from-cyan-400 via-cyan-500 to-cyan-600 w-full" />
 
-        <div className="py-2 md:p-8 flex-1 flex flex-col justify-between">
+        <div className="py-2 md:p-8 flex-1 flex flex-col md:flex-initial">
           <div className="mb-5 md:mb-6">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
               Sign In
@@ -82,17 +82,17 @@ export default async function LoginPage() {
         </div>
       </div>
 
-      {/* Support / Help Links (Desktop Only) */}
-      <div className="hidden md:flex mt-8 items-center gap-4 text-xs text-slate-500 dark:text-slate-400 font-medium">
-        <Link href="/" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+      {/* Support / Help Links */}
+      <div className="flex mt-6 md:mt-8 items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400 font-medium">
+        <Link href="/" className="hidden md:inline hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors">
           &larr; Back to Overview
         </Link>
-        <span className="text-slate-300 dark:text-slate-700">•</span>
-        <Link href="/privacy" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+        <span className="hidden md:inline text-slate-300 dark:text-slate-700">•</span>
+        <Link href="/privacy" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors py-1">
           Privacy Policy
         </Link>
         <span className="text-slate-300 dark:text-slate-700">•</span>
-        <Link href="/pricing" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+        <Link href="/pricing" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors py-1">
           Pricing
         </Link>
       </div>

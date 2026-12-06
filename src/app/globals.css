@@ -515,26 +515,28 @@
 }
 
 /* Inputs */
-.nordic-input,
-.saas-input {
-  height: var(--input-height);
-  padding: 0 14px;
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius);
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-.nordic-input::placeholder,
-.saas-input::placeholder {
-  color: var(--text-muted);
-}
-.nordic-input:focus,
-.saas-input:focus {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+@layer components {
+  .nordic-input,
+  .saas-input {
+    height: var(--input-height);
+    padding: 0 14px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .nordic-input::placeholder,
+  .saas-input::placeholder {
+    color: var(--text-muted);
+  }
+  .nordic-input:focus,
+  .saas-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+  }
 }
 .nordic-input-error {
   border-color: var(--status-error);
