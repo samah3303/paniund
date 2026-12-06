@@ -21,6 +21,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import DropzoneCard from "@/components/landing/DropzoneCard";
 import ProductPreviewSection from "@/components/landing/ProductPreviewSection";
 import TrustedBySection from "@/components/landing/TrustedBySection";
+import MobileNavMenu from "@/components/landing/MobileNavMenu";
 
 export const metadata = {
   title: "paniund — ATS Resume Optimizer & Job Match Tracker",
@@ -36,14 +37,14 @@ export default async function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans antialiased overflow-x-hidden transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-50 font-sans antialiased overflow-x-clip transition-colors duration-200">
       {/* ===================== NAVBAR ===================== */}
       <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-[0_1px_3px_0_rgba(0,0,0,0.04),0_4px_12px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.45)] pt-[env(safe-area-inset-top,0px)] select-none transition-colors duration-200">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
           <Logo theme="auto" size="sm" href="/" />
 
           {/* Navigation Links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
             <a
               href="#preview"
               className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors py-1"
@@ -76,23 +77,24 @@ export default async function Home() {
 
             <Link
               href="/login"
-              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors px-2.5 py-2 tap-active"
+              className="hidden sm:inline-flex text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors px-2.5 py-2 tap-active whitespace-nowrap"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="hidden sm:inline-flex text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors px-2.5 py-2 tap-active"
+              className="hidden lg:inline-flex text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors px-2.5 py-2 tap-active whitespace-nowrap"
             >
               Create Profile
             </Link>
             <a
               href="#dropzone"
-              className="saas-btn-primary h-9 px-3.5 sm:px-4 text-xs font-semibold flex items-center gap-1.5 cursor-pointer tap-active"
+              className="saas-btn-primary h-9 px-3.5 sm:px-4 text-xs font-semibold flex items-center gap-1.5 cursor-pointer tap-active whitespace-nowrap"
             >
               <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Upload</span>
             </a>
+            <MobileNavMenu />
           </div>
         </div>
       </header>
@@ -466,20 +468,20 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
               <a
                 href="#dropzone"
-                className="saas-btn-primary text-sm h-11 px-7 cursor-pointer font-semibold flex items-center justify-center gap-2"
+                className="saas-btn-primary text-sm h-11 px-6 sm:px-7 cursor-pointer font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                <UploadCloud className="w-4 h-4" aria-hidden="true" />
+                <UploadCloud className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Upload Resume</span>
               </a>
               <Link
                 href="/register"
-                className="h-11 px-7 rounded-[4px] border border-white/15 bg-white/5 hover:bg-white/10 hover:border-cyan-500/50 hover:shadow-sm text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-150 ease-out"
+                className="h-11 px-6 sm:px-7 rounded-[4px] border border-white/15 bg-white/5 hover:bg-white/10 hover:border-cyan-500/50 hover:shadow-sm text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-150 ease-out whitespace-nowrap"
               >
                 <span>Create Profile</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -492,7 +494,7 @@ export default async function Home() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
             <Logo theme="auto" size="md" href="/" />
 
-            <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-400">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
               <a href="#why" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
                 Why paniund?
               </a>

@@ -130,7 +130,7 @@ export default function ProductPreviewSection() {
               </div>
 
               {/* Fake Address Bar */}
-              <div className="flex-1 max-w-md mx-auto">
+              <div className="flex-1 min-w-0 max-w-md mx-auto">
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[4px] px-3 py-1 flex items-center gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-300 shadow-2xs">
                   <Lock className="w-3 h-3 text-emerald-500 shrink-0" aria-hidden="true" />
                   <span className="truncate">{current.url}</span>
@@ -338,7 +338,7 @@ export default function ProductPreviewSection() {
                     </div>
 
                     {/* Sub Navigation Tabs */}
-                    <div className="flex items-center gap-1 mt-4 pt-3 border-t border-nordic-border overflow-x-auto text-xs font-bold">
+                    <div className="flex flex-wrap items-center gap-1 mt-4 pt-3 border-t border-nordic-border text-xs font-bold">
                       <span className="px-3 py-1.5 text-nordic-neutral">
                         Job Overview
                       </span>

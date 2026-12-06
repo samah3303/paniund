@@ -15,6 +15,7 @@ function CompleteProfileContent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [autoFilled, setAutoFilled] = useState(false);
 
   const [targetRole, setTargetRole] = useState("");
   const [targetIndustry, setTargetIndustry] = useState("");
@@ -33,18 +34,28 @@ function CompleteProfileContent() {
     if (status === "authenticated") {
       fetch("/api/profile")
         .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
+        .then((rawJson) => {
+          const data = rawJson?.data ?? rawJson;
           if (data) {
+            const expTitle =
+              Array.isArray(data.experience) && data.experience[0]?.title
+                ? String(data.experience[0].title)
+                : "";
             const initialRole =
               (Array.isArray(data.targetRoles) && data.targetRoles[0]) ||
               data.targetRole ||
+              expTitle ||
               "";
+            const initialSkills = Array.isArray(data.skills) ? data.skills : [];
             setTargetRole(initialRole);
             setTargetIndustry(data.targetIndustry || "");
             setTargetCompanyTier(data.targetCompanyTier || "Tier 1 Tech");
             setMinSalary(data.minSalary ? String(data.minSalary) : "");
             setMaxSalary(data.maxSalary ? String(data.maxSalary) : "");
-            setSkills(Array.isArray(data.skills) ? data.skills : []);
+            setSkills(initialSkills);
+            if (initialRole || initialSkills.length > 0) {
+              setAutoFilled(true);
+            }
           }
           setLoading(false);
         })
