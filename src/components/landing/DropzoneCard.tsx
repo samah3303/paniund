@@ -79,7 +79,8 @@ export default function DropzoneCard() {
         }
 
         setProgress(100);
-        const data = await res.json();
+        const rawJson = await res.json();
+        const data = rawJson?.data ?? rawJson;
         setNeedsEmail(false);
 
         if (data.isNewUser) {
