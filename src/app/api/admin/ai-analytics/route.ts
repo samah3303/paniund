@@ -3,6 +3,48 @@ import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin";
 import { logger } from "@/lib/logger";
 
+async function fetchLangfuseSummary() {
+  const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
+  const secretKey = process.env.LANGFUSE_SECRET_KEY;
+  const baseUrl = (process.env.LANGFUSE_BASEURL || "https://cloud.langfuse.com").replace(/\/$/, "");
+
+  if (!publicKey || !secretKey) {
+    return { configured: false, baseUrl, totalTraces: 0, recentTraces: [] };
+  }
+
+  try {
+    const auth = Buffer.from(`${publicKey}:${secretKey}`).toString("base64");
+    const res = await fetch(`${baseUrl}/api/public/traces?limit=10`, {
+      headers: { Authorization: `Basic ${auth}` },
+      signal: AbortSignal.timeout(4000),
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      return { configured: true, baseUrl, totalTraces: 0, recentTraces: [] };
+    }
+
+    const json = await res.json();
+    const traces = Array.isArray(json?.data) ? json.data : [];
+    const totalTraces = typeof json?.meta?.totalItems === "number" ? json.meta.totalItems : traces.length;
+
+    return {
+      configured: true,
+      baseUrl,
+      totalTraces,
+      recentTraces: traces.map((t: Record<string, unknown>) => ({
+        id: String(t.id ?? ""),
+        name: String(t.name ?? "trace"),
+        timestamp: String(t.timestamp ?? ""),
+        latency: typeof t.latency === "number" ? Number(t.latency.toFixed(2)) : null,
+        totalCost: typeof t.totalCost === "number" ? Number(t.totalCost.toFixed(4)) : null,
+      })),
+    };
+  } catch {
+    return { configured: true, baseUrl, totalTraces: 0, recentTraces: [] };
+  }
+}
+
 export async function GET(req: NextRequest) {
   const admin = await getAdminSession();
   if (!admin) {
@@ -114,6 +156,8 @@ export async function GET(req: NextRequest) {
       }))
       .sort((a, b) => b.costUsd - a.costUsd);
 
+    const langfuse = await fetchLangfuseSummary();
+
     return NextResponse.json({
       days,
       daily: Array.from(dailyMap.values()),
@@ -127,6 +171,7 @@ export async function GET(req: NextRequest) {
         errorRate: totalRequests > 0 ? Number(((totalErrors / totalRequests) * 100).toFixed(1)) : 0,
       },
       alertThresholdUsd: Number(process.env.ADMIN_DAILY_COST_ALERT_USD || "5"),
+      langfuse,
     });
   } catch (error) {
     logger.error("Admin AI analytics error", error, {

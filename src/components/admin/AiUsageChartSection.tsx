@@ -33,6 +33,18 @@ interface AiAnalyticsData {
     errorRate: number;
   };
   alertThresholdUsd: number;
+  langfuse?: {
+    configured: boolean;
+    baseUrl: string;
+    totalTraces: number;
+    recentTraces: Array<{
+      id: string;
+      name: string;
+      timestamp: string;
+      latency: number | null;
+      totalCost: number | null;
+    }>;
+  };
 }
 
 type MetricKey = "requests" | "tokens" | "costUsd";
@@ -237,6 +249,71 @@ export function AiUsageChartSection() {
           </table>
         </div>
       </div>
+
+      {/* Langfuse Observability */}
+      {data?.langfuse && (
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h3 className="text-sm font-medium text-white">Langfuse Observability</h3>
+              <span
+                className={`px-2 py-0.5 text-[11px] font-medium rounded-full ${
+                  data.langfuse.configured
+                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                    : "bg-zinc-800 text-zinc-400 border border-zinc-700"
+                }`}
+              >
+                {data.langfuse.configured ? `Connected (${data.langfuse.totalTraces} traces)` : "Not Configured"}
+              </span>
+            </div>
+            <a
+              href={data.langfuse.baseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-cyan-400 hover:underline"
+            >
+              Open Langfuse Dashboard &rarr;
+            </a>
+          </div>
+
+          {data.langfuse.configured && data.langfuse.recentTraces.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="text-zinc-400 border-b border-zinc-800">
+                  <tr>
+                    <th className="py-2 pr-4 font-medium">Trace</th>
+                    <th className="py-2 px-4 text-right font-medium">Latency</th>
+                    <th className="py-2 px-4 text-right font-medium">Cost</th>
+                    <th className="py-2 pl-4 text-right font-medium">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
+                  {data.langfuse.recentTraces.map((t) => (
+                    <tr key={t.id} className="hover:bg-zinc-800/30">
+                      <td className="py-2 pr-4 font-medium text-white truncate max-w-[200px]">{t.name}</td>
+                      <td className="py-2 px-4 text-right text-zinc-400">
+                        {t.latency !== null ? `${t.latency}s` : "—"}
+                      </td>
+                      <td className="py-2 px-4 text-right text-emerald-400">
+                        {t.totalCost !== null ? `$${t.totalCost.toFixed(4)}` : "—"}
+                      </td>
+                      <td className="py-2 pl-4 text-right text-zinc-500 font-mono">
+                        {t.timestamp ? new Date(t.timestamp).toLocaleString() : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-xs text-zinc-400">
+              {data.langfuse.configured
+                ? "No traces recorded in Langfuse yet."
+                : "Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY in your environment to stream live traces here."}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
