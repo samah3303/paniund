@@ -406,7 +406,7 @@ export async function aiChat(
       void flushLangfuse();
     }
     if (options?.userId) {
-      void logAiUsage({
+      await logAiUsage({
         userId: options.userId,
         feature: options.feature ?? "ai-chat",
         provider: config.providerName,
@@ -422,7 +422,7 @@ export async function aiChat(
   const latencyMs = Date.now() - startedAt;
 
   if (options?.userId) {
-    void logAiUsage({
+    await logAiUsage({
       userId: options.userId,
       feature: options.feature ?? "ai-chat",
       provider: config.providerName,

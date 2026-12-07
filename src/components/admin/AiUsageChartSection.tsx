@@ -298,7 +298,12 @@ export function AiUsageChartSection() {
                         {t.totalCost !== null ? `$${t.totalCost.toFixed(4)}` : "—"}
                       </td>
                       <td className="py-2 pl-4 text-right text-zinc-500 font-mono">
-                        {t.timestamp ? new Date(t.timestamp).toLocaleString() : "—"}
+                        {t.timestamp
+                          ? new Intl.DateTimeFormat(undefined, {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            }).format(new Date(t.timestamp))
+                          : "—"}
                       </td>
                     </tr>
                   ))}

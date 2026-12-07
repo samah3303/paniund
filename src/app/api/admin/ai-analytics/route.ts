@@ -35,7 +35,7 @@ async function fetchLangfuseSummary() {
       recentTraces: traces.map((t: Record<string, unknown>) => ({
         id: String(t.id ?? ""),
         name: String(t.name ?? "trace"),
-        timestamp: String(t.timestamp ?? ""),
+        timestamp: t.timestamp ? new Date(String(t.timestamp)).toISOString() : "",
         latency: typeof t.latency === "number" ? Number(t.latency.toFixed(2)) : null,
         totalCost: typeof t.totalCost === "number" ? Number(t.totalCost.toFixed(4)) : null,
       })),
