@@ -329,26 +329,56 @@ export async function autoPopulateJobsForUser(
       }
     }
 
-    const candidateLocation =
-      (preferences.locations && preferences.locations.length > 0
-        ? preferences.locations[0]
-        : null) ||
-      profile.location ||
-      experience[0]?.location ||
-      "Remote";
+    const rawLocations = [
+      ...(Array.isArray(preferences.locations) ? preferences.locations : []),
+      ...(profile.location ? [profile.location] : []),
+      ...(experience[0]?.location ? [experience[0].location] : []),
+    ]
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const uniqueLocations: string[] = [];
+    const seenLocs = new Set<string>();
+    for (const loc of rawLocations) {
+      const lower = loc.toLowerCase();
+      if (!seenLocs.has(lower)) {
+        seenLocs.add(lower);
+        uniqueLocations.push(loc);
+      }
+    }
+    const candidateLocations = uniqueLocations.length > 0 ? uniqueLocations.slice(0, 3) : ["Remote"];
+    const candidateLocation = candidateLocations.join(", ");
 
     const candidateRole =
       targetRoles[0] ||
       experience[0]?.title ||
       "Software Engineer";
 
-    const matchedJobs = await fetchAiJobs({
-      role: candidateRole,
-      location: candidateLocation,
-      skills,
-      preferences,
-      summary: profile.summary,
-    });
+    const locationResults = await Promise.all(
+      candidateLocations.map((loc) =>
+        fetchAiJobs({
+          role: candidateRole,
+          location: loc,
+          skills,
+          preferences,
+          summary: profile.summary,
+        }).catch(() => [])
+      )
+    );
+
+    const dedupedJobs: MatchedJobItem[] = [];
+    const seenJobKeys = new Set<string>();
+    for (const batch of locationResults) {
+      for (const job of batch) {
+        const key = `${job.title.toLowerCase()}::${job.company.toLowerCase()}`;
+        if (!seenJobKeys.has(key)) {
+          seenJobKeys.add(key);
+          dedupedJobs.push(job);
+        }
+      }
+    }
+
+    const matchedJobs = dedupedJobs;
 
     if (matchedJobs.length === 0) return [];
 
