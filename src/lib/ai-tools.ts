@@ -62,13 +62,17 @@ Return JSON only:
 
   const response = await aiChat(prompt, userMessage, {
     temperature: 0.2,
-    maxTokens: 1200,
+    maxTokens: 2500,
     cacheKey,
   });
 
   try {
     return validateAtsResponse(response);
   } catch (firstErr) {
+    if (!response || !response.trim()) {
+      throw firstErr;
+    }
+
     logger.warn("ATS score output invalid, attempting single repair", {
       errorMessage: firstErr instanceof Error ? firstErr.message : String(firstErr),
       rawPreview: response.slice(0, 300),
@@ -80,7 +84,7 @@ Return JSON only, no markdown or commentary.`;
 
     const repairedResponse = await aiChat(repairPrompt, response, {
       temperature: 0.1,
-      maxTokens: 1200,
+      maxTokens: 2500,
       skipCache: true,
     });
 
