@@ -334,7 +334,7 @@ export async function aiChat(
   const startedAt = Date.now();
   const generation = lfEnabled
     ? startObservation(
-        "ai-chat",
+        options?.feature || "ai-chat",
         {
           model: config.model,
           input: { systemPrompt, userMessage },
@@ -342,6 +342,7 @@ export async function aiChat(
           metadata: {
             provider: config.providerName,
             cacheHit: false,
+            ...(options?.userId ? { userId: options.userId } : {}),
           },
         },
         { asType: "generation" },
@@ -464,7 +465,23 @@ export async function aiChat(
   });
 
   if (!options?.skipCache && content.length > 0) {
-    setCachedResponse(cacheKey, content, cacheTtlMs);
+    const expectsJson = systemPrompt.toLowerCase().includes("json");
+    let validToCache = true;
+    if (expectsJson) {
+      try {
+        const cleaned = content
+          .trim()
+          .replace(/^```json\s*/i, "")
+          .replace(/```\s*$/, "")
+          .trim();
+        JSON.parse(cleaned);
+      } catch {
+        validToCache = false;
+      }
+    }
+    if (validToCache) {
+      setCachedResponse(cacheKey, content, cacheTtlMs);
+    }
   }
 
   return content;

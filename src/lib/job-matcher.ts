@@ -143,7 +143,7 @@ Score each job (0-100) for ATS fit against this candidate. Return one entry per 
   try {
     const aiResponse = await aiChat(systemPrompt, userMessage, {
       temperature: 0.1,
-      maxTokens: 2000,
+      maxTokens: 4000,
       cacheKey,
     });
 

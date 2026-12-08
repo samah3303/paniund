@@ -488,7 +488,7 @@ Return JSON only:
   const cacheKey = computePromptHash("job-recs", userMsg);
   const response = await aiChat(prompt, userMsg, {
     temperature: 0.4,
-    maxTokens: 1000,
+    maxTokens: 2500,
     cacheKey,
   });
 
