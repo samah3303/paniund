@@ -6,7 +6,12 @@ import { logger } from "@/lib/logger";
 async function fetchLangfuseSummary() {
   const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
   const secretKey = process.env.LANGFUSE_SECRET_KEY;
-  const baseUrl = (process.env.LANGFUSE_BASEURL || "https://cloud.langfuse.com").replace(/\/$/, "");
+  const baseUrl = (
+    process.env.LANGFUSE_BASE_URL ||
+    process.env.LANGFUSE_BASEURL ||
+    process.env.LANGFUSE_HOST ||
+    "https://cloud.langfuse.com"
+  ).replace(/\/$/, "");
 
   if (!publicKey || !secretKey) {
     return { configured: false, baseUrl, totalTraces: 0, recentTraces: [] };
