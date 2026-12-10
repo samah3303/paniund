@@ -243,9 +243,8 @@ export default function ProfilePage() {
       </section>
       )}
 
-      {/* Main Form Card */}
-      <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8">
-        <form onSubmit={handleSave} className="space-y-6" noValidate>
+      {/* Main Form */}
+      <form onSubmit={handleSave} className="space-y-4" noValidate>
           {/* Identity, Target Roles, Links, and Summary */}
           {activeTab === "resume" && (
           <CollapsibleSection
@@ -402,7 +401,6 @@ export default function ProfilePage() {
             </button>
           </div>
         </form>
-      </div>
 
       {/* Accessible Toast Notification System */}
       <Toast

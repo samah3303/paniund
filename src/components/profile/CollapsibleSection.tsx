@@ -26,7 +26,7 @@ export default function CollapsibleSection({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-3 px-4.5 sm:px-6 py-3.5 sm:py-4 text-left bg-white dark:bg-slate-900 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer tap-active"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left bg-white dark:bg-slate-900 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer tap-active"
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
