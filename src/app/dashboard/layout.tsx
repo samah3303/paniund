@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import SessionProvider from "@/components/SessionProvider";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
@@ -12,10 +13,14 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const session = await getServerSession(authOptions);
+  const cookieStore = await cookies();
+  const isGuest = cookieStore.get("paniund_guest")?.value === "1";
 
-  if (!session?.user) {
+  if (!session?.user && !isGuest) {
     redirect("/login");
   }
+
+  const headerUser = session?.user ?? { name: "Guest", email: "" };
 
   return (
     <SessionProvider session={session}>
@@ -26,7 +31,7 @@ export default async function DashboardLayout({
         </a>
 
         {/* Top Header & Desktop Secondary Navigation / Mobile Top Bar */}
-        <DashboardHeader user={session.user} />
+        <DashboardHeader user={headerUser} />
 
         {/* Main Content Viewport */}
         <main

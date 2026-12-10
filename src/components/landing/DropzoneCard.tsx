@@ -105,6 +105,9 @@ export default function DropzoneCard() {
               const data = payload.data ?? {};
               if (typeof window !== "undefined") {
                 sessionStorage.setItem("paniund_guest_report", JSON.stringify(data));
+                if (data.isGuest) {
+                  document.cookie = "paniund_guest=1; path=/; max-age=3600; SameSite=Lax";
+                }
               }
 
               if (data.isGuest) {
