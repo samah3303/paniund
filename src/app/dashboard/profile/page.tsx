@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { SlidersHorizontal, ShieldCheck } from "lucide-react";
@@ -20,6 +22,7 @@ import AccountSection from "@/components/profile/AccountSection";
 import CollapsibleSection from "@/components/profile/CollapsibleSection";
 
 export default function ProfilePage() {
+  const [activeTab, setActiveTab] = useState<"resume" | "preferences" | "account">("resume");
   const { data: session } = useSession();
   const userRole = (session?.user as { role?: string } | undefined)?.role;
   const isAdmin = userRole === "admin";
@@ -118,24 +121,57 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-4 sm:space-y-6 font-sans pb-36 md:pb-0">
+      {/* Profile Navigation Tabs */}
+      <div
+        role="tablist"
+        aria-label="Profile sections"
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/70 p-1 w-fit"
+      >
+        {(
+          [
+            { id: "resume", label: "Resume & Profile" },
+            { id: "preferences", label: "Job Preferences" },
+            { id: "account", label: "Account & Integrations" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${
+              activeTab === tab.id
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Resume Banner & ATS Status */}
-      <ResumeSection
-        name={name}
-        email={email}
-        targetRoles={targetRoles}
-        atsScore={profile?.atsScore}
-        resumeFileName={profile?.resumeFileName}
-        uploadingResume={uploadingResume}
-        analyzingAts={analyzingAts}
-        fileInputRef={fileInputRef}
-        handleUploadResume={handleUploadResume}
-        handleReanalyzeAts={handleReanalyzeAts}
-      />
+      {activeTab === "resume" && (
+        <ResumeSection
+          name={name}
+          email={email}
+          targetRoles={targetRoles}
+          atsScore={profile?.atsScore}
+          resumeFileName={profile?.resumeFileName}
+          uploadingResume={uploadingResume}
+          analyzingAts={analyzingAts}
+          fileInputRef={fileInputRef}
+          handleUploadResume={handleUploadResume}
+          handleReanalyzeAts={handleReanalyzeAts}
+        />
+      )}
 
       {/* Account & Session Management (Admin Access & Sign Out) */}
-      <AccountSection />
+      {activeTab === "account" && <AccountSection />}
 
       {/* Appearance & Workspace Preferences */}
+      {activeTab === "preferences" && (
       <section
         aria-labelledby="appearance-workspace-heading"
         className="saas-card rounded-[4px] border border-slate-200 dark:border-slate-800 p-4.5 sm:p-6 space-y-4 transition-all duration-150 ease-out hover:border-cyan-500/50 hover:shadow-sm"
@@ -205,11 +241,13 @@ export default function ProfilePage() {
           )}
         </div>
       </section>
+      )}
 
       {/* Main Form Card */}
       <div className="nordic-card rounded-[4px] sm:rounded-[4px] p-4.5 sm:p-8">
         <form onSubmit={handleSave} className="space-y-6" noValidate>
           {/* Identity, Target Roles, Links, and Summary */}
+          {activeTab === "resume" && (
           <CollapsibleSection
             title="Personal Information"
             subtitle="Name, contact details, target roles, links, and summary"
@@ -240,8 +278,10 @@ export default function ProfilePage() {
               handleFieldBlur={handleFieldBlur}
             />
           </CollapsibleSection>
+          )}
 
           {/* Job Search Preferences */}
+          {activeTab === "preferences" && (
           <CollapsibleSection
             title="Job Search Preferences"
             subtitle="Platforms, locations, work modes, minimum salary, and experience level"
@@ -264,8 +304,11 @@ export default function ProfilePage() {
               setPrefExpLevel={setPrefExpLevel}
             />
           </CollapsibleSection>
+          )}
 
           {/* Telegram Daily Job Radar Automation */}
+          {activeTab === "account" && (
+          <>
           <CollapsibleSection
             title="Telegram Daily Job Radar"
             subtitle="Receive daily matched job alerts on Telegram"
@@ -282,8 +325,12 @@ export default function ProfilePage() {
           >
             <ApiTokenSection />
           </CollapsibleSection>
+          </>
+          )}
 
           {/* Skills Management */}
+          {activeTab === "resume" && (
+          <>
           <CollapsibleSection
             title="Skills"
             subtitle="Technical and domain skills extracted from your resume"
@@ -328,6 +375,8 @@ export default function ProfilePage() {
               removeEducation={removeEducation}
             />
           </CollapsibleSection>
+          </>
+          )}
 
           {/* Desktop Save Button */}
           <div className="hidden md:flex justify-end pt-4 border-t border-nordic-border">

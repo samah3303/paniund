@@ -63,6 +63,7 @@ export function AiJobSearchModal({
   const [savingAll, setSavingAll] = useState(false);
   const [savedAiIndices, setSavedAiIndices] = useState<Set<number>>(new Set());
   const [savedJobs, setSavedJobs] = useState<Map<number, JobListing>>(new Map());
+  const [expandedSkills, setExpandedSkills] = useState<Set<number>>(new Set());
 
   const handleRunAiSearch = async () => {
     if (!aiPrompt.trim()) {
@@ -433,8 +434,12 @@ export function AiJobSearchModal({
         {/* Results List */}
         {aiSearching && (
           <div className="space-y-[var(--gap-stack)] pt-4">
+            <div className="flex items-center gap-2 text-xs font-medium text-cyan-600 dark:text-cyan-400">
+              <Sparkles className="w-4 h-4 animate-pulse" />
+              <span>Searching job boards &amp; scoring matches against your resume...</span>
+            </div>
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-32 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-[4px] animate-pulse" />
+              <div key={i} className="h-28 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-[4px] animate-pulse" />
             ))}
           </div>
         )}

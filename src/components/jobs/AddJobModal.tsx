@@ -31,6 +31,7 @@ export function AddJobModal({
   const [jobType, setJobType] = useState("Full-time");
   const [description, setDescription] = useState("");
   const [requirements, setRequirements] = useState("");
+  const [showOptionalDetails, setShowOptionalDetails] = useState(false);
 
   const resetForm = () => {
     setUrlInput("");
@@ -206,6 +207,19 @@ export function AddJobModal({
             </div>
           </div>
 
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowOptionalDetails((prev) => !prev)}
+              className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+            >
+              {showOptionalDetails
+                ? "Hide optional details"
+                : "+ Optional details (location, salary, type)"}
+            </button>
+          </div>
+
+          {showOptionalDetails && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--gap-stack)]">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
@@ -246,6 +260,7 @@ export function AddJobModal({
               </select>
             </div>
           </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-1.5">
