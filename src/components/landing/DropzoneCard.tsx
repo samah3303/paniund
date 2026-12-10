@@ -13,6 +13,7 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
+import ResumeUploadLoader, { UploadStage } from "./ResumeUploadLoader";
 
 export default function DropzoneCard() {
   const router = useRouter();
@@ -29,18 +30,23 @@ export default function DropzoneCard() {
   const [needsEmail, setNeedsEmail] = useState(false);
   const [manualEmail, setManualEmail] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [loaderOpen, setLoaderOpen] = useState(false);
+  const [uploadStage, setUploadStage] = useState<UploadStage>("validating");
+  const [stageMessage, setStageMessage] = useState("Validating file...");
+  const [loaderError, setLoaderError] = useState<string | null>(null);
 
   const handleFile = useCallback(
     async (selectedFile: File, userEmail?: string) => {
       setFile(selectedFile);
+      setPendingFile(selectedFile);
       setError("");
+      setLoaderError(null);
       setLoginRequiredEmail(null);
       setUploading(true);
-      setProgress(0);
-
-      const progressInterval = setInterval(() => {
-        setProgress((prev) => (prev >= 90 ? 90 : prev + 10));
-      }, 150);
+      setLoaderOpen(true);
+      setUploadStage("validating");
+      setStageMessage("Validating file & checking format...");
+      setProgress(10);
 
       try {
         const formData = new FormData();
@@ -49,61 +55,77 @@ export default function DropzoneCard() {
           formData.append("email", userEmail);
         }
 
-        const res = await fetch("/api/resume/upload", {
+        const res = await fetch("/api/resume/upload-stream", {
           method: "POST",
           body: formData,
         });
 
-        clearInterval(progressInterval);
-
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          const errMsg = data.error || "Resume processing failed";
-          const errCode = data.code || (data.details && data.details.code);
-          const errEmail =
-            data.details?.email ||
-            (typeof data.email === "string" ? data.email : null);
-
-          if (errCode === "EMAIL_REQUIRED") {
-            setPendingFile(selectedFile);
-            setNeedsEmail(true);
-            setUploading(false);
-            setProgress(0);
-            return;
-          }
-
-          if (errCode === "LOGIN_REQUIRED" || res.status === 409) {
-            setLoginRequiredEmail(errEmail || "");
-          }
-          throw new Error(errMsg);
+        if (!res.ok || !res.body) {
+          throw new Error("Resume processing failed. Please try again.");
         }
 
-        setProgress(100);
-        const rawJson = await res.json();
-        const data = rawJson?.data ?? rawJson;
-        setNeedsEmail(false);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
 
-        if (data.isNewUser) {
-          router.push(
-            `/setup-password?email=${encodeURIComponent(data.email)}&userId=${encodeURIComponent(data.userId)}`
-          );
-        } else if (data.requiresLogin) {
-          router.push(
-            `/login?email=${encodeURIComponent(data.email)}&resumeUploaded=true`
-          );
-        } else {
-          router.push("/dashboard");
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            const lines = part.split("\n");
+            let eventName = "message";
+            let dataLine = "";
+            for (const line of lines) {
+              if (line.startsWith("event:")) {
+                eventName = line.slice(6).trim();
+              } else if (line.startsWith("data:")) {
+                dataLine = line.slice(5).trim();
+              }
+            }
+            if (!dataLine) continue;
+
+            const payload = JSON.parse(dataLine);
+
+            if (eventName === "progress") {
+              if (payload.stage) setUploadStage(payload.stage as UploadStage);
+              if (typeof payload.progress === "number") setProgress(payload.progress);
+              if (payload.message) setStageMessage(payload.message);
+            } else if (eventName === "error") {
+              throw new Error(payload.message || "Resume processing failed");
+            } else if (eventName === "complete") {
+              setUploadStage("complete");
+              setProgress(100);
+              setStageMessage(payload.message || "Your ATS report is ready!");
+
+              const data = payload.data ?? {};
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem("paniund_guest_report", JSON.stringify(data));
+              }
+
+              if (data.isGuest) {
+                router.push("/dashboard?guest=1");
+              } else {
+                router.push("/dashboard");
+              }
+              return;
+            }
+          }
         }
       } catch (err) {
-        clearInterval(progressInterval);
-        setProgress(0);
-        setUploading(false);
-        setFile(null);
-        setError(
+        const msg =
           err instanceof Error
             ? err.message
-            : "Upload failed. Please upload a standard PDF or DOCX file."
-        );
+            : "Upload failed. Please upload a standard PDF or DOCX file.";
+        setProgress(0);
+        setUploading(false);
+        setUploadStage("error");
+        setLoaderError(msg);
+        setError(msg);
       }
     },
     [router]
@@ -303,6 +325,24 @@ export default function DropzoneCard() {
           </p>
         </div>
       </div>
+      <ResumeUploadLoader
+        open={loaderOpen}
+        stage={uploadStage}
+        progress={progress}
+        message={stageMessage}
+        fileName={file?.name}
+        error={loaderError}
+        onRetry={() => {
+          if (pendingFile) {
+            handleFile(pendingFile);
+          }
+        }}
+        onClose={() => {
+          setLoaderOpen(false);
+          setUploading(false);
+          setLoaderError(null);
+        }}
+      />
     </div>
   );
 }

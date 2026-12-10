@@ -17,6 +17,24 @@ import RecentActivityTile from "@/components/dashboard/RecentActivityTile";
 import JobSearchTipsTile from "@/components/dashboard/JobSearchTipsTile";
 import { Skeleton, DashboardMetricSkeleton } from "@/components/ui/Skeleton";
 import Toast from "@/components/ui/Toast";
+import SaveReportBanner from "@/components/dashboard/SaveReportBanner";
+
+interface GuestReportData {
+  extractedEmail?: string | null;
+  detectedName?: string | null;
+  requiresLogin?: boolean;
+  fileName?: string | null;
+  atsScore?: number;
+  atsAnalysis?: {
+    overallScore?: number;
+    keywordScore?: number;
+    formatScore?: number;
+    impactScore?: number;
+    quantificationScore?: number;
+    details?: unknown;
+    recommendations?: unknown;
+  } | null;
+}
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -33,6 +51,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [guestReport, setGuestReport] = useState<GuestReportData | null>(null);
 
   const [toastMessage, setToastMessage] = useState<{
     text: string;
@@ -52,6 +71,26 @@ export default function DashboardPage() {
       if (profRes.ok) {
         const pData = unwrapApiData<UserProfile>(await profRes.json());
         setProfile(pData);
+      } else if (typeof window !== "undefined") {
+        const rawGuest = sessionStorage.getItem("paniund_guest_report");
+        if (rawGuest) {
+          try {
+            const parsedGuest = JSON.parse(rawGuest) as GuestReportData;
+            setGuestReport(parsedGuest);
+            setProfile({
+              atsScore: parsedGuest.atsScore ?? parsedGuest.atsAnalysis?.overallScore ?? 0,
+              atsDetails: parsedGuest.atsAnalysis
+                ? JSON.stringify(parsedGuest.atsAnalysis)
+                : null,
+              recommendations: parsedGuest.atsAnalysis?.recommendations
+                ? JSON.stringify(parsedGuest.atsAnalysis.recommendations)
+                : null,
+              resumeFileName: parsedGuest.fileName ?? null,
+            } as unknown as UserProfile);
+          } catch {
+            // ignore malformed guest report
+          }
+        }
       }
       if (statsRes.ok) {
         const sData = unwrapApiData<DashboardStats>(await statsRes.json());
@@ -218,6 +257,13 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      {guestReport && (
+        <SaveReportBanner
+          initialEmail={guestReport.extractedEmail}
+          requiresLogin={guestReport.requiresLogin}
+          fileName={guestReport.fileName}
+        />
+      )}
       {error && (
         <div
           role="alert"

@@ -213,3 +213,84 @@ paniund — ATS Resume & Job Search Workspace
     from: DEFAULT_EMAIL_FROM,
   });
 }
+
+export interface SendAccountSetupEmailParams {
+  to: string;
+  setupUrl: string;
+  expiresAt?: Date;
+}
+
+/**
+ * Sends an account setup / save-report email for onboarding users.
+ */
+export async function sendAccountSetupEmail({
+  to,
+  setupUrl,
+}: SendAccountSetupEmailParams): Promise<{ success: boolean; id?: string; error?: string }> {
+  const subject = "Save your ATS Resume Report — Set your paniund password";
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Save your ATS Report</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f8f9fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f8f9fa;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+          <tr>
+            <td style="background-color:#0f172a;padding:24px 32px;text-align:left;">
+              <span style="font-size:20px;font-weight:700;color:#facc15;letter-spacing:-0.02em;">paniund</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px;font-size:20px;font-weight:700;color:#111827;">Save your ATS Resume Report</h1>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4b5563;">
+                Your resume analysis is ready. Click the button below to set a password for <strong>${to}</strong> and save your ATS report to your workspace.
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0;">
+                <tr>
+                  <td style="background-color:#facc15;border-radius:8px;">
+                    <a href="${setupUrl}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:600;color:#0f172a;text-decoration:none;">Set Password &amp; Save Report</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#6b7280;">
+                This link is valid for 1 hour. If you didn't upload a resume on paniund, you can safely ignore this email.
+              </p>
+              <p style="margin:16px 0 0;font-size:12px;line-height:1.5;color:#9ca3af;word-break:break-all;">
+                Or copy this link: ${setupUrl}
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `Save your ATS Resume Report
+
+Your resume analysis is ready. Set a password for ${to} to save your ATS report:
+${setupUrl}
+
+This link is valid for 1 hour. If you didn't upload a resume on paniund, you can safely ignore this email.
+
+---
+paniund — ATS Resume & Job Search Workspace
+`;
+
+  return sendEmail({
+    to,
+    subject,
+    html,
+    text,
+    from: DEFAULT_EMAIL_FROM,
+  });
+}
