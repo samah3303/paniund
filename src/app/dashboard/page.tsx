@@ -12,9 +12,7 @@ import JobsAppliedTile from "@/components/dashboard/JobsAppliedTile";
 import ApplicationFunnelTile from "@/components/dashboard/ApplicationFunnelTile";
 import RecommendedJobsTile from "@/components/dashboard/RecommendedJobsTile";
 import ResumeRecommendationsTile from "@/components/dashboard/ResumeRecommendationsTile";
-import QuickLinksTile from "@/components/dashboard/QuickLinksTile";
 import RecentActivityTile from "@/components/dashboard/RecentActivityTile";
-import JobSearchTipsTile from "@/components/dashboard/JobSearchTipsTile";
 import { Skeleton, DashboardMetricSkeleton } from "@/components/ui/Skeleton";
 import Toast from "@/components/ui/Toast";
 import SaveReportBanner from "@/components/dashboard/SaveReportBanner";
@@ -428,10 +426,12 @@ export default function DashboardPage() {
       )}
 
       {/* Featured Application Funnel & Conversion Engine */}
-      <ApplicationFunnelTile
-        funnel={stats?.funnel}
-        totalTracked={stats?.totalApplications || 0}
-      />
+      {!guestReport && (stats?.totalApplications ?? 0) > 0 && (
+        <ApplicationFunnelTile
+          funnel={stats?.funnel}
+          totalTracked={stats?.totalApplications || 0}
+        />
+      )}
 
       {/* Grid Composition of Tiles */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 items-stretch">
@@ -442,10 +442,12 @@ export default function DashboardPage() {
           onReanalyze={handleAnalyzeResume}
         />
 
-        <JobsAppliedTile
-          totalApplied={stats?.totalApplications || 0}
-          byStage={stats?.statusDistribution || {}}
-        />
+        {!guestReport && (stats?.totalApplications ?? 0) > 0 && (
+          <JobsAppliedTile
+            totalApplied={stats?.totalApplications || 0}
+            byStage={stats?.statusDistribution || {}}
+          />
+        )}
 
         <ProfileSummaryTile profile={profile} />
 
@@ -455,11 +457,9 @@ export default function DashboardPage() {
           recommendations={profile?.recommendations || []}
         />
 
-        <JobSearchTipsTile tips={searchTips} />
-
-        <QuickLinksTile />
-
-        <RecentActivityTile />
+        {!guestReport && (stats?.totalApplications ?? 0) > 0 && (
+          <RecentActivityTile />
+        )}
       </div>
 
       {/* Accessible Toast Notification */}
