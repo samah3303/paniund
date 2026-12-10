@@ -21,6 +21,8 @@ export default function ApplicationTrackerPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mobileColumn, setMobileColumn] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
   const [activeAppModal, setActiveAppModal] = useState<ApplicationEntry | null>(
     null
   );
@@ -228,7 +230,15 @@ export default function ApplicationTrackerPage() {
     let interviews = 0;
     let offers = 0;
 
+    const query = searchQuery.trim().toLowerCase();
     for (const app of applications) {
+      if (query) {
+        const title = app.job?.title?.toLowerCase() ?? "";
+        const company = app.job?.company?.toLowerCase() ?? "";
+        if (!title.includes(query) && !company.includes(query)) {
+          continue;
+        }
+      }
       const list = grouped.get(app.status);
       if (list) {
         list.push(app);
@@ -255,7 +265,7 @@ export default function ApplicationTrackerPage() {
       responseRate: rate,
       applicationsByStatus: grouped,
     };
-  }, [applications]);
+  }, [applications, searchQuery]);
 
   return (
     <div className="space-y-4 sm:space-y-6 font-sans">
@@ -334,6 +344,24 @@ export default function ApplicationTrackerPage() {
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>
+      </div>
+
+      {/* Search & Archived Toggle */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search title or company..."
+          className="saas-input w-full sm:w-64 h-9 px-3 text-xs rounded-[4px]"
+        />
+        <button
+          type="button"
+          onClick={() => setShowArchived((prev) => !prev)}
+          className="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors self-start sm:self-auto"
+        >
+          {showArchived ? "Hide Archived" : "Show Archived"}
+        </button>
       </div>
 
       {/* Mobile Column Filter Pills */}
@@ -423,7 +451,9 @@ export default function ApplicationTrackerPage() {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-start">
-          {kanbanColumns.map((col) => {
+          {kanbanColumns
+            .filter((col) => showArchived || col.status !== "rejected")
+            .map((col) => {
             const colApps = applicationsByStatus.get(col.status) ?? [];
             const isMatch = mobileColumn === "all" || mobileColumn === col.status;
             const isOver = dragOverColumn === col.status;
